@@ -23,6 +23,7 @@ import {
   ScrollText,
   SearchX,
   Send,
+  Sparkles,
   Upload,
   X,
 } from "lucide-react";
@@ -30,7 +31,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { motion } from "framer-motion";
 import Select, { components } from "react-select";
 
@@ -81,14 +82,23 @@ import {
   type LoanPreviewPortal,
 } from "../../lib/loanPreviewConfig";
 import { useLoanPreviewSessionMonitor } from "../../hooks/useSessionMonitor";
-import { hasPermission, ORG_ENTITLEMENTS_UPDATED_EVENT } from "../../lib/brokerPermissions";
-import { hydrateOrgEntitlements } from "../../lib/brokerEntitlements";
+import {
+  hasAnyPermission,
+  hasPermission,
+  ORG_ENTITLEMENTS_UPDATED_EVENT,
+} from "../../lib/brokerPermissions";
+import {
+  getCachedBrokerEntitlements,
+  hydrateOrgEntitlements,
+} from "../../lib/brokerEntitlements";
 import { ensureChatSocket } from "../../lib/chatSocketManager";
 import { getOrgIdsFromToken } from "../../lib/chatSocket";
 import NotificationDropdown from "../../components/header/NotificationDropdown";
 import LoanOfficerNotificationDropdown from "../../components/header/LoanOfficerNotificationDropdown";
 import CoBrokerNotificationDropdown from "../../components/header/CoBrokerNotificationDropdown";
-import BrokerPlanBadge from "../../components/subscription/BrokerPlanBadge";
+import BrokerPlanBadge, {
+  formatBrokerPlanLabel,
+} from "../../components/subscription/BrokerPlanBadge";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 
@@ -4278,6 +4288,18 @@ const LoanPreview = ({ portal = "broker" }: LoanPreviewProps) => {
   }
 
   const productCode = submissionDetail?.loanProduct?.name || "-";
+  const currentPlanLabel = useMemo(() => {
+    void entitlementsTick;
+    return formatBrokerPlanLabel(
+      getCachedBrokerEntitlements()?.packageCode,
+    );
+  }, [entitlementsTick]);
+  const showUpgrade =
+    portal === "broker" &&
+    hasAnyPermission(["VIEW_COMPANY_SETTINGS"], "broker");
+  const upgradeTitle = currentPlanLabel
+    ? `Upgrade · ${currentPlanLabel}`
+    : "Upgrade";
   const portalSubtitle =
     portal === "loanOfficer"
       ? "Loan Officer Portal"
@@ -4424,7 +4446,24 @@ const LoanPreview = ({ portal = "broker" }: LoanPreviewProps) => {
             {renderSidebarNavItems()}
           </nav>
 
-          <div className="shrink-0 border-t border-slate-100 p-3 dark:border-slate-800">
+          <div className="shrink-0 space-y-2 border-t border-slate-100 p-3 dark:border-slate-800">
+            {showUpgrade ? (
+              <Link
+                to="/settings/plan"
+                title={upgradeTitle}
+                className="flex w-full items-center gap-2.5 rounded-xl border border-[#4C78F5]/20 bg-[#4C78F5]/10 px-2.5 py-2.5 text-[#2F5AD0] transition hover:bg-[#4C78F5]/15 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-300 dark:hover:bg-sky-500/15"
+              >
+                <Sparkles size={16} strokeWidth={1.75} className="shrink-0" />
+                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">
+                  Upgrade
+                  {currentPlanLabel ? (
+                    <span className="ml-1.5 inline-flex items-center rounded-md bg-[#4C78F5]/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[#2F5AD0] dark:bg-sky-500/20 dark:text-sky-200">
+                      {currentPlanLabel}
+                    </span>
+                  ) : null}
+                </span>
+              </Link>
+            ) : null}
             <button
               type="button"
               title={previewConfig.backLabel}

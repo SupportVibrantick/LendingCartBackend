@@ -27,6 +27,7 @@ import {
   formatPrice,
   getAccent,
   getDisplayPrice,
+  getFeatureDescription,
   isQuantityAddOn,
   normalizeFeatureGroups,
 } from "../../lib/planPricingUi";
@@ -76,12 +77,32 @@ type SubscriptionPayload = {
   };
 };
 
+function FeatureHoverTip({
+  label,
+  description,
+}: {
+  label: string;
+  description?: string | null;
+}) {
+  const text = description || getFeatureDescription(label);
+  if (!text) return null;
+  return (
+    <span
+      role="tooltip"
+      className="pointer-events-none absolute bottom-full left-0 z-30 mb-1.5 w-max max-w-[260px] rounded-lg border border-slate-200 bg-slate-900 px-2.5 py-1.5 text-left text-[11px] font-medium leading-snug text-white opacity-0 shadow-lg transition duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+    >
+      {text}
+      <span className="absolute left-3 top-full h-0 w-0 border-x-[5px] border-t-[5px] border-x-transparent border-t-slate-900" />
+    </span>
+  );
+}
+
 function FeatureDropdownItem({
   feature,
   openKey,
   setOpenKey,
 }: {
-  feature: { label: string; children: string[] };
+  feature: { label: string; children: string[]; description?: string | null };
   openKey: string | null;
   setOpenKey: (key: string | null) => void;
 }) {
@@ -89,6 +110,8 @@ function FeatureDropdownItem({
   const isOpen = openKey === itemKey;
   const rootRef = useRef<HTMLLIElement | null>(null);
   const hasChildren = feature.children.length > 0;
+  const description =
+    feature.description || getFeatureDescription(feature.label);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -113,22 +136,27 @@ function FeatureDropdownItem({
 
   if (!hasChildren) {
     return (
-      <li className="flex items-start gap-2">
+      <li className="group relative flex items-start gap-2">
         <Check className="mt-0.5 shrink-0 text-[#4B83FF]" size={15} />
-        <span className="text-[13px] leading-snug text-slate-700">
+        <span
+          className="relative text-[13px] leading-snug text-slate-700"
+          title={description || undefined}
+        >
           {feature.label}
+          <FeatureHoverTip label={feature.label} description={description} />
         </span>
       </li>
     );
   }
 
   return (
-    <li ref={rootRef} className="relative flex items-start gap-2">
+    <li ref={rootRef} className="group relative flex items-start gap-2">
       <Check className="mt-0.5 shrink-0 text-[#4B83FF]" size={15} />
-      <div className="min-w-0 flex-1">
+      <div className="relative min-w-0 flex-1">
         <button
           type="button"
           aria-expanded={isOpen}
+          title={description || undefined}
           onClick={() => setOpenKey(isOpen ? null : itemKey)}
           className="inline-flex cursor-pointer items-center gap-1 text-left text-[13px] font-medium leading-snug text-[#4B83FF] underline decoration-[#4B83FF]/70 underline-offset-2 transition hover:text-[#3a6fe0]"
         >
@@ -139,24 +167,47 @@ function FeatureDropdownItem({
             aria-hidden
           />
         </button>
+        {!isOpen ? (
+          <FeatureHoverTip label={feature.label} description={description} />
+        ) : null}
 
         {isOpen ? (
           <div
             role="menu"
-            className="absolute left-0 z-20 mt-1.5 min-w-[200px] max-w-[260px] rounded-lg border border-slate-200 bg-white p-2.5 shadow-lg"
+            className="absolute left-0 z-20 mt-1.5 min-w-[200px] max-w-[280px] rounded-lg border border-slate-200 bg-white p-2.5 shadow-lg"
           >
+            {description ? (
+              <p className="mb-2 border-b border-slate-100 pb-2 text-[11px] leading-snug text-slate-500">
+                {description}
+              </p>
+            ) : null}
             <ul className="space-y-1.5">
-              {feature.children.map((child) => (
-                <li key={child} className="flex items-start gap-2">
-                  <Check
-                    className="mt-0.5 shrink-0 text-[#4B83FF]"
-                    size={14}
-                  />
-                  <span className="text-[13px] leading-snug text-slate-700">
-                    {child}
-                  </span>
-                </li>
-              ))}
+              {feature.children.map((child) => {
+                const childDescription = getFeatureDescription(child);
+                return (
+                  <li
+                    key={child}
+                    className="group/child relative flex items-start gap-2"
+                    title={childDescription || undefined}
+                  >
+                    <Check
+                      className="mt-0.5 shrink-0 text-[#4B83FF]"
+                      size={14}
+                    />
+                    <span className="relative text-[13px] leading-snug text-slate-700">
+                      {child}
+                      {childDescription ? (
+                        <span
+                          role="tooltip"
+                          className="pointer-events-none absolute bottom-full left-0 z-30 mb-1.5 w-max max-w-[240px] rounded-lg border border-slate-200 bg-slate-900 px-2.5 py-1.5 text-left text-[11px] font-medium leading-snug text-white opacity-0 shadow-lg transition duration-150 group-hover/child:opacity-100"
+                        >
+                          {childDescription}
+                        </span>
+                      ) : null}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ) : null}
@@ -763,7 +814,7 @@ export default function PlanAddOns() {
             <h1 className="ds-page-title">Plan & Add-ons</h1>
             <p className="ds-page-subtitle">
               Same pricing experience as Loan Automation — upgrade seats and
-              add-ons on your current plan.
+              add-ons on your current plan. 
             </p>
           </div>
           <nav className="shrink-0 text-[12px] text-text-secondary">

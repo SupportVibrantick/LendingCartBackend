@@ -17,6 +17,7 @@ import {
   toggleAddOnCode,
 } from "../lib/addOnCheckout";
 import { buildPlanCheckoutState } from "../lib/planCheckout";
+import { getFeatureDescription } from "../lib/featureDescriptions";
 import PricingPlanCta from "./PricingPlanCta";
 import PlanComparison from "./PlanComparison";
 import PricingClosingCta from "./PricingClosingCta";
@@ -72,7 +73,12 @@ function normalizeFeatureItem(item) {
     const baseLabel = label.replace(/\s*\([^)]*\)\s*$/, "").trim();
     const children =
       LOAN_CATEGORY_CHILDREN[baseLabel] || LOAN_CATEGORY_CHILDREN[label] || [];
-    return { label: children.length ? baseLabel : label, children };
+    const resolvedLabel = children.length ? baseLabel : label;
+    return {
+      label: resolvedLabel,
+      children,
+      description: getFeatureDescription(resolvedLabel),
+    };
   }
 
   if (typeof item === "object") {
@@ -85,10 +91,30 @@ function normalizeFeatureItem(item) {
     if (!children.length) {
       children = LOAN_CATEGORY_CHILDREN[label] || [];
     }
-    return { label, children };
+    const explicit =
+      typeof item.description === "string" ? item.description.trim() : "";
+    return {
+      label,
+      children,
+      description: explicit || getFeatureDescription(label),
+    };
   }
 
   return null;
+}
+
+function FeatureHoverTip({ label, description }) {
+  const text = description || getFeatureDescription(label);
+  if (!text) return null;
+  return (
+    <span
+      role="tooltip"
+      className="pointer-events-none absolute bottom-full left-0 z-30 mb-1.5 w-max max-w-[260px] rounded-lg border border-slate-200 bg-slate-900 px-2.5 py-1.5 text-left text-[11px] font-medium leading-snug text-white opacity-0 shadow-lg transition duration-150 group-hover:opacity-100 group-focus-within:opacity-100 dark:border-white/10"
+    >
+      {text}
+      <span className="absolute left-3 top-full h-0 w-0 border-x-[5px] border-t-[5px] border-x-transparent border-t-slate-900" />
+    </span>
+  );
 }
 
 const TIER_ACCENTS = {
@@ -218,7 +244,10 @@ function FeatureDropdownItem({ feature, openKey, setOpenKey }) {
   const itemKey = feature.label;
   const isOpen = openKey === itemKey;
   const rootRef = useRef(null);
-  const hasChildren = Array.isArray(feature.children) && feature.children.length > 0;
+  const hasChildren =
+    Array.isArray(feature.children) && feature.children.length > 0;
+  const description =
+    feature.description || getFeatureDescription(feature.label);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -243,22 +272,27 @@ function FeatureDropdownItem({ feature, openKey, setOpenKey }) {
 
   if (!hasChildren) {
     return (
-      <li className="flex items-start gap-2">
+      <li className="group relative flex items-start gap-2">
         <Check className="mt-0.5 shrink-0 text-[#4B83FF]" size={15} />
-        <span className="text-[13px] leading-snug text-slate-700 dark:text-gray-200">
+        <span
+          className="relative text-[13px] leading-snug text-slate-700 dark:text-gray-200"
+          title={description || undefined}
+        >
           {feature.label}
+          <FeatureHoverTip label={feature.label} description={description} />
         </span>
       </li>
     );
   }
 
   return (
-    <li ref={rootRef} className="relative flex items-start gap-2">
+    <li ref={rootRef} className="group relative flex items-start gap-2">
       <Check className="mt-0.5 shrink-0 text-[#4B83FF]" size={15} />
-      <div className="min-w-0 flex-1">
+      <div className="relative min-w-0 flex-1">
         <button
           type="button"
           aria-expanded={isOpen}
+          title={description || undefined}
           onClick={() => setOpenKey(isOpen ? null : itemKey)}
           className="inline-flex cursor-pointer items-center gap-1 text-left text-[13px] font-medium leading-snug text-[#4B83FF] underline decoration-[#4B83FF]/70 underline-offset-2 transition hover:text-[#3a6fe0]"
         >
@@ -269,24 +303,47 @@ function FeatureDropdownItem({ feature, openKey, setOpenKey }) {
             aria-hidden
           />
         </button>
+        {!isOpen ? (
+          <FeatureHoverTip label={feature.label} description={description} />
+        ) : null}
 
         {isOpen && (
           <div
             role="menu"
-            className="absolute left-0 z-20 mt-1.5 min-w-[200px] max-w-[260px] rounded-lg border border-slate-200 bg-white p-2.5 shadow-lg dark:border-white/10 dark:bg-slate-900"
+            className="absolute left-0 z-20 mt-1.5 min-w-[200px] max-w-[280px] rounded-lg border border-slate-200 bg-white p-2.5 shadow-lg dark:border-white/10 dark:bg-slate-900"
           >
+            {description ? (
+              <p className="mb-2 border-b border-slate-100 pb-2 text-[11px] leading-snug text-slate-500 dark:border-white/10 dark:text-gray-400">
+                {description}
+              </p>
+            ) : null}
             <ul className="space-y-1.5">
-              {feature.children.map((child) => (
-                <li key={child} className="flex items-start gap-2">
-                  <Check
-                    className="mt-0.5 shrink-0 text-[#4B83FF]"
-                    size={14}
-                  />
-                  <span className="text-[13px] leading-snug text-slate-700 dark:text-gray-200">
-                    {child}
-                  </span>
-                </li>
-              ))}
+              {feature.children.map((child) => {
+                const childDescription = getFeatureDescription(child);
+                return (
+                  <li
+                    key={child}
+                    className="group/child relative flex items-start gap-2"
+                    title={childDescription || undefined}
+                  >
+                    <Check
+                      className="mt-0.5 shrink-0 text-[#4B83FF]"
+                      size={14}
+                    />
+                    <span className="relative text-[13px] leading-snug text-slate-700 dark:text-gray-200">
+                      {child}
+                      {childDescription ? (
+                        <span
+                          role="tooltip"
+                          className="pointer-events-none absolute bottom-full left-0 z-30 mb-1.5 w-max max-w-[240px] rounded-lg border border-slate-200 bg-slate-900 px-2.5 py-1.5 text-left text-[11px] font-medium leading-snug text-white opacity-0 shadow-lg transition duration-150 group-hover/child:opacity-100 dark:border-white/10"
+                        >
+                          {childDescription}
+                        </span>
+                      ) : null}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         )}
