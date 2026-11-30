@@ -31,7 +31,7 @@ function buildInvoiceName({ packageCode, planName, billingCycle, addOnCodes }) {
   const addOns = Array.isArray(addOnCodes) && addOnCodes.length
     ? " + add-ons"
     : "";
-  return `LendingCart — ${plan || "Subscription"}${addOns} (Stripe)`;
+  return `LoanAutomation — ${plan || "Subscription"}${addOns} (Stripe)`;
 }
 
 /**
@@ -142,7 +142,7 @@ async function mirrorStripePaidCheckoutToGhl(prisma, input = {}, { logger } = {}
         lastName: lastName || "",
         phone: phone || undefined,
         companyName: companyName || undefined,
-        leadSource: "LendingCart Stripe",
+        leadSource: "LoanAutomation Stripe",
         leadType: "Stripe Paid",
         interestedPlan,
         lendingCartLeadId: checkoutId || stripeSessionId || "",

@@ -298,7 +298,7 @@ async function resolveGhlInvoiceSender(client, locationId) {
       String(process.env.GHL_SENT_FROM_NAME).trim()) ||
     (process.env.GHL_BUSINESS_NAME &&
       String(process.env.GHL_BUSINESS_NAME).trim()) ||
-    "LendingCart";
+    "LoanAutomation";
 
   if (userId || fromEmail) {
     return {
@@ -413,7 +413,7 @@ async function createGhlInvoice({
   const payload = {
     altId: locationId,
     altType: "location",
-    name: invoiceName || itemName || "LendingCart Subscription",
+    name: invoiceName || itemName || "LoanAutomation Subscription",
     currency,
     liveMode: resolvedLiveMode,
     issueDate: todayYmd(),
@@ -724,7 +724,7 @@ async function createSubscriptionCheckout(input = {}) {
         lastName: lastName || "",
         phone: phone || undefined,
         companyName: companyName || undefined,
-        leadSource: "LendingCart Checkout",
+        leadSource: "LoanAutomation Checkout",
         leadType: "Subscription",
         interestedPlan:
           planName ||
@@ -759,8 +759,8 @@ async function createSubscriptionCheckout(input = {}) {
       {
         name: displayName,
         description: metadata.lendingCartCheckoutId
-          ? `LendingCart checkout ${metadata.lendingCartCheckoutId}`
-          : "LendingCart subscription",
+          ? `LoanAutomation checkout ${metadata.lendingCartCheckoutId}`
+          : "LoanAutomation subscription",
         productId,
         priceId: resolved.priceId,
         amount: planAmount,
@@ -771,7 +771,7 @@ async function createSubscriptionCheckout(input = {}) {
         name: addon.name,
         description: addon.code
           ? `Add-on ${addon.code}`
-          : "LendingCart add-on",
+          : "LoanAutomation add-on",
         productId,
         priceId: addon.priceId,
         amount: addon.amount,
@@ -800,8 +800,8 @@ async function createSubscriptionCheckout(input = {}) {
         items: invoiceItems,
         invoiceName:
           normalizedAddOns.length > 0
-            ? `LendingCart — ${displayName} + add-ons`
-            : `LendingCart — ${displayName}`,
+            ? `LoanAutomation — ${displayName} + add-ons`
+            : `LoanAutomation — ${displayName}`,
         liveMode,
       });
     } catch (err) {
@@ -917,7 +917,7 @@ async function createAddOnOnlyCheckout(input = {}) {
         lastName: lastName || "",
         phone: phone || undefined,
         companyName: companyName || undefined,
-        leadSource: "LendingCart Add-on Upgrade",
+        leadSource: "LoanAutomation Add-on Upgrade",
         leadType: "AddOnUpgrade",
         interestedPlan:
           planName ||
@@ -953,7 +953,7 @@ async function createAddOnOnlyCheckout(input = {}) {
       name: addon.name,
       description: addon.code
         ? `Add-on upgrade ${addon.code}`
-        : "LendingCart add-on upgrade",
+        : "LoanAutomation add-on upgrade",
       productId,
       priceId: addon.priceId,
       amount: addon.amount,
@@ -976,7 +976,7 @@ async function createAddOnOnlyCheckout(input = {}) {
         productId,
         currency,
         items: invoiceItems,
-        invoiceName: `LendingCart — Add-ons (${String(packageCode || "plan").toUpperCase()})`,
+        invoiceName: `LoanAutomation — Add-ons (${String(packageCode || "plan").toUpperCase()})`,
         liveMode,
       });
     } catch (err) {
