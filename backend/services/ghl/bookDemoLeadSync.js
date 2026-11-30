@@ -1,6 +1,47 @@
 const ghlService = require("../../modules/ghl/ghl.service");
 const { isGhlEnabled } = require("../../config/env");
 
+/** Exact GHL workflow tags — do not rename. */
+const GHL_TAG_BROKER_LEAD = "la lead captured broker (sakshi)";
+const GHL_TAG_LENDER_LEAD = "newlead- loanai- lender (preety)";
+
+const PRICING_LEAD_ROLES = {
+  BROKER: "Broker",
+  LENDER: "Lender",
+};
+
+function normalizePricingLeadRole(role) {
+  const raw = String(role || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, "_");
+  if (raw === "BROKER" || raw === "MORTGAGE_BROKER") return "BROKER";
+  if (raw === "LENDER") return "LENDER";
+  return null;
+}
+
+function pricingLeadRoleLabel(role) {
+  const normalized = normalizePricingLeadRole(role);
+  return normalized ? PRICING_LEAD_ROLES[normalized] : null;
+}
+
+function pricingLeadGhlTag(role) {
+  const normalized = normalizePricingLeadRole(role);
+  if (normalized === "BROKER") return GHL_TAG_BROKER_LEAD;
+  if (normalized === "LENDER") return GHL_TAG_LENDER_LEAD;
+  return null;
+}
+
+function resolvePricingLeadRole(lead) {
+  if (lead?.role) return normalizePricingLeadRole(lead.role);
+  const fromCompany = normalizePricingLeadRole(lead?.company);
+  if (fromCompany) return fromCompany;
+  const msg = String(lead?.message || "");
+  const match = msg.match(/Role:\s*(.+)/i);
+  if (match?.[1]) return normalizePricingLeadRole(match[1]);
+  return null;
+}
+
 function toBookDemoGhlPayload(lead) {
   return {
     firstName: lead.firstName || "",
@@ -16,6 +57,29 @@ function toBookDemoGhlPayload(lead) {
     tags: ghlService.buildTags({
       interestedPlanCode: lead.interestedPlanCode,
     }),
+  };
+}
+
+function toPricingLeadGhlPayload(lead) {
+  const role = resolvePricingLeadRole(lead);
+  const roleLabel = pricingLeadRoleLabel(role) || lead.company || "";
+  const roleTag = pricingLeadGhlTag(role);
+  const tags = ["loanautomation-lead", "pricing-lead", roleTag].filter(
+    Boolean,
+  );
+
+  return {
+    firstName: lead.firstName || "",
+    lastName: lead.lastName || "",
+    email: lead.email,
+    phone: lead.phone || undefined,
+    companyName: lead.company || roleLabel || undefined,
+    leadSource: "LendingCart Website",
+    leadType: role === "LENDER" ? "Lender Lead" : "Broker Lead",
+    interestedPlan:
+      lead.interestedPlanName || lead.interestedPlanCode || "",
+    lendingCartLeadId: lead.id || "",
+    tags: [...new Set(tags)],
   };
 }
 
@@ -125,6 +189,16 @@ async function syncBookDemoLeadToGhl(prisma, lead, options = {}) {
   );
 }
 
+async function syncPricingLeadToGhl(prisma, lead, options = {}) {
+  return syncLeadModelToGhl(
+    prisma,
+    "loanAiBookDemoLead",
+    lead,
+    toPricingLeadGhlPayload,
+    options,
+  );
+}
+
 async function syncAdminManualLeadToGhl(prisma, lead, options = {}) {
   return syncLeadModelToGhl(
     prisma,
@@ -139,6 +213,14 @@ function syncBookDemoLeadToGhlInBackground(prisma, lead, options = {}) {
   setImmediate(() => {
     syncBookDemoLeadToGhl(prisma, lead, options).catch((err) => {
       console.error("Background GHL sync error:", err.message);
+    });
+  });
+}
+
+function syncPricingLeadToGhlInBackground(prisma, lead, options = {}) {
+  setImmediate(() => {
+    syncPricingLeadToGhl(prisma, lead, options).catch((err) => {
+      console.error("Background pricing lead GHL sync error:", err.message);
     });
   });
 }
@@ -222,12 +304,20 @@ function syncSignupLeadToGhlInBackground(user, options = {}) {
 module.exports = {
   syncBookDemoLeadToGhl,
   syncBookDemoLeadToGhlInBackground,
+  syncPricingLeadToGhl,
+  syncPricingLeadToGhlInBackground,
   syncAdminManualLeadToGhl,
   syncAdminManualLeadToGhlInBackground,
   syncSignupLeadToGhl,
   syncSignupLeadToGhlInBackground,
+  normalizePricingLeadRole,
+  pricingLeadRoleLabel,
+  pricingLeadGhlTag,
   toBookDemoGhlPayload,
+  toPricingLeadGhlPayload,
   toAdminManualGhlPayload,
   toSignupGhlPayload,
   toGhlContactPayload: toBookDemoGhlPayload,
+  GHL_TAG_BROKER_LEAD,
+  GHL_TAG_LENDER_LEAD,
 };

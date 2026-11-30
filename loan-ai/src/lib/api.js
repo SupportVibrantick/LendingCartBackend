@@ -37,3 +37,25 @@ export async function submitBookDemoRequest(payload) {
 
   return json;
 }
+
+/**
+ * Submit a broker/lender pricing lead (no account) → GHL contact.
+ */
+export async function submitPricingLead(payload) {
+  const res = await fetch(
+    `${API_BASE}/public/landing-leads/loan-ai-pricing-lead`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+
+  const json = await res.json();
+
+  if (!res.ok || !json.success) {
+    throw new Error(json.message || "Failed to submit lead");
+  }
+
+  return json;
+}

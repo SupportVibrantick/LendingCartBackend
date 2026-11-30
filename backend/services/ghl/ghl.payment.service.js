@@ -519,6 +519,84 @@ async function getGhlInvoice(invoiceId) {
 }
 
 /**
+ * Record a manual payment on an existing GHL invoice (e.g. Stripe mirror).
+ * POST /invoices/:invoiceId/record-payment
+ *
+ * Does not charge GHL — only marks the invoice paid in Payments UI.
+ */
+async function recordGhlInvoicePayment(
+  invoiceId,
+  {
+    amount,
+    mode = "other",
+    notes = "",
+    cardBrand = "stripe",
+    cardLast4 = "0000",
+    fulfilledAt,
+  } = {},
+) {
+  const { locationId } = requirePaymentApiCredentials();
+  if (!invoiceId) {
+    throw Object.assign(new Error("invoiceId is required"), { statusCode: 400 });
+  }
+
+  const client = createGhlApiClient();
+  const body = {
+    altId: locationId,
+    altType: "location",
+    mode,
+    notes:
+      notes ||
+      "External payment recorded (Stripe). Not charged through GHL.",
+    ...(amount != null && Number.isFinite(Number(amount))
+      ? { amount: Number(amount) }
+      : {}),
+    ...(fulfilledAt ? { fulfilledAt } : {}),
+  };
+
+  if (mode === "card") {
+    body.card = {
+      brand: cardBrand || "stripe",
+      last4: String(cardLast4 || "0000").slice(-4),
+    };
+  }
+
+  try {
+    const res = await client.post(
+      `/invoices/${invoiceId}/record-payment`,
+      body,
+    );
+    return res.data;
+  } catch (err) {
+    // Retry once as card if "other" is rejected by schema.
+    if (mode === "other") {
+      try {
+        const retry = await client.post(
+          `/invoices/${invoiceId}/record-payment`,
+          {
+            ...body,
+            mode: "card",
+            card: {
+              brand: cardBrand || "stripe",
+              last4: String(cardLast4 || "0000").slice(-4),
+            },
+          },
+        );
+        return retry.data;
+      } catch (retryErr) {
+        console.error(
+          "GHL record-payment:",
+          ghlService.sanitizeAxiosError(retryErr),
+        );
+        throw ghlService.formatGhlHttpError(retryErr);
+      }
+    }
+    console.error("GHL record-payment:", ghlService.sanitizeAxiosError(err));
+    throw ghlService.formatGhlHttpError(err);
+  }
+}
+
+/**
  * GET /payments/subscriptions/:subscriptionId?altId=&altType=location
  */
 async function getGhlSubscription(subscriptionId) {
@@ -1030,11 +1108,13 @@ module.exports = {
   getGhlPriceDetails,
   createGhlInvoice,
   sendGhlInvoice,
+  recordGhlInvoicePayment,
   getGhlInvoice,
   getGhlSubscription,
   getGhlOrder,
   createSubscriptionCheckout,
   createAddOnOnlyCheckout,
+  extractInvoiceId,
   extractCheckoutUrl,
   resolveCheckoutLiveMode,
   normalizePackageCode,

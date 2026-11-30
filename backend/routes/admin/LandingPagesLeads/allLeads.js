@@ -30,6 +30,10 @@ module.exports = async function (fastify) {
     const bookDemoWhere = {
       ...baseWhere,
       ...(ghlSyncStatus && { ghlSyncStatus }),
+      ...(source &&
+        (source === "loan-ai-book-demo" || source === "loan-ai-pricing-lead") && {
+          source,
+        }),
       ...(search && {
         OR: [
           { email: { contains: search, mode: "insensitive" } },
@@ -55,7 +59,10 @@ module.exports = async function (fastify) {
     const includeLanding =
       !ghlSyncStatus && (!source || source === "clmlandingpage");
     const includeAdmin = !source || source === "Admin";
-    const includeBookDemo = !source || source === "loan-ai-book-demo";
+    const includeBookDemo =
+      !source ||
+      source === "loan-ai-book-demo" ||
+      source === "loan-ai-pricing-lead";
 
     const tasks = [];
 

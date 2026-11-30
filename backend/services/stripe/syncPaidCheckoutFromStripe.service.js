@@ -8,6 +8,40 @@ const {
   CHECKOUT_ERROR_CODES,
   checkoutError,
 } = require("../ghl/ghlCheckoutErrors");
+const {
+  mirrorStripePaidCheckoutToGhlInBackground,
+} = require("../ghl/syncStripePaymentToGhl.service");
+
+function buildStripeGhlMirrorPayload(checkout, session, ids = {}) {
+  const user = checkout?.loanAiUser || {};
+  const pkg = checkout?.package || {};
+  const meta =
+    checkout?.metadata && typeof checkout.metadata === "object"
+      ? checkout.metadata
+      : {};
+  const addOnCodes = Array.isArray(meta.addOnCodes)
+    ? meta.addOnCodes.map(String)
+    : [];
+
+  return {
+    checkoutId: checkout?.id || null,
+    email: user.email || session?.customer_details?.email || session?.customer_email,
+    firstName: user.firstName || session?.customer_details?.name?.split?.(" ")?.[0],
+    lastName:
+      user.lastName ||
+      session?.customer_details?.name?.split?.(" ")?.slice(1)?.join(" "),
+    phone: user.phone || session?.customer_details?.phone || null,
+    companyName: user.companyName || meta.companyName || null,
+    packageCode: pkg.code || meta.packageCode || null,
+    billingCycle: checkout?.billingCycle || meta.billingCycle || "MONTHLY",
+    planName: pkg.name || meta.planName || null,
+    addOnCodes,
+    amountTotal: session?.amount_total,
+    currency: session?.currency || "usd",
+    stripeSessionId: ids.stripeSessionId || session?.id || null,
+    stripeSubscriptionId: ids.stripeSubscriptionId || null,
+  };
+}
 
 /**
  * Merge add-ons chosen on Stripe Checkout (incl. optional_items) into metadata.
@@ -191,16 +225,27 @@ async function syncPaidCheckoutFromStripe(
     checkout,
     ids.stripeSessionId || resolvedSessionId,
   );
+  const checkoutForFulfill = checkoutWithAddOns || checkout;
   const fulfilled = await fulfillPaidGhlCheckout(
     prisma,
     io,
-    checkoutWithAddOns || checkout,
+    checkoutForFulfill,
     {
       provider: "stripe",
       ...ids,
       ghlInvoiceId: ids.stripeSessionId,
       ghlSubscriptionId: ids.stripeSubscriptionId,
     },
+  );
+
+  // Mirror into GHL Payments (non-blocking; does not affect Stripe).
+  mirrorStripePaidCheckoutToGhlInBackground(
+    prisma,
+    buildStripeGhlMirrorPayload(
+      { ...checkoutForFulfill, loanAiUser: checkoutForFulfill.loanAiUser || loanAiUser },
+      session,
+      ids,
+    ),
   );
 
   return {
@@ -349,6 +394,12 @@ async function fulfillStripeCheckoutSession(prisma, io, session) {
       // non-fatal
     }
   }
+
+  // Mirror into GHL Payments (non-blocking; does not affect Stripe).
+  mirrorStripePaidCheckoutToGhlInBackground(
+    prisma,
+    buildStripeGhlMirrorPayload(fresh, session, ids),
+  );
 
   return {
     action: "stripe_checkout_fulfilled",
