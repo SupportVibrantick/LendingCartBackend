@@ -34,11 +34,86 @@ const emptyForm = {
   company: "",
 };
 
-const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 transition focus:border-[#4B83FF] focus:ring-2 focus:ring-[#4B83FF]/20 dark:border-white/15 dark:bg-white/10 dark:text-white dark:placeholder:text-slate-500";
+const emptyErrors = {
+  role: "",
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+};
 
 const labelClass =
   "mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 dark:text-slate-400";
+
+const errorClass = "mt-1.5 text-xs font-medium text-red-600 dark:text-red-400";
+
+function inputClass(hasError) {
+  return `w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 transition dark:bg-white/10 dark:text-white dark:placeholder:text-slate-500 ${
+    hasError
+      ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 dark:border-red-500"
+      : "border-slate-200 focus:border-[#4B83FF] focus:ring-2 focus:ring-[#4B83FF]/20 dark:border-white/15"
+  }`;
+}
+
+/** Digits only, max 10 (US). */
+function phoneDigits(value) {
+  return String(value || "")
+    .replace(/\D/g, "")
+    .replace(/^1(?=\d{10})/, "")
+    .slice(0, 10);
+}
+
+/** UI format: 222-222-2222 */
+function formatUsPhoneDisplay(value) {
+  const d = phoneDigits(value);
+  if (d.length <= 3) return d;
+  if (d.length <= 6) return `${d.slice(0, 3)}-${d.slice(3)}`;
+  return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+}
+
+/** API / GHL: +12222222222 when complete */
+function toE164Us(value) {
+  const d = phoneDigits(value);
+  if (d.length !== 10) return null;
+  return `+1${d}`;
+}
+
+function validateForm(role, form) {
+  const next = { ...emptyErrors };
+  let ok = true;
+
+  if (!role) {
+    next.role = "Please select Broker or Lender";
+    ok = false;
+  }
+
+  if (!form.firstName.trim()) {
+    next.firstName = "First name is required";
+    ok = false;
+  }
+
+  if (!form.lastName.trim()) {
+    next.lastName = "Last name is required";
+    ok = false;
+  }
+
+  const email = form.email.trim().toLowerCase();
+  if (!email) {
+    next.email = "Work email is required";
+    ok = false;
+  } else if (!EMAIL_RE.test(email)) {
+    next.email = "Enter a valid email address";
+    ok = false;
+  }
+
+  const digits = phoneDigits(form.phone);
+  if (digits.length > 0 && digits.length < 10) {
+    next.phone = "Enter a complete US phone (222-222-2222)";
+    ok = false;
+  }
+
+  return { ok, errors: next };
+}
 
 /**
  * Lead-only form (Broker | Lender). Does not create accounts.
@@ -53,12 +128,14 @@ export default function LeadCaptureModal({
     defaultRole === "BROKER" ? "BROKER" : "LENDER",
   );
   const [form, setForm] = useState({ ...emptyForm });
+  const [errors, setErrors] = useState({ ...emptyErrors });
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setRole(defaultRole === "BROKER" ? "BROKER" : "LENDER");
     setForm({ ...emptyForm });
+    setErrors({ ...emptyErrors });
     setLoading(false);
   }, [open, defaultRole]);
 
@@ -80,37 +157,33 @@ export default function LeadCaptureModal({
 
   const setField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: "" } : prev));
+  };
+
+  const handlePhoneChange = (raw) => {
+    setField("phone", formatUsPhoneDisplay(raw));
   };
 
   const handleSubmit = async (e) => {
     e?.preventDefault?.();
+    const { ok, errors: nextErrors } = validateForm(role, form);
+    setErrors(nextErrors);
+    if (!ok) return;
+
     const firstName = form.firstName.trim();
     const lastName = form.lastName.trim();
     const email = form.email.trim().toLowerCase();
-    const phone = form.phone.trim();
+    const phoneE164 = toE164Us(form.phone);
     const company = form.company.trim();
-
-    if (!role) {
-      toast.error("Please select Broker or Lender");
-      return;
-    }
-    if (!firstName) {
-      toast.error("Please enter your first name");
-      return;
-    }
-    if (!email || !EMAIL_RE.test(email)) {
-      toast.error("Please enter a valid email");
-      return;
-    }
 
     try {
       setLoading(true);
       await submitPricingLead({
         role,
         firstName,
-        lastName: lastName || undefined,
+        lastName,
         email,
-        phone: phone || undefined,
+        phone: phoneE164 || undefined,
         company: company || undefined,
       });
       toast.success("Thanks — we will be in touch soon.");
@@ -150,6 +223,7 @@ export default function LeadCaptureModal({
 
         <form
           onSubmit={handleSubmit}
+          noValidate
           className="max-h-[min(90vh,720px)] overflow-y-auto px-6 pb-6 pt-8 sm:px-8 sm:pb-8"
         >
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4B83FF]">
@@ -174,11 +248,18 @@ export default function LeadCaptureModal({
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setRole(id)}
+                  onClick={() => {
+                    setRole(id);
+                    setErrors((prev) =>
+                      prev.role ? { ...prev, role: "" } : prev,
+                    );
+                  }}
                   className={`flex cursor-pointer flex-col items-start gap-2 rounded-xl border px-3.5 py-3.5 text-left transition ${
                     selected
                       ? "border-[#4B83FF] bg-[#4B83FF]/10 shadow-[0_0_0_1px_rgba(75,131,255,0.35)] dark:border-[#4B83FF] dark:bg-[#4B83FF]/15"
-                      : "border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20"
+                      : errors.role
+                        ? "border-red-400 bg-slate-50 dark:border-red-500/60 dark:bg-white/[0.04]"
+                        : "border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-white/10 dark:bg-white/[0.04] dark:hover:border-white/20"
                   }`}
                   aria-pressed={selected}
                 >
@@ -205,6 +286,7 @@ export default function LeadCaptureModal({
               );
             })}
           </div>
+          {errors.role ? <p className={errorClass}>{errors.role}</p> : null}
 
           <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
@@ -215,12 +297,15 @@ export default function LeadCaptureModal({
                 id="pricing-lead-first-name"
                 type="text"
                 autoComplete="given-name"
-                required
                 value={form.firstName}
                 onChange={(e) => setField("firstName", e.target.value)}
                 placeholder="Jane"
-                className={inputClass}
+                aria-invalid={Boolean(errors.firstName)}
+                className={inputClass(Boolean(errors.firstName))}
               />
+              {errors.firstName ? (
+                <p className={errorClass}>{errors.firstName}</p>
+              ) : null}
             </div>
             <div>
               <label htmlFor="pricing-lead-last-name" className={labelClass}>
@@ -233,8 +318,12 @@ export default function LeadCaptureModal({
                 value={form.lastName}
                 onChange={(e) => setField("lastName", e.target.value)}
                 placeholder="Smith"
-                className={inputClass}
+                aria-invalid={Boolean(errors.lastName)}
+                className={inputClass(Boolean(errors.lastName))}
               />
+              {errors.lastName ? (
+                <p className={errorClass}>{errors.lastName}</p>
+              ) : null}
             </div>
           </div>
 
@@ -246,12 +335,13 @@ export default function LeadCaptureModal({
               id="pricing-lead-email"
               type="email"
               autoComplete="email"
-              required
               value={form.email}
               onChange={(e) => setField("email", e.target.value)}
               placeholder="you@company.com"
-              className={inputClass}
+              aria-invalid={Boolean(errors.email)}
+              className={inputClass(Boolean(errors.email))}
             />
+            {errors.email ? <p className={errorClass}>{errors.email}</p> : null}
           </div>
 
           <div className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -265,12 +355,18 @@ export default function LeadCaptureModal({
               <input
                 id="pricing-lead-phone"
                 type="tel"
-                autoComplete="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
                 value={form.phone}
-                onChange={(e) => setField("phone", e.target.value)}
-                placeholder="+1 555 000 0000"
-                className={inputClass}
+                onChange={(e) => handlePhoneChange(e.target.value)}
+                placeholder="222-222-2222"
+                maxLength={12}
+                aria-invalid={Boolean(errors.phone)}
+                className={inputClass(Boolean(errors.phone))}
               />
+              {errors.phone ? (
+                <p className={errorClass}>{errors.phone}</p>
+              ) : null}
             </div>
             <div>
               <label htmlFor="pricing-lead-company" className={labelClass}>
@@ -286,7 +382,7 @@ export default function LeadCaptureModal({
                 value={form.company}
                 onChange={(e) => setField("company", e.target.value)}
                 placeholder="Your firm"
-                className={inputClass}
+                className={inputClass(false)}
               />
             </div>
           </div>

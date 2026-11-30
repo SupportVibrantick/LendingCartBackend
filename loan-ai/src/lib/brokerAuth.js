@@ -1,3 +1,4 @@
+/** Broker portal origin. Production builds MUST set VITE_BROKER_DASHBOARD_URL. */
 export const BROKER_DASHBOARD_URL =
   import.meta.env.VITE_BROKER_DASHBOARD_URL || "http://localhost:5173";
 
