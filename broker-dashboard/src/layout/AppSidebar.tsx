@@ -28,7 +28,11 @@ import {
   ORG_ENTITLEMENTS_UPDATED_EVENT,
   type PermissionKey,
 } from "../lib/brokerPermissions";
-import { hydrateOrgEntitlements } from "../lib/brokerEntitlements";
+import {
+  getCachedBrokerEntitlements,
+  hydrateOrgEntitlements,
+} from "../lib/brokerEntitlements";
+import { formatBrokerPlanLabel } from "../components/subscription/BrokerPlanBadge";
 import { clearBrokerSession } from "../lib/brokerSession";
 import {
   BROKER_BRANDING_UPDATED_EVENT,
@@ -533,6 +537,15 @@ const AppSidebar: React.FC = () => {
     !isSubBroker &&
     hasAnyPermission(["VIEW_COMPANY_SETTINGS"], "broker");
   const upgradeActive = location.pathname.startsWith("/settings/plan");
+  const currentPlanLabel = useMemo(() => {
+    void entitlementsTick;
+    return formatBrokerPlanLabel(
+      getCachedBrokerEntitlements()?.packageCode,
+    );
+  }, [entitlementsTick]);
+  const upgradeTitle = currentPlanLabel
+    ? `Upgrade · ${currentPlanLabel}`
+    : "Upgrade";
 
   const sidebarUser = useMemo(() => {
     let stored: any = {};
@@ -699,7 +712,7 @@ const AppSidebar: React.FC = () => {
         {showUpgrade ? (
           <Link
             to="/settings/plan"
-            title="Upgrade"
+            title={upgradeTitle}
             className={`flex items-center rounded-xl transition ${
               showLabels
                 ? "gap-2.5 px-2.5 py-2.5"
@@ -714,6 +727,17 @@ const AppSidebar: React.FC = () => {
             {showLabels ? (
               <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">
                 Upgrade
+                {currentPlanLabel ? (
+                  <span
+                    className={`ml-1.5 inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] ${
+                      upgradeActive
+                        ? "bg-white/20 text-white"
+                        : "bg-brand-500/15 text-brand-700 dark:text-brand-200"
+                    }`}
+                  >
+                    {currentPlanLabel}
+                  </span>
+                ) : null}
               </span>
             ) : null}
           </Link>
