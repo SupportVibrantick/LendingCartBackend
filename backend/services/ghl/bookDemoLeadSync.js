@@ -2,7 +2,7 @@ const ghlService = require("../../modules/ghl/ghl.service");
 const { isGhlEnabled } = require("../../config/env");
 
 /** Exact GHL workflow tags — do not rename. */
-const GHL_TAG_BROKER_LEAD = "la lead captured broker (sakshi)";
+const GHL_TAG_BROKER_LEAD = "la-lead-captured broker (sakshi)";
 const GHL_TAG_LENDER_LEAD = "newlead- loanai- lender (preety)";
 
 const PRICING_LEAD_ROLES = {
