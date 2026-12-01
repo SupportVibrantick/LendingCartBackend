@@ -31,7 +31,9 @@ module.exports = async function (fastify) {
       ...baseWhere,
       ...(ghlSyncStatus && { ghlSyncStatus }),
       ...(source &&
-        (source === "loan-ai-book-demo" || source === "loan-ai-pricing-lead") && {
+        (source === "loan-ai-book-demo" ||
+          source === "loan-ai-pricing-lead" ||
+          source === "loan-ai-leads-landing") && {
           source,
         }),
       ...(search && {
@@ -62,7 +64,8 @@ module.exports = async function (fastify) {
     const includeBookDemo =
       !source ||
       source === "loan-ai-book-demo" ||
-      source === "loan-ai-pricing-lead";
+      source === "loan-ai-pricing-lead" ||
+      source === "loan-ai-leads-landing";
 
     const tasks = [];
 

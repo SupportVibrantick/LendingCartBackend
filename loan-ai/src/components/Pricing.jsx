@@ -21,7 +21,7 @@ import { getFeatureDescription } from "../lib/featureDescriptions";
 import PricingPlanCta from "./PricingPlanCta";
 import PlanComparison from "./PlanComparison";
 import PricingClosingCta from "./PricingClosingCta";
-import PricingLeadBanner from "./PricingLeadBanner";
+// import PricingLeadBanner from "./PricingLeadBanner";
 import { useAuth } from "../context/AuthContext";
 
 const YEARLY_SAVE_PERCENT = 20;
@@ -738,7 +738,7 @@ const Pricing = () => {
           long-term contracts.
         </p>
 
-        <PricingLeadBanner />
+        {/* <PricingLeadBanner /> */}
 
         {!loading && !error && hasYearlyPricing && (
           <div className="mb-12 flex flex-wrap items-center justify-center gap-3">
