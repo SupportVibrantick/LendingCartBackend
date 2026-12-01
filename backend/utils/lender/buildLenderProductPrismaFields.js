@@ -156,17 +156,17 @@ function buildLenderProductPrismaFields(item) {
     propertyTypes: item.propertyTypes ?? null,
 
     minLoanAmount:
-      !isNoMinLoanCriteriaProduct(code) && item.minLoanAmount
+      !isNoMinLoanCriteriaProduct(code) 
         ? toDecimal(item.minLoanAmount)
         : null,
 
-    maxLoanAmount: item.maxLoanAmount ? toDecimal(item.maxLoanAmount) : null,
+    maxLoanAmount: toDecimal(item.maxLoanAmount),
 
     minTermMonths: item.minTermMonths ?? null,
     maxTermMonths: item.maxTermMonths ?? null,
 
     maxLtvPercent:
-      !isNoPropertyMetricsProduct(code) && item.maxLtvPercent
+      !isNoPropertyMetricsProduct(code) 
         ? toDecimal(item.maxLtvPercent)
         : null,
 
@@ -178,27 +178,27 @@ function buildLenderProductPrismaFields(item) {
         ? toDecimal(item.minMezzLtvPercent)
         : null,
     maxMezzLtvPercent:
-      mezzOrPref && item.maxMezzLtvPercent
+      mezzOrPref 
         ? toDecimal(item.maxMezzLtvPercent)
         : null,
     exitFeePercent:
-      mezzOrPref && item.exitFeePercent
+      mezzOrPref 
         ? toDecimal(item.exitFeePercent)
         : null,
     preferredReturnPercent:
-      isPreferredEquityProduct(code) && item.preferredReturnPercent
+      isPreferredEquityProduct(code) 
         ? toDecimal(item.preferredReturnPercent)
         : null,
     maxRateSpreadPercent:
-      isSba7aRateSpreadProduct(code) && item.maxRateSpreadPercent
+      isSba7aRateSpreadProduct(code) 
         ? toDecimal(item.maxRateSpreadPercent)
         : null,
     minRateSpreadPercent:
-      isSba7aRateSpreadProduct(code) && item.minRateSpreadPercent
+      isSba7aRateSpreadProduct(code) 
         ? toDecimal(item.minRateSpreadPercent)
         : null,
     sbaGuaranteePercent:
-      isAnySba7aProduct(code) && item.sbaGuaranteePercent
+      isAnySba7aProduct(code) 
         ? toDecimal(item.sbaGuaranteePercent)
         : null,
     avgTurnaroundDays:
@@ -211,8 +211,7 @@ function buildLenderProductPrismaFields(item) {
     requiredInjectionPercent:
       (isSba7aBusinessAcquisitionProduct(code) ||
         isSbaExpressProduct(code) ||
-        isSba504Product(code)) &&
-      item.requiredInjectionPercent
+        isSba504Product(code)) 
         ? toDecimal(item.requiredInjectionPercent)
         : null,
     goodwillFinancingAllowed:
@@ -224,8 +223,7 @@ function buildLenderProductPrismaFields(item) {
         ? item.sellerFinancingAllowed ?? false
         : false,
     preferredDscr:
-      (isSba7aBusinessAcquisitionProduct(code) || isSbaExpressProduct(code)) &&
-      item.preferredDscr
+      (isSba7aBusinessAcquisitionProduct(code) || isSbaExpressProduct(code)) 
         ? toDecimal(item.preferredDscr)
         : null,
     maxTermRealEstateMonths:
@@ -245,7 +243,7 @@ function buildLenderProductPrismaFields(item) {
       ? item.maxTermWorkingCapitalMonths ?? null
       : null,
     maximumDebtService:
-      isSbaExpressProduct(code) && item.maximumDebtService
+      isSbaExpressProduct(code) 
         ? toDecimal(item.maximumDebtService)
         : null,
     intangibleAssetsAllowed:
@@ -368,12 +366,11 @@ function buildLenderProductPrismaFields(item) {
         isSba7aRealEstateProduct(code) ||
         isSba7aEquipmentPurchaseProduct(code) ||
         isSba504Product(code) ||
-        isUsdaBiProduct(code)) &&
-      item.minAnnualRevenue
+        isUsdaBiProduct(code)) 
         ? toDecimal(item.minAnnualRevenue)
         : null,
     maxFinancingPercent:
-      isSba7aWorkingCapitalProduct(code) && item.maxFinancingPercent
+      isSba7aWorkingCapitalProduct(code) 
         ? toDecimal(item.maxFinancingPercent)
         : null,
     useOfFunds:
@@ -461,28 +458,26 @@ function buildLenderProductPrismaFields(item) {
     advanceRatePercent:
       (isPurchaseOrderFinanceProduct(code) ||
         arFactoringProduct ||
-        apSupplyChainProduct) &&
-      item.advanceRatePercent
+        apSupplyChainProduct) 
         ? toDecimal(item.advanceRatePercent)
         : null,
     maxAdvanceRatePercent:
-      (arFactoringProduct || apSupplyChainProduct || purchaseOrderProduct) &&
-      item.maxAdvanceRatePercent
+      (arFactoringProduct || apSupplyChainProduct || purchaseOrderProduct) 
         ? toDecimal(item.maxAdvanceRatePercent)
         : null,
     transactionFeePercent:
-      isPurchaseOrderFinanceProduct(code) && item.transactionFeePercent
+      isPurchaseOrderFinanceProduct(code) 
         ? toDecimal(item.transactionFeePercent)
         : null,
     minGrossMarginPercent:
-      isPurchaseOrderFinanceProduct(code) && item.minGrossMarginPercent
+      isPurchaseOrderFinanceProduct(code) 
         ? toDecimal(item.minGrossMarginPercent)
         : null,
     internationalPosAllowed: isPurchaseOrderFinanceProduct(code)
       ? item.internationalPosAllowed ?? false
       : false,
     discountFeePercent:
-      arFactoringProduct && item.discountFeePercent
+      arFactoringProduct 
         ? toDecimal(item.discountFeePercent)
         : null,
     maxInvoiceAgeDays:
@@ -504,7 +499,7 @@ function buildLenderProductPrismaFields(item) {
       ? item.governmentInvoicesOk ?? false
       : false,
     earlyPaymentDiscountPercent:
-      isApSupplyChainProduct(code) && item.earlyPaymentDiscountPercent
+      isApSupplyChainProduct(code) 
         ? toDecimal(item.earlyPaymentDiscountPercent)
         : null,
     paymentTermsExtensionDays: isApSupplyChainProduct(code)
@@ -546,22 +541,22 @@ function buildLenderProductPrismaFields(item) {
         ? item.appraisalRequired ?? false
         : false,
     maxTotalProjectAmount:
-      isSba504Product(code) && item.maxTotalProjectAmount
+      isSba504Product(code) 
         ? toDecimal(item.maxTotalProjectAmount)
         : null,
     maxSba504DebentureAmount:
-      isSba504Product(code) && item.maxSba504DebentureAmount
+      isSba504Product(code) 
         ? toDecimal(item.maxSba504DebentureAmount)
         : null,
     jobCreationRequired: isSba504Product(code)
       ? item.jobCreationRequired ?? false
       : false,
     maxUsdaGuaranteeAmount:
-      isUsdaBiProduct(code) && item.maxUsdaGuaranteeAmount
+      isUsdaBiProduct(code) 
         ? toDecimal(item.maxUsdaGuaranteeAmount)
         : null,
     usdaGuaranteePercent:
-      isUsdaBiProduct(code) && item.usdaGuaranteePercent
+      isUsdaBiProduct(code) 
         ? toDecimal(item.usdaGuaranteePercent)
         : null,
     ruralAreaRequired: isUsdaBiProduct(code)
@@ -578,8 +573,7 @@ function buildLenderProductPrismaFields(item) {
           !isAgencyMultifamilyProduct(code) &&
           !isMezzanineProduct(code) &&
           !isPreferredEquityProduct(code) &&
-          !isNoPropertyMetricsProduct(code))) &&
-      item.maxArvPercent
+          !isNoPropertyMetricsProduct(code))) 
         ? toDecimal(item.maxArvPercent)
         : null,
 
@@ -646,8 +640,7 @@ function buildLenderProductPrismaFields(item) {
         isAnySba7aProduct(code) ||
         isSba504Product(code) ||
         isUsdaBiProduct(code) ||
-        cPaceProduct) &&
-      item.minDscr
+        cPaceProduct) 
         ? toDecimal(item.minDscr)
         : null,
     minDebtYieldPercent:
@@ -656,8 +649,7 @@ function buildLenderProductPrismaFields(item) {
         isAgencyMultifamilyProduct(code) ||
         mezzOrPref ||
         rentalPortfolioProduct ||
-        cPaceProduct) &&
-      item.minDebtYieldPercent
+        cPaceProduct) 
         ? toDecimal(item.minDebtYieldPercent)
         : null,
     amortizationYears: isSbaExpressProduct(code)
@@ -712,16 +704,14 @@ function buildLenderProductPrismaFields(item) {
       (isBridgeLoanProduct(code) ||
         creStylePropertyProduct ||
         rentalPortfolioProduct ||
-        cPaceProduct) &&
-      item.minPropertyValueAmount
+        cPaceProduct) 
         ? toDecimal(item.minPropertyValueAmount)
         : null,
     maxPropertyValueAmount:
       (isBridgeLoanProduct(code) ||
         creStylePropertyProduct ||
         rentalPortfolioProduct ||
-        cPaceProduct) &&
-      item.maxPropertyValueAmount
+        cPaceProduct) 
         ? toDecimal(item.maxPropertyValueAmount)
         : null,
     unit1Allowed: usesUnitAllowedFlags ? item.unit1Allowed ?? false : false,
@@ -806,11 +796,11 @@ function buildLenderProductPrismaFields(item) {
         ? item.propertyTypesExcluded.trim()
         : null,
     maxLtvCashOutPercent:
-      isDscrRentalProduct(code) && item.maxLtvCashOutPercent
+      isDscrRentalProduct(code) 
         ? toDecimal(item.maxLtvCashOutPercent)
         : null,
     minRentalIncomeAmount:
-      isDscrRentalProduct(code) && item.minRentalIncomeAmount
+      isDscrRentalProduct(code) 
         ? toDecimal(item.minRentalIncomeAmount)
         : null,
     rentalIncomeRequired: isDscrRentalProduct(code)
@@ -865,7 +855,7 @@ function buildLenderProductPrismaFields(item) {
       ? item.rehabFundsFinanced ?? false
       : false,
     rehabFundsMaxPercent:
-      isFixAndFlipProduct(code) && item.rehabFundsMaxPercent
+      isFixAndFlipProduct(code) 
         ? toDecimal(item.rehabFundsMaxPercent)
         : null,
     drawScheduleRequired:
@@ -986,12 +976,11 @@ function buildLenderProductPrismaFields(item) {
       ? item.seniorHousingAllowed ?? false
       : false,
     minOccupancyPercent:
-      (creStylePropertyProduct || rentalPortfolioProduct || cPaceProduct) &&
-      item.minOccupancyPercent
+      (creStylePropertyProduct || rentalPortfolioProduct || cPaceProduct) 
         ? toDecimal(item.minOccupancyPercent)
         : null,
     minAnnualNoiAmount:
-      (creStylePropertyProduct || cPaceProduct) && item.minAnnualNoiAmount
+      (creStylePropertyProduct || cPaceProduct) 
         ? toDecimal(item.minAnnualNoiAmount)
         : null,
     stabilizedPropertyRequired:
@@ -1034,11 +1023,11 @@ function buildLenderProductPrismaFields(item) {
       ? item.smallBalanceMultifamilyAllowed ?? false
       : false,
     minDscrFixedRate:
-      isAgencyMultifamilyProduct(code) && item.minDscrFixedRate
+      isAgencyMultifamilyProduct(code) 
         ? toDecimal(item.minDscrFixedRate)
         : null,
     minDscrArm:
-      isAgencyMultifamilyProduct(code) && item.minDscrArm
+      isAgencyMultifamilyProduct(code) 
         ? toDecimal(item.minDscrArm)
         : null,
     newConstructionAllowed:
@@ -1070,14 +1059,14 @@ function buildLenderProductPrismaFields(item) {
       ? item.equityGapFinancingAllowed ?? false
       : false,
     maxStabilizedLtvPercent:
-      mezzOrPref && item.maxStabilizedLtvPercent
+      mezzOrPref 
         ? toDecimal(item.maxStabilizedLtvPercent)
         : null,
     debtRefinanceAllowed: cmbsProduct
       ? item.debtRefinanceAllowed ?? false
       : false,
     minLoanSizeForPropertyTypeAmount:
-      cmbsProduct && item.minLoanSizeForPropertyTypeAmount
+      cmbsProduct 
         ? toDecimal(item.minLoanSizeForPropertyTypeAmount)
         : null,
     badBoyGuaranteeRequired: cmbsProduct
@@ -1105,23 +1094,23 @@ function buildLenderProductPrismaFields(item) {
       ? item.residential1To4Allowed ?? false
       : false,
     minPortfolioValueAmount:
-      rentalPortfolioProduct && item.minPortfolioValueAmount
+      rentalPortfolioProduct 
         ? toDecimal(item.minPortfolioValueAmount)
         : null,
     maxPortfolioValueAmount:
-      rentalPortfolioProduct && item.maxPortfolioValueAmount
+      rentalPortfolioProduct 
         ? toDecimal(item.maxPortfolioValueAmount)
         : null,
     minPortfolioNoiAmount:
-      rentalPortfolioProduct && item.minPortfolioNoiAmount
+      rentalPortfolioProduct 
         ? toDecimal(item.minPortfolioNoiAmount)
         : null,
     minPortfolioRentalIncomeAmount:
-      rentalPortfolioProduct && item.minPortfolioRentalIncomeAmount
+      rentalPortfolioProduct 
         ? toDecimal(item.minPortfolioRentalIncomeAmount)
         : null,
     minCashReservesAmount:
-      rentalPortfolioProduct && item.minCashReservesAmount
+      rentalPortfolioProduct 
         ? toDecimal(item.minCashReservesAmount)
         : null,
     minMonthsReserves: rentalPortfolioProduct
@@ -1133,8 +1122,7 @@ function buildLenderProductPrismaFields(item) {
         isSba7aRealEstateProduct(code) ||
         isSba7aEquipmentPurchaseProduct(code) ||
         isSba504Product(code) ||
-        isUsdaBiProduct(code)) &&
-      item.minEbitdaAmount
+        isUsdaBiProduct(code)) 
         ? toDecimal(item.minEbitdaAmount)
         : null,
     newEquipmentAllowed:
@@ -1165,13 +1153,11 @@ function buildLenderProductPrismaFields(item) {
       ? item.firstTimeBusinessOwnersAllowed ?? false
       : false,
     minEquipmentValueAmount:
-      (equipmentFinanceProduct || isSba7aEquipmentPurchaseProduct(code)) &&
-      item.minEquipmentValueAmount
+      (equipmentFinanceProduct || isSba7aEquipmentPurchaseProduct(code)) 
         ? toDecimal(item.minEquipmentValueAmount)
         : null,
     maxEquipmentValueAmount:
-      (equipmentFinanceProduct || isSba7aEquipmentPurchaseProduct(code)) &&
-      item.maxEquipmentValueAmount
+      (equipmentFinanceProduct || isSba7aEquipmentPurchaseProduct(code)) 
         ? toDecimal(item.maxEquipmentValueAmount)
         : null,
     maxEquipmentAgeYears:
@@ -1209,7 +1195,7 @@ function buildLenderProductPrismaFields(item) {
         ? item.industriesExcluded.trim()
         : null,
     minMonthlyArAmount:
-      arFactoringProduct && item.minMonthlyArAmount
+      arFactoringProduct 
         ? toDecimal(item.minMonthlyArAmount)
         : null,
     recourseFactoringAllowed: arFactoringProduct
@@ -1243,21 +1229,19 @@ function buildLenderProductPrismaFields(item) {
         ? item.b2cReceivablesAllowed ?? false
         : false,
     concentrationLimitPercent:
-      arFactoringProduct && item.concentrationLimitPercent
+      arFactoringProduct 
         ? toDecimal(item.concentrationLimitPercent)
         : null,
     minInvoiceSizeAmount:
-      (arFactoringProduct || apSupplyChainProduct) &&
-      item.minInvoiceSizeAmount
+      (arFactoringProduct || apSupplyChainProduct) 
         ? toDecimal(item.minInvoiceSizeAmount)
         : null,
     maxInvoiceSizeAmount:
-      (arFactoringProduct || apSupplyChainProduct) &&
-      item.maxInvoiceSizeAmount
+      (arFactoringProduct || apSupplyChainProduct) 
         ? toDecimal(item.maxInvoiceSizeAmount)
         : null,
     maxInvoiceDilutionPercent:
-      arFactoringProduct && item.maxInvoiceDilutionPercent
+      arFactoringProduct 
         ? toDecimal(item.maxInvoiceDilutionPercent)
         : null,
     minDebtorCreditScore: arFactoringProduct
@@ -1279,15 +1263,15 @@ function buildLenderProductPrismaFields(item) {
         ? item.uccFilingRequired ?? false
         : false,
     minEligibleArAmount:
-      arFactoringProduct && item.minEligibleArAmount
+      arFactoringProduct 
         ? toDecimal(item.minEligibleArAmount)
         : null,
     maxArConcentrationPercent:
-      arFactoringProduct && item.maxArConcentrationPercent
+      arFactoringProduct 
         ? toDecimal(item.maxArConcentrationPercent)
         : null,
     minMonthlyPayablesAmount:
-      apSupplyChainProduct && item.minMonthlyPayablesAmount
+      apSupplyChainProduct 
         ? toDecimal(item.minMonthlyPayablesAmount)
         : null,
     vendorSupplierFinancingAllowed: apSupplyChainProduct
@@ -1315,7 +1299,7 @@ function buildLenderProductPrismaFields(item) {
       ? item.governmentContractorsAllowed ?? false
       : false,
     maxVendorConcentrationPercent:
-      apSupplyChainProduct && item.maxVendorConcentrationPercent
+      apSupplyChainProduct 
         ? toDecimal(item.maxVendorConcentrationPercent)
         : null,
     minVendorCreditQuality:
@@ -1330,11 +1314,11 @@ function buildLenderProductPrismaFields(item) {
       ? item.purchaseOrderRequired ?? false
       : false,
     minEligiblePayablesAmount:
-      apSupplyChainProduct && item.minEligiblePayablesAmount
+      apSupplyChainProduct 
         ? toDecimal(item.minEligiblePayablesAmount)
         : null,
     maxPayablesConcentrationPercent:
-      apSupplyChainProduct && item.maxPayablesConcentrationPercent
+      apSupplyChainProduct 
         ? toDecimal(item.maxPayablesConcentrationPercent)
         : null,
     domesticPosAllowed: purchaseOrderProduct
@@ -1365,11 +1349,11 @@ function buildLenderProductPrismaFields(item) {
       ? item.purchaseOrderAssignmentAllowed ?? false
       : false,
     minPoAmountAmount:
-      purchaseOrderProduct && item.minPoAmountAmount
+      purchaseOrderProduct 
         ? toDecimal(item.minPoAmountAmount)
         : null,
     maxPoAmountAmount:
-      purchaseOrderProduct && item.maxPoAmountAmount
+      purchaseOrderProduct 
         ? toDecimal(item.maxPoAmountAmount)
         : null,
     minCustomerCreditScore: purchaseOrderProduct
@@ -1380,26 +1364,26 @@ function buildLenderProductPrismaFields(item) {
         ? item.minCustomerCreditRating.trim()
         : null,
     maxCustomerConcentrationPercent:
-      purchaseOrderProduct && item.maxCustomerConcentrationPercent
+      purchaseOrderProduct 
         ? toDecimal(item.maxCustomerConcentrationPercent)
         : null,
     minGrossProfitMarginPercent:
-      purchaseOrderProduct && item.minGrossProfitMarginPercent
+      purchaseOrderProduct 
         ? toDecimal(item.minGrossProfitMarginPercent)
         : null,
     minCustomerDepositPercent:
-      purchaseOrderProduct && item.minCustomerDepositPercent
+      purchaseOrderProduct 
         ? toDecimal(item.minCustomerDepositPercent)
         : null,
     customerVerificationRequired: purchaseOrderProduct
       ? item.customerVerificationRequired ?? false
       : false,
     minEligiblePoValueAmount:
-      purchaseOrderProduct && item.minEligiblePoValueAmount
+      purchaseOrderProduct 
         ? toDecimal(item.minEligiblePoValueAmount)
         : null,
     maxPoConcentrationPercent:
-      purchaseOrderProduct && item.maxPoConcentrationPercent
+      purchaseOrderProduct 
         ? toDecimal(item.maxPoConcentrationPercent)
         : null,
     constructionAllowed: cPaceProduct
