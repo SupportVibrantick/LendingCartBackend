@@ -3653,6 +3653,19 @@ const filterCriteriaFieldsForProduct = (
     return true;
   });
 
+/** Number/text/choice/textarea first; Yes/No toggles after (stable within each group). */
+const sortCriteriaInputsBeforeToggles = (
+  fields: CriteriaField[],
+): CriteriaField[] => {
+  const inputs: CriteriaField[] = [];
+  const toggles: CriteriaField[] = [];
+  for (const field of fields) {
+    if (field.type === "toggle") toggles.push(field);
+    else inputs.push(field);
+  }
+  return [...inputs, ...toggles];
+};
+
 export const getCriteriaFieldsForProduct = (
   productCode: string,
 ): CriteriaField[] => {
@@ -3707,7 +3720,9 @@ export const getCriteriaFieldsForProduct = (
     );
   }
 
-  return filterCriteriaFieldsForProduct(productCode, fields);
+  return sortCriteriaInputsBeforeToggles(
+    filterCriteriaFieldsForProduct(productCode, fields),
+  );
 };
 
 export const getRequiredCriteriaKeysForProduct = (
