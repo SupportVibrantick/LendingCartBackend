@@ -87,6 +87,13 @@ jobs:
             sudo install -d -o ubuntu -g ubuntu /var/www/loan-ai-leads
             sudo cp -a dist/. /var/www/loan-ai-leads/
 
+            echo "Building Pricing Site..."
+            cd ../loan-ai-pricing
+            npm ci
+            VITE_API_BASE=https://api.loanautomation.ai VITE_BROKER_DASHBOARD_URL=https://broker.loanautomation.ai npm run build
+            sudo install -d -o ubuntu -g ubuntu /var/www/loan-ai-pricing
+            sudo cp -a dist/. /var/www/loan-ai-pricing/
+
             echo "Building Loan Application..."
             cd ../loan-application-embeded
             npm ci

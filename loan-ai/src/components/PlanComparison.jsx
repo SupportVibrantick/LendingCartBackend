@@ -2,20 +2,6 @@ import { Check, Sparkles, X } from "lucide-react";
 import { PLAN_COMPARISON_ROWS } from "../data/planComparison";
 
 /**
- * @param {number | string | null | undefined} value
- */
-function formatPrice(value) {
-  const num = Number(value);
-  if (Number.isNaN(num)) return "";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(num);
-}
-
-/**
  * @param {boolean | string} value
  */
 function ComparisonCell({ value }) {
@@ -70,14 +56,12 @@ export default function PlanComparison({ packages = [] }) {
       key: "basic",
       code: "BASIC",
       label: byCode.BASIC?.name || "Starter",
-      price: byCode.BASIC?.priceMonthly ?? 249,
       accent: "border-slate-200 dark:border-white/10",
     },
     {
       key: "pro",
       code: "PRO",
       label: byCode.PRO?.name || "Pro",
-      price: byCode.PRO?.priceMonthly ?? 499,
       highlight: true,
       accent: "border-[#4B83FF]/35 dark:border-[#4B83FF]/40",
     },
@@ -85,7 +69,6 @@ export default function PlanComparison({ packages = [] }) {
       key: "elite",
       code: "ELITE",
       label: byCode.ELITE?.name || "Elite",
-      price: byCode.ELITE?.priceMonthly ?? 874,
       accent: "border-slate-200 dark:border-white/10",
     },
   ];
@@ -143,12 +126,6 @@ export default function PlanComparison({ packages = [] }) {
                       )}
                       <span className="text-sm font-semibold text-slate-900 dark:text-white">
                         {col.label}
-                      </span>
-                      <span className="mt-1 text-xs font-semibold text-[#4B83FF]">
-                        {formatPrice(col.price)}
-                        <span className="font-medium text-slate-400 dark:text-slate-500">
-                          /mo
-                        </span>
                       </span>
                     </div>
                   </th>
