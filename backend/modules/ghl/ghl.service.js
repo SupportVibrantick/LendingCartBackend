@@ -265,6 +265,124 @@ async function addTagsToContact(client, contactId, tags) {
 }
 
 /**
+ * Resolve the GHL pipeline/stage for auto-created lead opportunities.
+ * Explicit env IDs win; otherwise the pipeline/stage are discovered by name
+ * (GHL_LEAD_PIPELINE_NAME defaults to "ACOM Capital",
+ *  GHL_LEAD_PIPELINE_STAGE_NAME defaults to "New Lead").
+ */
+async function resolveLeadOpportunityTarget(client, locationId) {
+  const envPipelineId = process.env.GHL_LEAD_PIPELINE_ID?.trim();
+  const envStageId = process.env.GHL_LEAD_PIPELINE_STAGE_ID?.trim();
+  if (envPipelineId && envStageId) {
+    return { pipelineId: envPipelineId, stageId: envStageId };
+  }
+
+  const pipelineName = (
+    process.env.GHL_LEAD_PIPELINE_NAME || "ACOM Capital"
+  ).trim();
+  const stageName = (
+    process.env.GHL_LEAD_PIPELINE_STAGE_NAME || "New Lead"
+  ).trim();
+
+  const res = await client.get("/opportunities/pipelines", {
+    params: { location_id: locationId },
+  });
+  const pipelines = res.data?.pipelines || res.data?.data?.pipelines || [];
+  const pipeline =
+    pipelines.find(
+      (p) => String(p?.name || "").trim().toLowerCase() === pipelineName.toLowerCase(),
+    ) || null;
+  if (!pipeline?.id) {
+    throw new Error(`GHL pipeline not found: ${pipelineName}`);
+  }
+
+  let stages = Array.isArray(pipeline.stages) ? pipeline.stages : [];
+  if (!stages.length) {
+    const stageRes = await client.get(
+      `/opportunities/pipelines/${pipeline.id}/stages`,
+      { params: { location_id: locationId } },
+    );
+    stages = stageRes.data?.stages || stageRes.data?.data?.stages || [];
+  }
+
+  const stage =
+    stages.find(
+      (s) => String(s?.name || "").trim().toLowerCase() === stageName.toLowerCase(),
+    ) ||
+    stages[0] ||
+    null;
+  if (!stage?.id) {
+    throw new Error(
+      `GHL pipeline stage not found: ${stageName} in ${pipelineName}`,
+    );
+  }
+
+  return { pipelineId: String(pipeline.id), stageId: String(stage.id) };
+}
+
+async function hasOpenOpportunityForContact(client, locationId, contactId, pipelineId) {
+  try {
+    const res = await client.get("/opportunities/search", {
+      params: {
+        location_id: locationId,
+        contact_ids: [contactId],
+        pipeline_id: pipelineId,
+      },
+    });
+    const opportunities =
+      res.data?.opportunities || res.data?.data?.opportunities || [];
+    return opportunities.some(
+      (opp) => String(opp?.status || "").toLowerCase() === "open",
+    );
+  } catch (err) {
+    // Dedupe is best-effort — if search is unavailable, still try to create.
+    logGhlError("opportunity dedupe search", err);
+    return false;
+  }
+}
+
+/**
+ * Create a GHL opportunity for a synced lead contact so that
+ * "Opportunity Created" workflows fire and the lead shows in the pipeline.
+ * Skips when the contact already has an open opportunity in the pipeline.
+ */
+async function createLeadOpportunity({ contactId, name, monetaryValue } = {}) {
+  requireContactApiCredentials();
+  if (!contactId) return { skipped: true, reason: "missing_contact_id" };
+
+  const locationId = getLocationId();
+  const client = createGhlApiClient();
+  const { pipelineId, stageId } = await resolveLeadOpportunityTarget(
+    client,
+    locationId,
+  );
+
+  if (
+    await hasOpenOpportunityForContact(client, locationId, contactId, pipelineId)
+  ) {
+    return { skipped: true, reason: "open_opportunity_exists", pipelineId, stageId };
+  }
+
+  const body = {
+    location_id: locationId,
+    pipeline_id: pipelineId,
+    stage_id: stageId,
+    contact_id: contactId,
+    name: name || "Website Lead",
+    status: "open",
+  };
+  if (Number.isFinite(monetaryValue)) body.monetary_value = monetaryValue;
+
+  const res = await client.post("/opportunities", body);
+  return {
+    opportunityId: res.data?.opportunity?.id || res.data?.id || null,
+    pipelineId,
+    stageId,
+    response: res.data,
+  };
+}
+
+/**
  * Reusable GHL contact upsert (Contacts API).
  * Does not touch landing-lead routes — call this from callers when ready.
  *
@@ -418,6 +536,8 @@ module.exports = {
   triggerWebhook,
   upsertGhlContact,
   upsertBookDemoContact,
+  createLeadOpportunity,
+  resolveLeadOpportunityTarget,
   canSyncContacts,
   buildTags,
   buildCustomFieldsFromValues,

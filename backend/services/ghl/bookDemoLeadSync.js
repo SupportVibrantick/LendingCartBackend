@@ -109,7 +109,7 @@ async function syncLeadModelToGhl(
   modelName,
   lead,
   buildPayload,
-  { logger } = {},
+  { logger, createGhlOpportunity } = {},
 ) {
   if (!lead?.id) throw new Error("Lead is required");
 
@@ -149,6 +149,39 @@ async function syncLeadModelToGhl(
 
   try {
     const result = await ghlService.upsertGhlContact(buildPayload(lead));
+
+    // Best-effort: create a GHL opportunity for pricing leads so
+    // "Opportunity Created" workflows fire and the lead lands in the pipeline.
+    // Never fails the contact sync.
+    if (createGhlOpportunity && result.ghlContactId) {
+      try {
+        const fullName = [lead.firstName, lead.lastName]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        const opportunityName = lead.email
+          ? `${fullName || "Website Lead"} - ${lead.email}`
+          : fullName || "Website Lead";
+        const opp = await ghlService.createLeadOpportunity({
+          contactId: result.ghlContactId,
+          name: opportunityName,
+        });
+        if (logger?.info) {
+          logger.info(
+            { leadId: lead.id, opportunityId: opp.opportunityId, skipped: opp.skipped },
+            "GHL lead opportunity created",
+          );
+        }
+      } catch (oppErr) {
+        const msg = oppErr.message || "GHL opportunity failed";
+        if (logger?.error) {
+          logger.error({ leadId: lead.id, message: msg }, "GHL lead opportunity failed");
+        } else {
+          console.error("GHL lead opportunity failed:", msg);
+        }
+      }
+    }
+
     return model.update({
       where: { id: lead.id },
       data: {
@@ -194,7 +227,7 @@ async function syncPricingLeadToGhl(prisma, lead, options = {}) {
     "loanAiBookDemoLead",
     lead,
     toPricingLeadGhlPayload,
-    options,
+    { ...options, createGhlOpportunity: true },
   );
 }
 
