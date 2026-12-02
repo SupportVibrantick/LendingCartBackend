@@ -2,8 +2,8 @@ const ghlService = require("../../modules/ghl/ghl.service");
 const { isGhlEnabled } = require("../../config/env");
 
 /** Exact GHL workflow tags — do not rename. */
-const GHL_TAG_BROKER_LEAD = "la-lead-captured broker (sakshi)";
-const GHL_TAG_LENDER_LEAD = "newlead- loanai- lender (preety)";
+const GHL_TAG_BROKER_LEAD = "la-lead-captured broker (Sakshi)";
+const GHL_TAG_LENDER_LEAD = "newlead- loanai- lender (Preety)";
 
 const PRICING_LEAD_ROLES = {
   BROKER: "Broker",
@@ -165,6 +165,7 @@ async function syncLeadModelToGhl(
         const opp = await ghlService.createLeadOpportunity({
           contactId: result.ghlContactId,
           name: opportunityName,
+          role: resolvePricingLeadRole(lead),
         });
         if (logger?.info) {
           logger.info(

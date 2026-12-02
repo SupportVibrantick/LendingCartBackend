@@ -245,12 +245,17 @@ async function findContactByEmail(client, email) {
 
 /**
  * If create fails with duplicate, GHL often returns the existing contactId.
- * Only auto-update when the conflict is on email (our upsert key).
+/**
+ * If create fails with duplicate, GHL often returns the existing contactId.
+ * Auto-update when the conflict is on email (our upsert key) or phone
+ * (location setting "do not allow duplicated contacts" matches on phone too —
+ * e.g. same person resubmitting with a different email).
  */
 function extractDuplicateContactId(err) {
   const meta = err.response?.data?.meta;
   if (!meta?.contactId) return null;
-  if (String(meta.matchingField || "").toLowerCase() !== "email") return null;
+  const field = String(meta.matchingField || "").toLowerCase();
+  if (field !== "email" && field !== "phone") return null;
   return String(meta.contactId);
 }
 
@@ -267,50 +272,90 @@ async function addTagsToContact(client, contactId, tags) {
 /**
  * Resolve the GHL pipeline/stage for auto-created lead opportunities.
  * Explicit env IDs win; otherwise the pipeline/stage are discovered by name
- * (GHL_LEAD_PIPELINE_NAME defaults to "ACOM Capital",
- *  GHL_LEAD_PIPELINE_STAGE_NAME defaults to "New Lead").
+ * Resolve the GHL pipeline/stage for auto-created lead opportunities.
+ * Pipeline is role-based: broker leads -> "LoanAI-Broker (Sakshi)",
+ * lender leads -> "Lenders Pipeline (Preety)". Explicit env IDs win;
+ * otherwise the pipeline/stage are discovered by name (per-role env names
+ * GHL_BROKER_PIPELINE_NAME / GHL_LENDER_PIPELINE_NAME override the generic
+ * GHL_LEAD_PIPELINE_NAME; stage via GHL_LEAD_PIPELINE_STAGE_NAME, falling
+ * back to the pipeline's first stage).
  */
-async function resolveLeadOpportunityTarget(client, locationId) {
+const LEAD_PIPELINE_DEFAULTS = {
+  BROKER: "LoanAI-Broker (Sakshi)",
+  LENDER: "Lenders Pipeline (Preety)",
+};
+
+function normalizeGhlName(name) {
+  return String(name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function findGhlEntityByName(list, name) {
+  const target = normalizeGhlName(name);
+  if (!target) return null;
+  return (
+    (Array.isArray(list) ? list : []).find(
+      (entry) => normalizeGhlName(entry?.name) === target,
+    ) || null
+  );
+}
+
+async function resolveLeadOpportunityTarget(client, locationId, role) {
   const envPipelineId = process.env.GHL_LEAD_PIPELINE_ID?.trim();
   const envStageId = process.env.GHL_LEAD_PIPELINE_STAGE_ID?.trim();
   if (envPipelineId && envStageId) {
     return { pipelineId: envPipelineId, stageId: envStageId };
   }
 
+  const normalizedRole = String(role || "").trim().toUpperCase();
+  const rolePipelineEnv =
+    normalizedRole === "BROKER"
+      ? process.env.GHL_BROKER_PIPELINE_NAME?.trim()
+      : normalizedRole === "LENDER"
+        ? process.env.GHL_LENDER_PIPELINE_NAME?.trim()
+        : "";
   const pipelineName = (
-    process.env.GHL_LEAD_PIPELINE_NAME || "ACOM Capital"
+    rolePipelineEnv ||
+    process.env.GHL_LEAD_PIPELINE_NAME ||
+    LEAD_PIPELINE_DEFAULTS[normalizedRole] ||
+    "ACOM Capital"
   ).trim();
   const stageName = (
     process.env.GHL_LEAD_PIPELINE_STAGE_NAME || "New Lead"
   ).trim();
 
-  const res = await client.get("/opportunities/pipelines", {
-    params: { location_id: locationId },
-  });
+  // Note: location-scoped token — GHL rejects `location_id` query param
+  // on the pipelines/stages endpoints ("property location_id should not exist").
+  let res;
+  try {
+    res = await client.get("/opportunities/pipelines");
+  } catch (err) {
+    logGhlError("opportunity pipelines list", err);
+    throw formatGhlHttpError(err);
+  }
   const pipelines = res.data?.pipelines || res.data?.data?.pipelines || [];
-  const pipeline =
-    pipelines.find(
-      (p) => String(p?.name || "").trim().toLowerCase() === pipelineName.toLowerCase(),
-    ) || null;
+  const pipeline = findGhlEntityByName(pipelines, pipelineName);
   if (!pipeline?.id) {
     throw new Error(`GHL pipeline not found: ${pipelineName}`);
   }
 
   let stages = Array.isArray(pipeline.stages) ? pipeline.stages : [];
   if (!stages.length) {
-    const stageRes = await client.get(
-      `/opportunities/pipelines/${pipeline.id}/stages`,
-      { params: { location_id: locationId } },
-    );
+    let stageRes;
+    try {
+      stageRes = await client.get(
+        `/opportunities/pipelines/${pipeline.id}/stages`,
+      );
+    } catch (err) {
+      logGhlError("opportunity stages list", err);
+      throw formatGhlHttpError(err);
+    }
     stages = stageRes.data?.stages || stageRes.data?.data?.stages || [];
   }
 
-  const stage =
-    stages.find(
-      (s) => String(s?.name || "").trim().toLowerCase() === stageName.toLowerCase(),
-    ) ||
-    stages[0] ||
-    null;
+  const stage = findGhlEntityByName(stages, stageName) || stages[0] || null;
   if (!stage?.id) {
     throw new Error(
       `GHL pipeline stage not found: ${stageName} in ${pipelineName}`,
@@ -322,10 +367,12 @@ async function resolveLeadOpportunityTarget(client, locationId) {
 
 async function hasOpenOpportunityForContact(client, locationId, contactId, pipelineId) {
   try {
+    // GHL search wants snake_case singular params:
+    // location_id (required) + contact_id + pipeline_id.
     const res = await client.get("/opportunities/search", {
       params: {
         location_id: locationId,
-        contact_ids: [contactId],
+        contact_id: contactId,
         pipeline_id: pipelineId,
       },
     });
@@ -346,38 +393,47 @@ async function hasOpenOpportunityForContact(client, locationId, contactId, pipel
  * "Opportunity Created" workflows fire and the lead shows in the pipeline.
  * Skips when the contact already has an open opportunity in the pipeline.
  */
-async function createLeadOpportunity({ contactId, name, monetaryValue } = {}) {
+async function createLeadOpportunity({ contactId, name, monetaryValue, role } = {}) {
   requireContactApiCredentials();
   if (!contactId) return { skipped: true, reason: "missing_contact_id" };
 
   const locationId = getLocationId();
   const client = createGhlApiClient();
-  const { pipelineId, stageId } = await resolveLeadOpportunityTarget(
+  const { pipelineId } = await resolveLeadOpportunityTarget(
     client,
     locationId,
+    role,
   );
 
   if (
     await hasOpenOpportunityForContact(client, locationId, contactId, pipelineId)
   ) {
-    return { skipped: true, reason: "open_opportunity_exists", pipelineId, stageId };
+    return { skipped: true, reason: "open_opportunity_exists", pipelineId };
   }
 
+  // NOTE: GHL opportunities API (location token) wants camelCase body on
+  // POST /opportunities/ (trailing slash) and rejects stageId/stage_id —
+  // the opportunity lands in the pipeline's first stage by default.
   const body = {
-    location_id: locationId,
-    pipeline_id: pipelineId,
-    stage_id: stageId,
-    contact_id: contactId,
+    locationId,
+    pipelineId,
+    contactId,
     name: name || "Website Lead",
+    // GHL requires monetaryValue on opportunity create — 0 for form leads.
+    monetaryValue: Number.isFinite(monetaryValue) ? monetaryValue : 0,
     status: "open",
   };
-  if (Number.isFinite(monetaryValue)) body.monetary_value = monetaryValue;
 
-  const res = await client.post("/opportunities", body);
+  let res;
+  try {
+    res = await client.post("/opportunities/", body);
+  } catch (err) {
+    logGhlError("opportunity create", err);
+    throw formatGhlHttpError(err);
+  }
   return {
     opportunityId: res.data?.opportunity?.id || res.data?.id || null,
     pipelineId,
-    stageId,
     response: res.data,
   };
 }
