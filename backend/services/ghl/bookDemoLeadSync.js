@@ -63,10 +63,9 @@ function toBookDemoGhlPayload(lead) {
 function toPricingLeadGhlPayload(lead) {
   const role = resolvePricingLeadRole(lead);
   const roleLabel = pricingLeadRoleLabel(role) || lead.company || "";
+  // Only the role tag (no generic tags) so GHL workflows trigger precisely.
   const roleTag = pricingLeadGhlTag(role);
-  const tags = ["loanautomation-lead", "pricing-lead", roleTag].filter(
-    Boolean,
-  );
+  const tags = roleTag ? [roleTag] : [];
 
   return {
     firstName: lead.firstName || "",
