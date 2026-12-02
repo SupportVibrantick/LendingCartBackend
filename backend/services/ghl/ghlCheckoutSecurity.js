@@ -36,6 +36,7 @@ function getAllowedCheckoutOrigins() {
     "FRONTEND_URL",
     "LOAN_AI_URL",
     "LOAN_AI_TRIAL_URL",
+    "LOAN_AI_PRICING_URL",
     "EMBED_APP_URL",
     "CORS_ORIGINS",
   ]) {
@@ -56,6 +57,7 @@ function getAllowedCheckoutOrigins() {
     origins.add("http://localhost:5174");
     origins.add("http://localhost:5175");
     origins.add("http://localhost:5176");
+    origins.add("http://localhost:5178");
     origins.add("http://127.0.0.1:5173");
     origins.add("http://127.0.0.1:5175");
     origins.add("http://127.0.0.1:5176");
