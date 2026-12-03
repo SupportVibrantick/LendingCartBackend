@@ -100,7 +100,7 @@ export default function SubBrokerAppsModal({
   return (
     <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="h-1 bg-gradient-to-r from-emerald-600 via-[#18B6B4] to-[#13538A] opacity-80" />
+        <div className="h-1 bg-gradient-to-r from-emerald-600 via-[#18B6B4] to-[#4C78F5] opacity-80" />
 
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
           <div className="flex min-w-0 items-start gap-3">

@@ -37,14 +37,14 @@ function FeatureCheckbox({
       onClick={onToggle}
       className={`flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left transition disabled:opacity-50 ${
         checked
-          ? "border-[#13538A]/40 bg-[#13538A]/[0.06] dark:border-indigo-500/40 dark:bg-indigo-500/10"
+          ? "border-[#4C78F5]/40 bg-[#4C78F5]/[0.06] dark:border-indigo-500/40 dark:bg-indigo-500/10"
           : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-700 dark:bg-slate-900/40 dark:hover:border-slate-600"
       } ${sub ? "ml-6" : ""}`}
     >
       <span
         className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] border transition ${
           checked
-            ? "border-[#13538A] bg-[#13538A] text-white dark:border-indigo-500 dark:bg-indigo-500"
+            ? "border-[#4C78F5] bg-[#4C78F5] text-white dark:border-indigo-500 dark:bg-indigo-500"
             : "border-slate-300 bg-white dark:border-slate-600 dark:bg-transparent"
         }`}
       >
@@ -151,7 +151,7 @@ export default function PackageMarketingFeaturesEditor({
               type="button"
               disabled={disabled}
               onClick={() => applyTemplate(code)}
-              className="cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#13538A] transition hover:bg-[#13538A]/5 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-indigo-300"
+              className="cursor-pointer rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5]/5 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-indigo-300"
             >
               {PACKAGE_FEATURE_TEMPLATES[code].label}
             </button>
@@ -213,7 +213,7 @@ export default function PackageMarketingFeaturesEditor({
                   type="button"
                   disabled={disabled}
                   onClick={() => toggleSection(sectionIds)}
-                  className="shrink-0 cursor-pointer text-[10px] font-semibold uppercase tracking-wide text-[#13538A] hover:opacity-80 dark:text-indigo-300"
+                  className="shrink-0 cursor-pointer text-[10px] font-semibold uppercase tracking-wide text-[#4C78F5] hover:opacity-80 dark:text-indigo-300"
                 >
                   {sectionIds.every((id) => selected.has(id)) ? "Clear" : "All"}
                 </button>

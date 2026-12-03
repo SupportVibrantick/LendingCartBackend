@@ -52,12 +52,12 @@ const LanguageSettingsCard = () => {
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
 
-        <div className="w-11 h-11 rounded-xl bg-[#13538A]/10 flex items-center justify-center">
-          <Globe className="w-5 h-5 text-[#13538A]" />
+        <div className="w-11 h-11 rounded-xl bg-[#4C78F5]/10 flex items-center justify-center">
+          <Globe className="w-5 h-5 text-[#4C78F5]" />
         </div>
 
         <div>
-          <h2 className="text-lg font-semibold text-[#13538A]">
+          <h2 className="text-lg font-semibold text-[#4C78F5]">
             Language Settings
           </h2>
 
@@ -77,8 +77,8 @@ const LanguageSettingsCard = () => {
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition
             ${
               language === lang
-                ? "bg-[#13538A] text-white border-[#13538A]"
-                : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-[#13538A]"
+                ? "bg-[#4C78F5] text-white border-[#4C78F5]"
+                : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:border-[#4C78F5]"
             }`}
           >
             {lang}
@@ -95,7 +95,7 @@ const LanguageSettingsCard = () => {
 
         <button
           onClick={() => setOpen(!open)}
-          className="w-full text-sm flex items-center justify-between border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-white hover:border-[#13538A] transition"
+          className="w-full text-sm flex items-center justify-between border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 text-gray-700 dark:text-white hover:border-[#4C78F5] transition"
         >
           {language}
         </button>
@@ -134,7 +134,7 @@ const LanguageSettingsCard = () => {
                   <span>{lang}</span>
 
                   {language === lang && (
-                    <Check className="w-4 h-4 text-[#13538A]" />
+                    <Check className="w-4 h-4 text-[#4C78F5]" />
                   )}
                 </div>
               ))}
@@ -149,7 +149,7 @@ const LanguageSettingsCard = () => {
       {/* Selected Language */}
       <div className="mb-6 text-sm text-gray-500 dark:text-gray-400">
         Selected language:{" "}
-        <span className="px-2 py-1 text-xs rounded-md bg-[#13538A]/10 text-[#13538A] font-medium">
+        <span className="px-2 py-1 text-xs rounded-md bg-[#4C78F5]/10 text-[#4C78F5] font-medium">
           {language}
         </span>
       </div>
@@ -158,7 +158,7 @@ const LanguageSettingsCard = () => {
       <button
         onClick={handleSave}
         disabled={saving}
-        className="px-5 text-sm py-2.5 rounded-lg bg-[#13538A] text-white hover:bg-[#0f436e] transition font-medium shadow"
+        className="px-5 text-sm py-2.5 rounded-lg bg-[#4C78F5] text-white hover:bg-[#0f436e] transition font-medium shadow"
       >
         {saving ? "Saving..." : "Save Changes"}
       </button>

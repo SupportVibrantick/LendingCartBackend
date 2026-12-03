@@ -476,6 +476,9 @@ module.exports = {
   PERIOD_PRESETS,
   ANALYTICS_APPLICATION_SELECT,
   resolvePeriod,
+  createTrendBuckets,
+  bucketKeyForDate,
+  changePercent,
   createAnalyticsEngine,
   buildPeriodDashboardAnalytics,
 };

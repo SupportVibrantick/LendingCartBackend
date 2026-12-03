@@ -181,7 +181,7 @@ export default function ApplicationDetailModal({ applicationId, onClose }: Props
         <div className="overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center py-20">
-              <Loader2 className="h-6 w-6 animate-spin text-[#13538A]" />
+              <Loader2 className="h-6 w-6 animate-spin text-[#4C78F5]" />
             </div>
           ) : detail ? (
             <div className="space-y-8 p-5">
@@ -266,7 +266,7 @@ export default function ApplicationDetailModal({ applicationId, onClose }: Props
                             href={doc.fileUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#13538A] hover:underline"
+                            className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#4C78F5] hover:underline"
                           >
                             View
                             <ExternalLink className="h-3 w-3" />

@@ -13,7 +13,7 @@ const ProfileSettingsCard = () => {
     <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-md p-8">
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-[#13538A]">
+        <h2 className="text-lg font-semibold text-[#4C78F5]">
           Profile Settings
         </h2>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -25,11 +25,11 @@ const ProfileSettingsCard = () => {
       {/* Profile Header */}
       <div className="flex items-center gap-4 mb-8">
         <div className="relative">
-          <div className="w-16 h-16 rounded-full bg-[#13538A]/10 text-[#13538A] flex items-center justify-center font-semibold text-lg">
+          <div className="w-16 h-16 rounded-full bg-[#4C78F5]/10 text-[#4C78F5] flex items-center justify-center font-semibold text-lg">
             SA
           </div>
 
-          <button className="absolute -bottom-1 -right-1 bg-[#13538A] text-white p-1.5 rounded-full shadow">
+          <button className="absolute -bottom-1 -right-1 bg-[#4C78F5] text-white p-1.5 rounded-full shadow">
             <Camera size={14} />
           </button>
         </div>
@@ -58,7 +58,7 @@ const ProfileSettingsCard = () => {
             defaultValue="System Administrator"
             className="w-full text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 mt-1 
             bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-            focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+            focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
           />
         </div>
 
@@ -73,7 +73,7 @@ const ProfileSettingsCard = () => {
             defaultValue="admin@constituency.gov.in"
             className="w-full text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 mt-1 
             bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-            focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+            focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
           />
         </div>
 
@@ -88,7 +88,7 @@ const ProfileSettingsCard = () => {
             defaultValue="9999900001"
             className="w-full border text-sm border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 mt-1 
             bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-            focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+            focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
           />
         </div>
 
@@ -103,7 +103,7 @@ const ProfileSettingsCard = () => {
             defaultValue="Senior Manager"
             className="w-full border text-sm border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 mt-1 
             bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-            focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+            focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
           />
         </div>
 
@@ -118,7 +118,7 @@ const ProfileSettingsCard = () => {
             defaultValue="Human Resources"
             className="w-full border text-sm border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 mt-1 
             bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-            focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+            focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
           />
         </div>
 
@@ -133,14 +133,14 @@ const ProfileSettingsCard = () => {
             placeholder="A short bio about yourself..."
             className="w-full text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 mt-1 
   bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-  focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+  focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
           />
         </div>
       </div>
 
       {/* Footer */}
       <div className="flex justify-end mt-8">
-        <button className="bg-[#13538A] hover:bg-[#0f436e] text-white px-6 py-2 rounded-lg text-sm font-medium shadow transition">
+        <button className="bg-[#4C78F5] hover:bg-[#0f436e] text-white px-6 py-2 rounded-lg text-sm font-medium shadow transition">
           Save Changes
         </button>
       </div>

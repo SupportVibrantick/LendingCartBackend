@@ -27,7 +27,7 @@ export function SubscriptionPageHeader({
         <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#18B6B4]">
           {eyebrow}
         </p>
-        <h1 className="text-2xl font-bold text-[#13538A] sm:text-3xl dark:text-indigo-400">
+        <h1 className="text-2xl font-bold text-[#4C78F5] sm:text-3xl dark:text-indigo-400">
           {title}
         </h1>
         {description ? (
@@ -58,7 +58,7 @@ export function StatCard({
 }) {
   const tones = {
     brand:
-      "bg-[#13538A]/10 text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-400",
+      "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-400",
     success:
       "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
     warning:
@@ -212,7 +212,7 @@ export const filterControlClass =
   "rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#18B6B4]/25 dark:border-slate-700 dark:bg-slate-900";
 
 export const primaryBtnClass =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-[#13538A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#13538A]/20 transition hover:bg-[#0f4470] active:scale-[0.98] disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#4C78F5]/20 transition hover:bg-[#0f4470] active:scale-[0.98] disabled:opacity-60";
 
 export const secondaryBtnClass =
   "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";

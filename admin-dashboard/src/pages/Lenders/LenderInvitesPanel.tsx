@@ -424,7 +424,7 @@ export default function LenderInvitesPanel({
               onClick={() => setStatus(stat.key)}
               className={`rounded-2xl border p-4 text-left transition ${
                 stat.active
-                  ? "border-[#13538A] bg-blue-50 ring-1 ring-[#13538A]/30 dark:bg-slate-800"
+                  ? "border-[#4C78F5] bg-blue-50 ring-1 ring-[#4C78F5]/30 dark:bg-slate-800"
                   : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900"
               }`}
             >
@@ -514,7 +514,7 @@ export default function LenderInvitesPanel({
               <button
                 type="button"
                 onClick={applySearch}
-                className="rounded-lg bg-[#13538A] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0f4370]"
+                className="rounded-lg bg-[#4C78F5] px-3 py-2 text-xs font-semibold text-white hover:bg-[#0f4370]"
               >
                 Search
               </button>

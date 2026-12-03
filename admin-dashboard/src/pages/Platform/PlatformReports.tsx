@@ -241,7 +241,7 @@ export default function PlatformReports() {
 
       <div className="space-y-4 text-gray-900 dark:text-gray-100">
         {/* Hero */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] px-5 py-5 text-white sm:px-6 sm:py-6">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] px-5 py-5 text-white sm:px-6 sm:py-6">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
           <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -268,7 +268,7 @@ export default function PlatformReports() {
                     onClick={() => setPeriod(option.value)}
                     className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                       period === option.value
-                        ? "bg-white text-[#13538A] shadow-sm"
+                        ? "bg-white text-[#4C78F5] shadow-sm"
                         : "text-white/80 hover:bg-white/10 hover:text-white"
                     }`}
                   >
@@ -280,7 +280,7 @@ export default function PlatformReports() {
                 type="button"
                 onClick={load}
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#13538A] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}

@@ -57,12 +57,12 @@ const LocationSettingsCard = () => {
     <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-md p-8">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
-        <div className="w-11 h-11 rounded-xl bg-[#13538A]/10 flex items-center justify-center">
-          <MapPin className="w-5 h-5 text-[#13538A]" />
+        <div className="w-11 h-11 rounded-xl bg-[#4C78F5]/10 flex items-center justify-center">
+          <MapPin className="w-5 h-5 text-[#4C78F5]" />
         </div>
 
         <div>
-          <h2 className="text-lg font-semibold text-[#13538A]">
+          <h2 className="text-lg font-semibold text-[#4C78F5]">
             Location Settings
           </h2>
 
@@ -76,7 +76,7 @@ const LocationSettingsCard = () => {
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-4">
         <button
           onClick={detectLocation}
-          className="flex text-xs items-center gap-2 px-4 py-2 bg-[#13538A] text-white rounded-lg hover:bg-[#0f436e] transition shadow"
+          className="flex text-xs items-center gap-2 px-4 py-2 bg-[#4C78F5] text-white rounded-lg hover:bg-[#0f436e] transition shadow"
         >
           <Navigation size={16} />
           Detect My Location
@@ -90,7 +90,7 @@ const LocationSettingsCard = () => {
           <button
             onClick={() => setAutoDetect(!autoDetect)}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition
-    ${autoDetect ? "bg-[#13538A]" : "bg-gray-300 dark:bg-gray-600"}`}
+    ${autoDetect ? "bg-[#4C78F5]" : "bg-gray-300 dark:bg-gray-600"}`}
           >
             <span
               className={`inline-block h-4 w-4 transform rounded-full bg-white transition
@@ -118,7 +118,7 @@ const LocationSettingsCard = () => {
               placeholder="123 Main Street, Building A"
               className="w-full text-sm pl-9 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg 
               bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-              focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+              focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
             />
           </div>
         </div>
@@ -142,7 +142,7 @@ const LocationSettingsCard = () => {
               placeholder="Mumbai"
               className="w-full text-sm pl-9 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
               bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-              focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+              focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
             />
           </div>
         </div>
@@ -163,7 +163,7 @@ const LocationSettingsCard = () => {
               placeholder="Maharashtra"
               className="w-full text-sm pl-9 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
               bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-              focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+              focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
             />
           </div>
         </div>
@@ -184,7 +184,7 @@ const LocationSettingsCard = () => {
               placeholder="400001"
               className="w-full text-sm pl-9 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
               bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-              focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+              focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
             />
           </div>
         </div>
@@ -205,7 +205,7 @@ const LocationSettingsCard = () => {
               placeholder="India"
               className="w-full text-sm pl-9 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg
               bg-white dark:bg-gray-800 text-gray-700 dark:text-white
-              focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+              focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
             />
           </div>
         </div>
@@ -215,7 +215,7 @@ const LocationSettingsCard = () => {
       <div className="flex justify-end mt-8">
         <button
           onClick={saveLocation}
-          className="px-6 text-sm py-2.5 bg-[#13538A] text-white rounded-lg hover:bg-[#0f436e] transition shadow font-medium"
+          className="px-6 text-sm py-2.5 bg-[#4C78F5] text-white rounded-lg hover:bg-[#0f436e] transition shadow font-medium"
         >
           Save Location
         </button>

@@ -4,11 +4,14 @@ import toast from "react-hot-toast";
 import {
   ArrowLeft,
   Building2,
+  Calendar,
   ChevronDown,
   ExternalLink,
   FileText,
+  Gauge,
   Loader2,
-  User,
+  Search,
+  X,
 } from "lucide-react";
 import { ADMIN_API_BASE } from "../../lib/adminApi";
 import { getLoanPipelineApplicationId } from "../../lib/loanPipelineNavigation";
@@ -18,8 +21,6 @@ import {
   resolveBorrowerName,
   resolveEntityType,
   resolveLoanAmount,
-  resolvePurpose,
-  resolveTermLabel,
 } from "../../lib/loanPipelineUtils";
 
 type DetailField = {
@@ -130,13 +131,94 @@ function formatLoanType(code?: string | null) {
   return code.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+function formatDetailAmount(value?: number | null, digits = 0) {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num === 0) return null;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(num);
+}
+
+function isBlank(value?: string | null) {
+  const text = String(value ?? "").trim();
+  return !text || text === "—" || text === "-" || text === "N/A";
+}
+
 function formatCompactAmount(value: number) {
   if (!value || Number.isNaN(value)) return "—";
-  if (value >= 1_000_000)
-    return `$${(value / 1_000_000).toFixed(value % 1_000_000 === 0 ? 0 : 1)}M`;
-  if (value >= 1_000)
-    return `$${(value / 1_000).toFixed(value % 1_000 === 0 ? 0 : 1)}K`;
-  return `$${value.toLocaleString()}`;
+  if (value >= 1_000_000) {
+    const scaled = value / 1_000_000;
+    return `$${scaled.toFixed(scaled % 1 === 0 ? 0 : 1)}M`;
+  }
+  if (value >= 10_000) {
+    const scaled = value / 1_000;
+    return `$${scaled.toFixed(scaled % 1 === 0 ? 0 : 1)}K`;
+  }
+  return `$${Math.round(value).toLocaleString("en-US")}`;
+}
+
+function formatStatNumber(value: number) {
+  if (!value) return "—";
+  const rounded = Math.round(value * 100) / 100;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+}
+
+function formatPercent(value: number) {
+  const formatted = formatStatNumber(value);
+  return formatted === "—" ? "—" : `${formatted}%`;
+}
+
+function borrowerInitials(name?: string) {
+  const cleaned = (name || "").trim();
+  if (!cleaned || cleaned === "N/A" || cleaned === "Client") return "?";
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+const TOP_SUMMARY_KEYS = new Set([
+  "entitytype",
+  "borrowerentitytype",
+  "businessentitytype",
+  "dob",
+  "dateofbirth",
+  "creditscore",
+  "fico",
+  "amountrequested",
+  "loanamount",
+  "requestedamount",
+  "loan_amount",
+  "ltv",
+  "ltvpercentage",
+  "ltc",
+  "ltcpercentage",
+  "arv",
+  "arvpercentage",
+  "dscr",
+  "dscrratio",
+  "networth",
+  "loanproductname",
+  "productname",
+  "loanproduct",
+  "loantype",
+  "product",
+  "monthlypayment",
+]);
+
+function normalizeFieldKey(key?: string | null) {
+  return (key || "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+}
+
+function isTopSummaryField(field: DetailField) {
+  return TOP_SUMMARY_KEYS.has(normalizeFieldKey(field.fieldKey));
+}
+
+function findDetailField(fields: DetailField[], keys: string[]) {
+  const wanted = new Set(keys.map((key) => normalizeFieldKey(key)));
+  return fields.find((field) => wanted.has(normalizeFieldKey(field.fieldKey)));
 }
 
 function getNumericFieldValue(fields: DetailField[], ...keys: string[]) {
@@ -223,6 +305,9 @@ function getApplicationStatusColor(status?: string | null) {
       return "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20";
     case "DRAFT":
       return "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
+    case "INCOMPLETE":
+    case "SUPERSEDED":
+      return "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/10 dark:text-orange-300 dark:border-orange-500/20";
     default:
       return "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
   }
@@ -570,12 +655,25 @@ function buildAnnualFinancialTable(fields: DetailField[]) {
   return { columns, rows };
 }
 
-function InfoCard({ label, value }: { label: string; value: any }) {
+function DisplayValue({ value }: { value?: string | null }) {
+  if (isBlank(value)) {
+    return (
+      <span className="font-medium italic text-text-secondary/70">
+        Not provided
+      </span>
+    );
+  }
+  return <>{value}</>;
+}
+
+function InfoCard({ label, value }: { label: string; value?: string | null }) {
   return (
-    <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
-      <p className="mb-1 text-xs text-slate-500">{label}</p>
-      <p className="break-words text-sm font-semibold text-slate-900 dark:text-slate-100">
-        {value || "—"}
+    <div className="min-w-0 border-b border-border py-3 dark:border-slate-800">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+        {label}
+      </p>
+      <p className="mt-1 break-words text-sm font-semibold text-text-primary dark:text-white">
+        <DisplayValue value={value} />
       </p>
     </div>
   );
@@ -597,7 +695,7 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <section className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
       <button
         type="button"
         onClick={() => onToggle(id)}
@@ -605,11 +703,11 @@ function SectionCard({
         className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/50 sm:px-6"
       >
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-[15px] font-semibold text-text-primary dark:text-white">
             {title}
           </h2>
           {description ? (
-            <p className="mt-1 text-xs text-slate-500">{description}</p>
+            <p className="mt-0.5 text-[13px] text-text-secondary">{description}</p>
           ) : null}
         </div>
         <ChevronDown
@@ -627,6 +725,121 @@ function SectionCard({
   );
 }
 
+function DetailInfoCell({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value?: string | null;
+  icon?: React.ReactNode;
+}) {
+  const empty = isBlank(value);
+  return (
+    <div className="rounded-xl border border-slate-200/80 bg-gradient-to-b from-white to-slate-50/80 p-4 dark:border-slate-700/80 dark:from-slate-900 dark:to-slate-950">
+      <div className="mb-2 flex items-center gap-2">
+        {icon ? (
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#4C78F5]/10 text-[#4C78F5]">
+            {icon}
+          </span>
+        ) : null}
+        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+          {label}
+        </span>
+      </div>
+      <div
+        className={`text-[15px] font-semibold leading-snug break-words ${
+          empty ? "text-slate-300 dark:text-slate-600" : "text-slate-900 dark:text-slate-100"
+        }`}
+      >
+        {empty ? "—" : value}
+      </div>
+    </div>
+  );
+}
+
+function AnswerAccordion({
+  title,
+  fields,
+  defaultOpen,
+  filledCount,
+  totalCount,
+}: {
+  title: string;
+  fields: DetailField[];
+  defaultOpen: boolean;
+  filledCount: number;
+  totalCount: number;
+}) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+  useEffect(() => {
+    if (defaultOpen) setIsOpen(true);
+  }, [defaultOpen]);
+
+  const isComplete = totalCount > 0 && filledCount === totalCount;
+  const isInProgress = filledCount > 0 && !isComplete;
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white dark:border-slate-700/80 dark:bg-slate-950">
+      <button
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-expanded={isOpen}
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-900/60"
+      >
+        <span className="h-8 w-1 rounded-full bg-[#4C78F5]" />
+        <span className="flex-1 text-sm font-semibold text-slate-800 dark:text-slate-100">
+          {title}
+        </span>
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+            isComplete
+              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+              : isInProgress
+                ? "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400"
+                : "bg-[#4C78F5]/10 text-[#4C78F5]"
+          }`}
+        >
+          {isComplete ? "✓ " : ""}
+          {filledCount}/{totalCount}
+          {isComplete ? " complete" : isInProgress ? " in progress" : ""}
+        </span>
+        <ChevronDown
+          size={15}
+          className={`text-slate-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+      {isOpen ? (
+        <div className="grid grid-cols-1 gap-2.5 border-t border-slate-100 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800 dark:bg-slate-950">
+          {fields.map((field) => {
+            const display = formatDisplayValue(field.value, field.fieldKey);
+            const empty = isBlank(display);
+            return (
+              <div
+                key={field.id}
+                className="rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40"
+              >
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  {fieldDisplayLabel(field)}
+                </span>
+                <p
+                  className={`mt-1 text-sm leading-snug break-words ${
+                    empty
+                      ? "italic text-slate-400"
+                      : "font-medium text-slate-900 dark:text-slate-100"
+                  }`}
+                >
+                  {empty ? "Not provided" : display}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 export default function ApplicationDetail() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -640,8 +853,12 @@ export default function ApplicationDetail() {
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<any>(null);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
-    overview: true,
+    financials: true,
+    lenders: true,
+    documents: true,
+    "annual-financial-performance": true,
   });
+  const [answerQuery, setAnswerQuery] = useState("");
 
   useEffect(() => {
     if (!applicationId) {
@@ -683,11 +900,9 @@ export default function ApplicationDetail() {
   const amount = detail ? resolveLoanAmount(detail) : null;
   const borrowerName = detail ? resolveBorrowerName(detail) : "";
   const productLabel = detail ? formatLoanType(detail.loanProductCode) : "";
-  const purpose = detail ? resolvePurpose(detail) || "" : "";
   const entityLabel = detail
     ? formatEntityTypeLabel(detail.entityType || resolveEntityType(detail))
     : "";
-  const termLabel = detail ? resolveTermLabel(detail) || "" : "";
   const fields: DetailField[] = detail?.submissions?.[0]?.fields || [];
   const annualFinancialTable = useMemo(
     () => buildAnnualFinancialTable(fields),
@@ -716,34 +931,17 @@ export default function ApplicationDetail() {
     paymentTermMonths,
   );
 
-  const metrics = [
-    {
-      label: "Monthly Payment",
-      value: monthlyPayment ? formatCompactAmount(monthlyPayment) : "—",
-    },
-    { label: "LTV", value: ltv ? `${ltv.toFixed(2)}%` : "—" },
-    { label: "LTC", value: ltc ? `${ltc.toFixed(2)}%` : "—" },
-    { label: "ARV %", value: arv ? `${arv.toFixed(2)}%` : "—" },
-    { label: "DSCR Ratio", value: dscr ? dscr.toFixed(2) : "—" },
-    {
-      label: "Net Worth",
-      value: netWorth ? formatCompactAmount(netWorth) : "—",
-    },
-  ];
-
   const overviewValues = useMemo(() => {
     const values = new Set<string>();
     for (const value of [
       borrowerName,
       productLabel,
-      purpose,
       entityLabel,
-      termLabel,
       detail?.applicationNumber,
       detail?.brokerOrg?.name,
       detail?.client?.legalName,
       detail?.entityLabel,
-      amount != null ? formatCompactAmount(amount) : null,
+      amount != null ? formatDetailAmount(amount) : null,
       amount != null ? String(amount) : null,
     ]) {
       const normalized = normalizeText(value);
@@ -766,8 +964,6 @@ export default function ApplicationDetail() {
     detail?.entityLabel,
     entityLabel,
     productLabel,
-    purpose,
-    termLabel,
   ]);
 
   const signatureField = fields.find((f) =>
@@ -819,6 +1015,38 @@ export default function ApplicationDetail() {
     ].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
   }, [dedupedFields, productLabel]);
 
+  const answerSections = useMemo(() => {
+    const query = answerQuery.trim().toLowerCase();
+    return fieldSections
+      .map((section) => {
+        const sectionFields = section.fields.filter(
+          (field) => !isTopSummaryField(field),
+        );
+        const filled = sectionFields.filter(
+          (field) => !isBlank(formatDisplayValue(field.value, field.fieldKey)),
+        );
+        const matched = query
+          ? filled.filter((field) => {
+              const label = fieldDisplayLabel(field).toLowerCase();
+              const value = formatDisplayValue(field.value, field.fieldKey).toLowerCase();
+              return (
+                label.includes(query) ||
+                value.includes(query) ||
+                section.name.toLowerCase().includes(query)
+              );
+            })
+          : filled;
+        return {
+          id: section.id,
+          name: section.name,
+          total: sectionFields.length,
+          filled: filled.length,
+          fields: matched,
+        };
+      })
+      .filter((section) => section.fields.length > 0);
+  }, [answerQuery, fieldSections]);
+
   const contacts = detail?.client?.contacts || [];
   const lenders: LenderItem[] = detail?.lenders || [];
 
@@ -829,174 +1057,262 @@ export default function ApplicationDetail() {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-[#13538A]" />
+        <Loader2 className="h-7 w-7 animate-spin text-[#4C78F5]" />
       </div>
     );
   }
 
   if (!detail) return null;
 
-  return (
-    <div className="mx-auto w-full min-w-0 max-w-[1200px] space-y-6 pb-10 text-slate-900 dark:text-slate-100">
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#2C92D5] p-6 text-white shadow-sm dark:border-slate-800 lg:p-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <Link
-              to="/loan-pipeline"
-              className="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-white/80 transition hover:text-white"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Loan Pipeline
-            </Link>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">
-                {borrowerName}
-              </h1>
-              <span
-                className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${getApplicationStatusColor(detail.status)} bg-white/95`}
-              >
-                {formatStatusLabel(detail.status)}
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-white/80">
-              {detail.applicationNumber} · {productLabel}
-              {detail.brokerOrg?.name ? ` · ${detail.brokerOrg.name}` : ""}
-            </p>
-          </div>
+  const dobField = findDetailField(fields, ["dob", "dateOfBirth"]);
+  const creditScoreField = findDetailField(fields, ["creditScore", "fico"]);
+  const submittedRaw = detail.submittedAt || detail.createdAt;
+  const submittedDate = submittedRaw ? new Date(submittedRaw) : null;
+  const submittedLabel =
+    submittedDate && !Number.isNaN(submittedDate.getTime())
+      ? `${submittedDate.toLocaleDateString()} · ${submittedDate.toLocaleTimeString()}`
+      : null;
+  const metricItems = [
+    {
+      label: "Loan amount",
+      value: amount ? formatCompactAmount(Number(amount)) : "—",
+    },
+    {
+      label: "Monthly payment",
+      value: monthlyPayment ? formatCompactAmount(monthlyPayment) : "—",
+    },
+    { label: "LTV", value: formatPercent(ltv) },
+    { label: "LTC", value: formatPercent(ltc) },
+    { label: "ARV", value: formatPercent(arv) },
+    { label: "DSCR", value: formatStatNumber(dscr) },
+    {
+      label: "Net worth",
+      value: netWorth ? formatCompactAmount(netWorth) : "—",
+    },
+  ];
+  const matchedFieldCount = answerSections.reduce(
+    (sum, section) => sum + section.fields.length,
+    0,
+  );
+  const displayName =
+    borrowerName && borrowerName !== "—" ? borrowerName : "Loan application";
+  const displayProduct =
+    productLabel && productLabel !== "—" ? productLabel : "Loan product";
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:w-[420px]">
-            <div className="rounded-xl bg-white/10 px-4 py-3 ring-1 ring-white/20 backdrop-blur-sm">
-              <p className="text-xs text-white/70">Amount</p>
-              <p className="mt-1 text-lg font-semibold">
-                {amount != null ? formatCompactAmount(amount) : "—"}
-              </p>
+  return (
+    <div className="w-full min-w-0 space-y-3 pb-10 text-slate-900 dark:text-slate-100">
+      <Link
+        to="/loan-pipeline"
+        className="inline-flex w-fit items-center gap-2 rounded-lg border border-[#4C78F5]/25 bg-white px-3 py-1.5 text-sm font-semibold text-[#4C78F5] transition hover:border-[#4C78F5]/50 hover:bg-[#4C78F5]/5 dark:border-sky-500/30 dark:bg-slate-900 dark:text-sky-300"
+      >
+        <ArrowLeft size={16} className="shrink-0" />
+        Back to Loan Pipeline
+      </Link>
+
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+        <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <div
+              aria-hidden
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5] text-sm font-semibold tracking-wide text-white"
+            >
+              {borrowerInitials(displayName)}
             </div>
-            <div className="rounded-xl bg-white/10 px-4 py-3 ring-1 ring-white/20 backdrop-blur-sm">
-              <p className="text-xs text-white/70">Term</p>
-              <p className="mt-1 text-lg font-semibold">{termLabel || "—"}</p>
-            </div>
-            <div className="col-span-2 rounded-xl bg-white/10 px-4 py-3 ring-1 ring-white/20 backdrop-blur-sm sm:col-span-1">
-              <p className="text-xs text-white/70">Created</p>
-              <p className="mt-1 text-lg font-semibold">
-                {formatShortDate(detail.createdAt)}
-              </p>
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                {displayName}
+              </h1>
+              <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                  {displayProduct}
+                  {detail.brokerOrg?.name ? ` · ${detail.brokerOrg.name}` : ""}
+                </p>
+                {detail.applicationNumber ? (
+                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-tight text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    {detail.applicationNumber}
+                  </span>
+                ) : null}
+                <span
+                  className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getApplicationStatusColor(detail.status)}`}
+                >
+                  {formatStatusLabel(detail.status)}
+                </span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <section className="overflow-hidden rounded-2xl bg-[#13538A] px-6 py-6 text-white shadow-sm">
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-6">
-          {metrics.map((metric) => (
-            <div key={metric.label} className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-white/70">
-                {metric.label}
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
+        <div className="grid grid-cols-2 divide-x divide-y divide-slate-100 sm:grid-cols-4 xl:grid-cols-7 xl:divide-y-0 dark:divide-slate-800">
+          {metricItems.map((item) => (
+            <div
+              key={item.label}
+              className="min-w-0 px-3 py-3 sm:px-4"
+              title={`${item.label}: ${item.value}`}
+            >
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4C78F5]">
+                {item.label}
               </p>
-              <p className="mt-2 truncate text-base font-bold tabular-nums">
-                {metric.value}
+              <p
+                className={`mt-1 truncate text-base font-bold tabular-nums tracking-tight ${
+                  item.value === "—"
+                    ? "text-slate-300 dark:text-slate-600"
+                    : "text-slate-900 dark:text-white"
+                }`}
+              >
+                {item.value}
               </p>
             </div>
           ))}
         </div>
       </section>
 
-      <SectionCard
-        id="overview"
-        title="Overview"
-        description="Core application summary"
-        open={Boolean(openSections.overview)}
-        onToggle={toggleSection}
-      >
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <InfoCard label="Application #" value={detail.applicationNumber} />
-          <InfoCard label="Status" value={formatStatusLabel(detail.status)} />
-          <InfoCard label="Loan Product" value={productLabel} />
-          <InfoCard label="Borrower" value={borrowerName} />
-          <InfoCard label="Entity Type" value={entityLabel} />
-          <InfoCard label="Broker" value={detail.brokerOrg?.name || "—"} />
-          <InfoCard
-            label="Amount"
-            value={amount != null ? formatCompactAmount(amount) : "—"}
+      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-slate-700 dark:bg-slate-950">
+        <div className="border-b border-slate-100 px-4 py-3.5 dark:border-slate-800 sm:px-5">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+            Application details
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            Key borrower and submission information
+          </p>
+        </div>
+        <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
+          <DetailInfoCell
+            label="Entity type"
+            icon={<Building2 size={12} />}
+            value={entityLabel}
           />
-          <InfoCard label="Term (Months)" value={termLabel || "—"} />
-          <InfoCard label="Purpose" value={purpose || "—"} />
+          <DetailInfoCell
+            label="Date of birth"
+            icon={<Calendar size={12} />}
+            value={
+              dobField
+                ? formatDisplayValue(dobField.value, dobField.fieldKey)
+                : null
+            }
+          />
+          <DetailInfoCell
+            label="Credit score"
+            icon={<Gauge size={12} />}
+            value={
+              creditScoreField
+                ? formatDisplayValue(
+                    creditScoreField.value,
+                    creditScoreField.fieldKey,
+                  )
+                : null
+            }
+          />
+          <DetailInfoCell
+            label="Submitted"
+            icon={<Calendar size={12} />}
+            value={submittedLabel}
+          />
         </div>
-      </SectionCard>
-
-      <SectionCard
-        id="contacts"
-        title="Borrower & Contacts"
-        description={
-          contacts.length
-            ? `${contacts.length} contact${contacts.length === 1 ? "" : "s"}`
-            : "Client profile"
-        }
-        open={Boolean(openSections.contacts)}
-        onToggle={toggleSection}
-      >
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
-            <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-slate-100">
-              <User className="h-4 w-4 text-[#13538A]" />
-              Client Profile
-            </div>
-            <div className="space-y-2 text-sm">
-              <p>
-                <span className="text-slate-500">Legal name: </span>
-                <span className="font-medium">
-                  {detail.client?.legalName &&
-                  normalizeText(detail.client.legalName) !==
-                    normalizeText(borrowerName)
-                    ? detail.client.legalName
-                    : detail.entityLabel &&
-                        normalizeText(detail.entityLabel) !==
-                          normalizeText(borrowerName)
-                      ? detail.entityLabel
-                      : "—"}
-                </span>
-              </p>
-              <p>
-                <span className="text-slate-500">Entity: </span>
-                <span className="font-medium">{entityLabel || "—"}</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            {contacts.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm text-slate-500 dark:border-slate-700">
-                No contacts on file.
-              </p>
-            ) : (
-              contacts.map((contact: any) => (
-                <div
-                  key={contact.id || `${contact.email}-${contact.firstName}`}
-                  className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-slate-900 dark:text-slate-100">
-                        {[contact.firstName, contact.lastName]
-                          .filter(Boolean)
-                          .join(" ") || "Contact"}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {contact.email || "No email"}
-                        {contact.phone ? ` · ${contact.phone}` : ""}
-                      </p>
-                    </div>
-                    {contact.isPrimary ? (
-                      <span className="rounded-full bg-[#13538A]/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#13538A]">
-                        Primary
-                      </span>
-                    ) : null}
-                  </div>
+        {contacts.length > 0 ? (
+          <div className="grid gap-2.5 border-t border-slate-100 px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-3 dark:border-slate-800">
+            {contacts.map((contact: any) => (
+              <div
+                key={contact.id || `${contact.email}-${contact.firstName}`}
+                className="rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                    {[contact.firstName, contact.lastName]
+                      .filter(Boolean)
+                      .join(" ") || "Contact"}
+                  </p>
+                  {contact.isPrimary ? (
+                    <span className="rounded-full bg-[#4C78F5]/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#4C78F5]">
+                      Primary
+                    </span>
+                  ) : null}
                 </div>
-              ))
-            )}
+                <p className="mt-1 truncate text-xs text-slate-500">
+                  {contact.email || "No email"}
+                  {contact.phone ? ` · ${contact.phone}` : ""}
+                </p>
+              </div>
+            ))}
           </div>
+        ) : null}
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-slate-700 dark:bg-slate-950">
+        <div className="border-b border-slate-100 px-4 py-3.5 dark:border-slate-800 sm:px-5">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+            Application answers
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            Fields not already shown in the summary above
+          </p>
         </div>
-      </SectionCard>
+        <div className="border-b border-slate-100 px-4 py-4 dark:border-slate-800 sm:px-5">
+          <div className="relative w-full sm:max-w-sm">
+            <Search
+              size={14}
+              className="pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2 text-slate-400"
+            />
+            <input
+              type="text"
+              value={answerQuery}
+              onChange={(event) => setAnswerQuery(event.target.value)}
+              placeholder="Search all fields…"
+              className="h-10 w-full rounded-xl border border-slate-200 bg-white py-2 pr-10 pl-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5]/50 focus:ring-2 focus:ring-[#4C78F5]/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            />
+            {answerQuery ? (
+              <button
+                type="button"
+                onClick={() => setAnswerQuery("")}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+              >
+                <X size={14} />
+              </button>
+            ) : null}
+          </div>
+          {answerQuery ? (
+            <p className="mt-2 text-xs text-slate-400">
+              {matchedFieldCount === 0
+                ? `No fields match “${answerQuery}”`
+                : `${matchedFieldCount} field${matchedFieldCount === 1 ? "" : "s"} in ${answerSections.length} section${answerSections.length === 1 ? "" : "s"}`}
+            </p>
+          ) : null}
+        </div>
+        <div className="space-y-3 p-4 sm:p-5">
+          {answerSections.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-400 dark:border-slate-700">
+              {answerQuery ? "No matching fields." : "No additional answers on file."}
+            </div>
+          ) : (
+            answerSections.map((section, index) => (
+              <AnswerAccordion
+                key={section.id}
+                title={section.name}
+                fields={section.fields}
+                defaultOpen={index === 0 || Boolean(answerQuery.trim())}
+                filledCount={section.filled}
+                totalCount={section.total}
+              />
+            ))
+          )}
+        </div>
+        {signatureField?.value ? (
+          <div className="border-t border-slate-100 px-5 py-6 text-center dark:border-slate-800">
+            <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              Digital signature
+            </p>
+            <div className="inline-block rounded-2xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-900">
+              <img
+                src={String(signatureField.value)}
+                alt="Borrower signature"
+                className="h-28 object-contain"
+              />
+            </div>
+          </div>
+        ) : null}
+      </section>
 
       {annualFinancialTable.columns.length > 0 &&
       annualFinancialTable.rows.length > 0 ? (
@@ -1009,7 +1325,7 @@ export default function ApplicationDetail() {
         >
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
             <table className="min-w-full text-sm">
-              <thead className="bg-[#13538A]/5 text-slate-600 dark:bg-[#13538A]/20 dark:text-slate-300">
+              <thead className="bg-[#4C78F5]/5 text-slate-600 dark:bg-[#4C78F5]/20 dark:text-slate-300">
                 <tr>
                   <th className="min-w-[230px] px-4 py-3 text-left font-semibold">
                     Financial Metric
@@ -1044,7 +1360,7 @@ export default function ApplicationDetail() {
                         {row.label}
                       </span>
                       {row.computed ? (
-                        <span className="ml-2 rounded-full bg-[#13538A]/10 px-2 py-0.5 text-[10px] font-semibold text-[#13538A] dark:text-blue-300">
+                        <span className="ml-2 rounded-full bg-[#4C78F5]/10 px-2 py-0.5 text-[10px] font-semibold text-[#4C78F5] dark:text-blue-300">
                           Calculated
                         </span>
                       ) : null}
@@ -1069,33 +1385,6 @@ export default function ApplicationDetail() {
         </SectionCard>
       ) : null}
 
-      {fieldSections.map((section) => (
-        <SectionCard
-          key={section.id}
-          id={`field-${section.id}`}
-          title={section.name}
-          description={`${section.fields.length} field${section.fields.length === 1 ? "" : "s"}`}
-          open={Boolean(openSections[`field-${section.id}`])}
-          onToggle={toggleSection}
-        >
-          <div className="grid gap-4 md:grid-cols-2">
-            {section.fields.map((field) => (
-              <div
-                key={field.id}
-                className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60"
-              >
-                <p className="mb-1 text-xs text-slate-500">
-                  {fieldDisplayLabel(field)}
-                </p>
-                <p className="break-words text-sm font-medium text-slate-900 dark:text-slate-100">
-                  {formatDisplayValue(field.value, field.fieldKey)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </SectionCard>
-      ))}
-
       {(detail.financials || (detail.collaterals || []).length > 0) && (
         <SectionCard
           id="financials"
@@ -1105,47 +1394,31 @@ export default function ApplicationDetail() {
         >
           <div className="space-y-6">
             {detail.financials ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
                 <InfoCard
                   label="Annual Revenue"
-                  value={
-                    detail.financials.annualRevenue != null
-                      ? formatCompactAmount(
-                          Number(detail.financials.annualRevenue),
-                        )
-                      : "—"
-                  }
+                  value={formatDetailAmount(
+                    Number(detail.financials.annualRevenue),
+                  )}
                 />
                 <InfoCard
                   label="Net Income"
-                  value={
-                    detail.financials.netIncome != null
-                      ? formatCompactAmount(Number(detail.financials.netIncome))
-                      : "—"
-                  }
+                  value={formatDetailAmount(Number(detail.financials.netIncome))}
                 />
                 <InfoCard
                   label="EBITDA"
-                  value={
-                    detail.financials.ebitda != null
-                      ? formatCompactAmount(Number(detail.financials.ebitda))
-                      : "—"
-                  }
+                  value={formatDetailAmount(Number(detail.financials.ebitda))}
                 />
                 <InfoCard
                   label="Total Debt"
-                  value={
-                    detail.financials.totalDebt != null
-                      ? formatCompactAmount(Number(detail.financials.totalDebt))
-                      : "—"
-                  }
+                  value={formatDetailAmount(Number(detail.financials.totalDebt))}
                 />
                 <InfoCard
                   label="DSCR"
                   value={
                     detail.financials.dscr != null
                       ? Number(detail.financials.dscr).toFixed(2)
-                      : "—"
+                      : null
                   }
                 />
               </div>
@@ -1156,7 +1429,7 @@ export default function ApplicationDetail() {
                 {detail.collaterals.map((item: any) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60"
+                    className="rounded-xl border border-border bg-white p-4 dark:border-slate-700 dark:bg-slate-900"
                   >
                     <p className="font-semibold text-slate-900 dark:text-slate-100">
                       {item.collateralType || "Collateral"}
@@ -1166,9 +1439,8 @@ export default function ApplicationDetail() {
                     </p>
                     <p className="mt-2 text-xs text-slate-500">
                       Value:{" "}
-                      {item.valueEstimated != null
-                        ? formatCompactAmount(Number(item.valueEstimated))
-                        : "—"}
+                      {formatDetailAmount(Number(item.valueEstimated)) ||
+                        "Not provided"}
                       {item.lienPosition ? ` · Lien: ${item.lienPosition}` : ""}
                     </p>
                   </div>
@@ -1179,6 +1451,7 @@ export default function ApplicationDetail() {
         </SectionCard>
       )}
 
+      {lenders.length > 0 ? (
       <SectionCard
         id="lenders"
         title="Assigned Lenders"
@@ -1197,10 +1470,10 @@ export default function ApplicationDetail() {
             {lenders.map((lender) => (
               <div
                 key={lender.lenderOrgId}
-                className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60"
+                className="rounded-xl border border-border bg-white p-4 dark:border-slate-700 dark:bg-slate-900"
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#13538A]/10 text-[#13538A]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-[#4C78F5]">
                     <Building2 className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -1232,7 +1505,9 @@ export default function ApplicationDetail() {
           </div>
         )}
       </SectionCard>
+      ) : null}
 
+      {detail.documentUploads?.length ? (
       <SectionCard
         id="documents"
         title="Documents"
@@ -1258,7 +1533,7 @@ export default function ApplicationDetail() {
               return (
                 <div
                   key={doc.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/60"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <FileText className="h-4 w-4 shrink-0 text-slate-400" />
@@ -1283,7 +1558,7 @@ export default function ApplicationDetail() {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#13538A] hover:underline"
+                      className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[#4C78F5] hover:underline"
                     >
                       View
                       <ExternalLink className="h-3 w-3" />
@@ -1295,24 +1570,6 @@ export default function ApplicationDetail() {
           </div>
         )}
       </SectionCard>
-
-      {signatureField?.value ? (
-        <SectionCard
-          id="signature"
-          title="Borrower Signature"
-          open={Boolean(openSections.signature)}
-          onToggle={toggleSection}
-        >
-          <div className="flex justify-center">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-              <img
-                src={String(signatureField.value)}
-                alt="Borrower signature"
-                className="h-28 max-w-full object-contain"
-              />
-            </div>
-          </div>
-        </SectionCard>
       ) : null}
     </div>
   );

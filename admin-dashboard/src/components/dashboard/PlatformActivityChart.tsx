@@ -18,7 +18,7 @@ function productLabel(code?: string) {
 
 function ChartSkeleton() {
   return (
-    <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="h-full rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="animate-pulse space-y-4">
         <div className="h-4 w-32 rounded bg-slate-200 dark:bg-slate-700" />
         <div className="h-[240px] rounded-xl bg-slate-100 dark:bg-slate-800" />
@@ -37,9 +37,9 @@ export default function PlatformActivityChart({
 
   if (!analytics || products.length === 0) {
     return (
-      <div className="flex h-full min-h-[340px] flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex h-full min-h-[340px] flex-col rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#13538A]/10 text-[#13538A]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5]">
             <Building2 className="h-5 w-5" />
           </div>
           <div>
@@ -71,7 +71,7 @@ export default function PlatformActivityChart({
       toolbar: { show: false },
       fontFamily: "inherit",
     },
-    colors: ["#13538A"],
+    colors: ["#4C78F5"],
     plotOptions: {
       bar: {
         horizontal: true,
@@ -117,10 +117,10 @@ export default function PlatformActivityChart({
   };
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex h-full flex-col rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#13538A]/10 text-[#13538A]">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5]">
             <Building2 className="h-5 w-5" />
           </div>
           <div>

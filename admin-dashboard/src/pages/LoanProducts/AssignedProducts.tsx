@@ -501,7 +501,7 @@ const AssignedProducts: React.FC = () => {
             <button
               onClick={() => fetchAssignments()}
               disabled={loading}
-              className="flex items-center gap-2 rounded-lg bg-[#13538A] px-4 py-2 text-xs text-white shadow-sm transition-all hover:bg-blue-700 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg bg-[#4C78F5] px-4 py-2 text-xs text-white shadow-sm transition-all hover:bg-blue-700 disabled:opacity-50"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               Refresh
@@ -560,7 +560,7 @@ const AssignedProducts: React.FC = () => {
                       </span>
                       <button
                         onClick={() => navigate("/assigned-products")}
-                        className="mt-2 rounded-lg bg-[#13538A] px-4 py-2 text-xs text-white hover:bg-blue-700"
+                        className="mt-2 rounded-lg bg-[#4C78F5] px-4 py-2 text-xs text-white hover:bg-blue-700"
                       >
                         Assign Product
                       </button>
@@ -760,7 +760,7 @@ const AssignedProducts: React.FC = () => {
 
               <div className="overflow-y-auto px-6 py-5 text-sm">
                 {detailLoading ? (
-                  <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#13538A]">
+                  <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#4C78F5]">
                     <Loader2 className="h-8 w-8 animate-spin" />
                     <p className="text-sm text-slate-500">Loading details...</p>
                   </div>
@@ -866,8 +866,8 @@ function AssignmentDetailBody({
       </div>
 
       {keyCriteria && keyCriteria !== "-" ? (
-        <div className="rounded-xl border border-[#13538A]/15 bg-[#13538A]/5 px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#13538A]">
+        <div className="rounded-xl border border-[#4C78F5]/15 bg-[#4C78F5]/5 px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#4C78F5]">
             Key criteria
           </p>
           <p className="mt-1 text-sm text-slate-700 dark:text-slate-200">

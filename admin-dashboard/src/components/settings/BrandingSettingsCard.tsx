@@ -11,7 +11,7 @@ type Colors = {
 };
 
 const defaultColors: Colors = {
-  primary: "#13538A",
+  primary: "#4C78F5",
   secondary: "#7c3aed",
   success: "#16a34a",
   warning: "#d97706",
@@ -44,12 +44,12 @@ const BrandingSettingsCard = () => {
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
 
-        <div className="w-11 h-11 rounded-xl bg-[#13538A]/10 flex items-center justify-center">
-          <Palette className="w-5 h-5 text-[#13538A]" />
+        <div className="w-11 h-11 rounded-xl bg-[#4C78F5]/10 flex items-center justify-center">
+          <Palette className="w-5 h-5 text-[#4C78F5]" />
         </div>
 
         <div>
-          <h2 className="text-lg font-semibold text-[#13538A]">
+          <h2 className="text-lg font-semibold text-[#4C78F5]">
             Branding Settings
           </h2>
 
@@ -141,7 +141,7 @@ const BrandingSettingsCard = () => {
 
         <button
           onClick={saveColors}
-          className="px-6 py-2.5 text-sm bg-[#13538A] text-white rounded-lg hover:bg-[#0f436e] transition shadow font-medium"
+          className="px-6 py-2.5 text-sm bg-[#4C78F5] text-white rounded-lg hover:bg-[#0f436e] transition shadow font-medium"
         >
           Save Changes
         </button>
@@ -193,7 +193,7 @@ const ColorField = ({ label, description, value, onChange }: ColorFieldProps) =>
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2
-        bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-[#13538A]"
+        bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-[#4C78F5]"
       />
 
       {/* Preview */}

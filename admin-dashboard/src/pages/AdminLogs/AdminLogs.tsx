@@ -138,7 +138,7 @@ const CATEGORY_STYLES: Record<string, string> = {
 };
 
 const AVATAR_TONES = [
-  "bg-[#13538A]/10 text-[#13538A]",
+  "bg-[#4C78F5]/10 text-[#4C78F5]",
   "bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300",
   "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
   "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
@@ -227,7 +227,7 @@ function actionAccent(action: string) {
   if (upper.includes("ASSIGN")) return "bg-teal-500";
   if (upper.includes("MESSAGE") || upper.includes("SENT")) return "bg-cyan-500";
   if (upper.includes("LOGIN") || upper.includes("AUTH")) return "bg-amber-500";
-  return "bg-[#13538A]";
+  return "bg-[#4C78F5]";
 }
 
 function shortId(value?: string) {
@@ -601,7 +601,7 @@ export default function AdminLogs() {
 
       <div className="w-full space-y-4 text-gray-900 dark:text-gray-100">
         {/* Hero */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] px-5 py-5 text-white sm:px-6 sm:py-6">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] px-5 py-5 text-white sm:px-6 sm:py-6">
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
           <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -634,7 +634,7 @@ export default function AdminLogs() {
                   fetchAnalytics();
                 }}
                 disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#13538A] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -735,7 +735,7 @@ export default function AdminLogs() {
                 onClick={() => setSection(id)}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
                   section === id
-                    ? "bg-[#13538A] text-white"
+                    ? "bg-[#4C78F5] text-white"
                     : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
                 }`}
               >
@@ -812,7 +812,7 @@ export default function AdminLogs() {
                   placeholder="Search action, entity, user..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-900 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-900 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
                 />
                 {query ? (
                   <button
@@ -881,7 +881,7 @@ export default function AdminLogs() {
                 id="admin-log-category"
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 xl:col-span-2"
+                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 xl:col-span-2"
               >
                 <option value="">All categories</option>
                 {categoryOptions.map((category) => (
@@ -895,7 +895,7 @@ export default function AdminLogs() {
                 id="admin-log-entity"
                 value={entityFilter}
                 onChange={(e) => setEntityFilter(e.target.value)}
-                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 xl:col-span-2"
+                className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 xl:col-span-2"
               >
                 <option value="">All entities</option>
                 {entityOptions.map((entity) => (
@@ -957,12 +957,12 @@ export default function AdminLogs() {
                   </span>
                 ) : null}
                 {categoryFilter ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#13538A]/10 px-2.5 py-1 text-xs font-medium text-[#13538A] dark:bg-[#13538A]/20 dark:text-sky-300">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4C78F5]/10 px-2.5 py-1 text-xs font-medium text-[#4C78F5] dark:bg-[#4C78F5]/20 dark:text-sky-300">
                     {humanizeLabel(categoryFilter)}
                     <button
                       type="button"
                       onClick={() => setCategoryFilter("")}
-                      className="rounded-full p-0.5 hover:bg-[#13538A]/15"
+                      className="rounded-full p-0.5 hover:bg-[#4C78F5]/15"
                       aria-label="Clear category"
                     >
                       <X className="h-3 w-3" />
@@ -1013,7 +1013,7 @@ export default function AdminLogs() {
               <button
                 type="button"
                 onClick={() => fetchLogs()}
-                className="mt-4 rounded-xl bg-[#13538A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0f4573]"
+                className="mt-4 rounded-xl bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0f4573]"
               >
                 Try again
               </button>
@@ -1035,7 +1035,7 @@ export default function AdminLogs() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-3 text-sm font-medium text-[#13538A] hover:underline dark:text-sky-400"
+                  className="mt-3 text-sm font-medium text-[#4C78F5] hover:underline dark:text-sky-400"
                 >
                   Clear filters
                 </button>
@@ -1094,7 +1094,7 @@ export default function AdminLogs() {
                         <tr
                           key={`${log.id}-${log.createdAt}`}
                           onClick={() => setSelectedLog(log)}
-                          className="group relative cursor-pointer transition-colors hover:bg-[#13538A]/[0.03] dark:hover:bg-slate-800/50"
+                          className="group relative cursor-pointer transition-colors hover:bg-[#4C78F5]/[0.03] dark:hover:bg-slate-800/50"
                         >
                           <td className="relative px-5 py-4 sm:px-6">
                             <span
@@ -1203,7 +1203,7 @@ export default function AdminLogs() {
                                 event.stopPropagation();
                                 setSelectedLog(log);
                               }}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-[#13538A] transition hover:border-[#13538A]/35 hover:bg-[#13538A]/5 group-hover:border-[#13538A]/40 dark:border-slate-700 dark:bg-slate-900 dark:text-sky-300 dark:hover:bg-slate-800"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-[#4C78F5] transition hover:border-[#4C78F5]/35 hover:bg-[#4C78F5]/5 group-hover:border-[#4C78F5]/40 dark:border-slate-700 dark:bg-slate-900 dark:text-sky-300 dark:hover:bg-slate-800"
                               title="View details"
                             >
                               <Eye className="h-3.5 w-3.5" />
@@ -1264,7 +1264,7 @@ export default function AdminLogs() {
                           onClick={() => gotoPage(page)}
                           className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-sm font-medium transition ${
                             page === currentPage
-                              ? "border-[#13538A] bg-[#13538A] text-white"
+                              ? "border-[#4C78F5] bg-[#4C78F5] text-white"
                               : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                           }`}
                         >
@@ -1480,7 +1480,7 @@ export default function AdminLogs() {
                 <button
                   type="button"
                   onClick={() => setSelectedLog(null)}
-                  className="ml-auto inline-flex h-10 items-center justify-center rounded-xl bg-[#13538A] px-4 text-sm font-semibold text-white transition hover:bg-[#0f4573]"
+                  className="ml-auto inline-flex h-10 items-center justify-center rounded-xl bg-[#4C78F5] px-4 text-sm font-semibold text-white transition hover:bg-[#0f4573]"
                 >
                   Close
                 </button>

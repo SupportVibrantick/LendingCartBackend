@@ -117,11 +117,11 @@ export default function LoanOfficerActivityModal({
   return (
     <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
       <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="h-1 bg-gradient-to-r from-[#13538A] via-[#18B6B4] to-emerald-400 opacity-80" />
+        <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80" />
 
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#13538A]/10 text-[#13538A]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5]">
               <Activity size={18} />
             </div>
             <div>
@@ -163,7 +163,7 @@ export default function LoanOfficerActivityModal({
                 className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-slate-700 dark:bg-slate-800/60"
               >
                 <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">{stat.label}</p>
-                <p className="text-sm font-bold text-[#13538A]">{stat.value}</p>
+                <p className="text-sm font-bold text-[#4C78F5]">{stat.value}</p>
               </div>
             ))}
           </div>
@@ -174,7 +174,7 @@ export default function LoanOfficerActivityModal({
               onClick={() => setSelectedOfficerId("")}
               className={`rounded-full px-3 py-1 text-[10px] font-semibold transition ${
                 !selectedOfficerId
-                  ? "bg-[#13538A] text-white"
+                  ? "bg-[#4C78F5] text-white"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
               }`}
             >
@@ -187,7 +187,7 @@ export default function LoanOfficerActivityModal({
                 onClick={() => setSelectedOfficerId(officer.id)}
                 className={`rounded-full px-3 py-1 text-[10px] font-semibold transition ${
                   selectedOfficerId === officer.id
-                    ? "bg-[#13538A] text-white"
+                    ? "bg-[#4C78F5] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
                 }`}
               >
@@ -207,7 +207,7 @@ export default function LoanOfficerActivityModal({
                 onClick={() => setSelectedOfficerId(officer.id)}
                 className={`w-full rounded-xl border p-3 text-left transition ${
                   selectedOfficerId === officer.id
-                    ? "border-[#13538A]/30 bg-[#13538A]/5 ring-1 ring-[#13538A]/20"
+                    ? "border-[#4C78F5]/30 bg-[#4C78F5]/5 ring-1 ring-[#4C78F5]/20"
                     : "border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900"
                 }`}
               >
@@ -242,7 +242,7 @@ export default function LoanOfficerActivityModal({
             <div className="flex-1 overflow-y-auto">
               {loading ? (
                 <div className="flex items-center justify-center py-16 text-xs text-slate-500">
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#13538A]" />
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#4C78F5]" />
                   Loading activity...
                 </div>
               ) : error ? (

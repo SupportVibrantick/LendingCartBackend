@@ -89,7 +89,7 @@ const TYPE_STYLES: Record<string, { badge: string; dot: string }> = {
 };
 
 const SENDER_STYLES: Record<string, string> = {
-  BROKER: "bg-[#13538A] text-white",
+  BROKER: "bg-[#4C78F5] text-white",
   CLIENT: "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100",
   LENDER: "bg-emerald-600 text-white",
   LOAN_OFFICER: "bg-violet-600 text-white",
@@ -306,7 +306,7 @@ export default function AllCommunications() {
 
       <div className="space-y-6">
         {/* Header */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] p-6 text-white shadow-lg dark:border-slate-800">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] p-6 text-white shadow-lg dark:border-slate-800">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-sm">
@@ -351,7 +351,7 @@ export default function AllCommunications() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by app, broker, client..."
-                  className="h-10 w-full rounded-full border border-slate-200 bg-[#f2f2ef] pl-10 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#13538A]/40 focus:ring-2 focus:ring-[#13538A]/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                  className="h-10 w-full rounded-full border border-slate-200 bg-[#f2f2ef] pl-10 pr-4 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-[#4C78F5]/40 focus:ring-2 focus:ring-[#4C78F5]/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                 />
               </div>
 
@@ -362,7 +362,7 @@ export default function AllCommunications() {
                   onClick={() => setTypeFilter("")}
                   className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     !typeFilter
-                      ? "bg-[#13538A] text-white shadow-sm"
+                      ? "bg-[#4C78F5] text-white shadow-sm"
                       : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
                   }`}
                 >
@@ -375,7 +375,7 @@ export default function AllCommunications() {
                     onClick={() => setTypeFilter(value)}
                     className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                       typeFilter === value
-                        ? "bg-[#13538A] text-white shadow-sm"
+                        ? "bg-[#4C78F5] text-white shadow-sm"
                         : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
                     }`}
                   >
@@ -429,7 +429,7 @@ export default function AllCommunications() {
                         onClick={() => setSelectedId(row.id)}
                         className={`flex w-full items-start gap-3 rounded-2xl border px-3 py-3 text-left transition ${
                           isActive
-                            ? "border-[#13538A]/30 bg-white shadow-sm ring-1 ring-[#13538A]/10 dark:border-[#13538A]/40 dark:bg-slate-900"
+                            ? "border-[#4C78F5]/30 bg-white shadow-sm ring-1 ring-[#4C78F5]/10 dark:border-[#4C78F5]/40 dark:bg-slate-900"
                             : "border-transparent bg-transparent hover:border-slate-200 hover:bg-white dark:hover:border-slate-700 dark:hover:bg-slate-900/80"
                         }`}
                       >
@@ -490,7 +490,7 @@ export default function AllCommunications() {
             {!selected ? (
               <div className="flex flex-1 items-center justify-center px-6 text-center">
                 <div className="max-w-sm">
-                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#13538A]/10 to-[#5D28A8]/10 text-[#13538A] ring-1 ring-[#13538A]/10">
+                  <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#4C78F5]/10 to-[#2E4BB0]/10 text-[#4C78F5] ring-1 ring-[#4C78F5]/10">
                     <MessageSquare className="h-9 w-9" />
                   </div>
                   <h3 className="mt-5 text-xl font-semibold text-slate-900 dark:text-white">
@@ -551,7 +551,7 @@ export default function AllCommunications() {
                   {messagesLoading ? (
                     <div className="flex h-full items-center justify-center">
                       <div className="text-center">
-                        <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#13538A]" />
+                        <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#4C78F5]" />
                         <p className="mt-3 text-sm text-slate-500">Loading messages...</p>
                       </div>
                     </div>

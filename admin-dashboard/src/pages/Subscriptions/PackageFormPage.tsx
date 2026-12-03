@@ -356,7 +356,7 @@ function FormStepper({
                     done
                       ? "border-emerald-500 bg-emerald-500 text-white"
                       : active
-                        ? "border-[#13538A] bg-[#13538A] text-white"
+                        ? "border-[#4C78F5] bg-[#4C78F5] text-white"
                         : "border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800"
                   }`}
                 >
@@ -366,7 +366,7 @@ function FormStepper({
                   <span
                     className={`block text-[11px] font-bold uppercase tracking-wide sm:text-xs ${
                       active
-                        ? "text-[#13538A] dark:text-indigo-300"
+                        ? "text-[#4C78F5] dark:text-indigo-300"
                         : done
                           ? "text-emerald-700 dark:text-emerald-400"
                           : "text-slate-400"
@@ -446,7 +446,7 @@ function SectionHeader({
 }) {
   return (
     <div className="mb-5 flex items-start gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#13538A]/15 to-[#18B6B4]/10 text-[#13538A] dark:from-indigo-500/20 dark:to-teal-500/10 dark:text-indigo-300">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4C78F5]/15 to-[#18B6B4]/10 text-[#4C78F5] dark:from-indigo-500/20 dark:to-teal-500/10 dark:text-indigo-300">
         {icon}
       </span>
       <div className="min-w-0">
@@ -875,7 +875,7 @@ export default function PackageFormPage() {
       <div className="mx-auto w-full max-w-7xl pb-28">
         <Link
           to="/all-subscriptions"
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#13538A] dark:hover:text-indigo-400"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#4C78F5] dark:hover:text-indigo-400"
         >
           <FiArrowLeft size={14} />
           Back to packages
@@ -883,13 +883,13 @@ export default function PackageFormPage() {
 
         <SubscriptionNav />
 
-        <header className="mb-6 overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50/80 to-[#13538A]/[0.04] p-5 sm:p-6 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40">
+        <header className="mb-6 overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50/80 to-[#4C78F5]/[0.04] p-5 sm:p-6 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[#18B6B4]">
                 Subscription packages
               </p>
-              <h1 className="mt-1 text-2xl font-bold text-[#13538A] sm:text-3xl dark:text-indigo-300">
+              <h1 className="mt-1 text-2xl font-bold text-[#4C78F5] sm:text-3xl dark:text-indigo-300">
                 {isEdit ? "Edit package" : "New package"}
               </h1>
               <p className="mt-1 max-w-xl text-sm text-slate-500 dark:text-slate-400">
@@ -899,7 +899,7 @@ export default function PackageFormPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-200">
-                <FiDollarSign size={12} className="text-[#13538A]" />
+                <FiDollarSign size={12} className="text-[#4C78F5]" />
                 {previewMonthly != null && !Number.isNaN(previewMonthly)
                   ? `$${previewMonthly}/mo`
                   : "Monthly —"}
@@ -965,8 +965,8 @@ export default function PackageFormPage() {
                           onClick={() => applyTierQuickPick(code)}
                           className={`cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold uppercase tracking-wide transition ${
                             active
-                              ? "border-[#13538A] bg-[#13538A] text-white"
-                              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#13538A]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                              ? "border-[#4C78F5] bg-[#4C78F5] text-white"
+                              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#4C78F5]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                           }`}
                         >
                           {getPackageCodeLabel(code)}
@@ -1258,8 +1258,8 @@ export default function PackageFormPage() {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-dashed border-[#13538A]/25 bg-[#13538A]/[0.03] p-5 dark:border-indigo-500/30 dark:bg-indigo-500/5">
-              <div className="mb-2 flex items-center gap-2 text-[#13538A] dark:text-indigo-300">
+            <section className="rounded-2xl border border-dashed border-[#4C78F5]/25 bg-[#4C78F5]/[0.03] p-5 dark:border-indigo-500/30 dark:bg-indigo-500/5">
+              <div className="mb-2 flex items-center gap-2 text-[#4C78F5] dark:text-indigo-300">
                 <FiShield size={16} />
                 <h2 className="text-sm font-semibold">Broker access preview</h2>
               </div>
@@ -1397,7 +1397,7 @@ export default function PackageFormPage() {
                 type="button"
                 onClick={goNext}
                 disabled={saving}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#13538A] px-5 text-sm font-semibold text-white transition hover:bg-[#0f4470] disabled:opacity-60"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#4C78F5] px-5 text-sm font-semibold text-white transition hover:bg-[#0f4470] disabled:opacity-60"
               >
                 Next
                 <FiArrowRight size={15} />
@@ -1407,7 +1407,7 @@ export default function PackageFormPage() {
                 type="button"
                 onClick={() => void handleSubmit()}
                 disabled={saving}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#13538A] px-5 text-sm font-semibold text-white transition hover:bg-[#0f4470] disabled:opacity-60"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#4C78F5] px-5 text-sm font-semibold text-white transition hover:bg-[#0f4470] disabled:opacity-60"
               >
                 <FiSave size={15} />
                 {saving ? "Saving…" : isEdit ? "Save changes" : "Create package"}

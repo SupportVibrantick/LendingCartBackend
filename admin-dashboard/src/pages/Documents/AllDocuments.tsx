@@ -632,7 +632,7 @@ export default function AllDocuments() {
   return (
     <div className="space-y-4 text-gray-900 dark:text-gray-100">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] px-5 py-5 text-white sm:px-6 sm:py-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] px-5 py-5 text-white sm:px-6 sm:py-6">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -656,7 +656,7 @@ export default function AllDocuments() {
                 fetchDocuments(currentPage, debouncedSearch, selectedProductId)
               }
               disabled={loadingList}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#13538A] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-4 w-4 ${loadingList ? "animate-spin" : ""}`}
@@ -757,7 +757,7 @@ export default function AllDocuments() {
                   value={selectedProductId}
                   onChange={(event) => setSelectedProductId(event.target.value)}
                   disabled={loadingProducts}
-                  className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                  className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <option value="">All loan programs</option>
                   {products.map((product) => (
@@ -779,7 +779,7 @@ export default function AllDocuments() {
                     value={searchInput}
                     onChange={(event) => setSearchInput(event.target.value)}
                     placeholder="Search by name..."
-                    className="h-10 w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm text-gray-900 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
+                    className="h-10 w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm text-gray-900 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
                   />
                   {searchInput ? (
                     <button
@@ -803,7 +803,7 @@ export default function AllDocuments() {
                   onChange={(event) =>
                     setSourceFilter(event.target.value as SourceFilter)
                   }
-                  className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                  className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <option value="admin">Admin documents</option>
                   <option value="lender">Lender documents</option>
@@ -821,7 +821,7 @@ export default function AllDocuments() {
                   onChange={(event) =>
                     setStatusFilter(event.target.value as StatusFilter)
                   }
-                  className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                  className="h-10 w-full rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                 >
                   <option value="all">All status</option>
                   <option value="active">Active only</option>
@@ -837,7 +837,7 @@ export default function AllDocuments() {
                     setPageSize(Number(event.target.value));
                     setCurrentPage(1);
                   }}
-                  className="h-10 rounded-xl border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                  className="h-10 rounded-xl border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                 >
                   {PAGE_SIZE_OPTIONS.map((size) => (
                     <option key={size} value={size}>
@@ -873,7 +873,7 @@ export default function AllDocuments() {
                     colSpan={selectedProductId ? 7 : 8}
                     className="py-14 text-center"
                   >
-                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#13538A] dark:text-indigo-400" />
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#4C78F5] dark:text-indigo-400" />
                     <p className="mt-3 text-sm text-gray-500 dark:text-slate-400">
                       Loading documents...
                     </p>
@@ -907,7 +907,7 @@ export default function AllDocuments() {
                         type="button"
                         onClick={openCreateForm}
                         disabled={loadingProducts || products.length === 0}
-                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#13538A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1b72be] disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-indigo-600"
+                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1b72be] disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-indigo-600"
                       >
                         <Plus className="h-4 w-4" />
                         Add document
@@ -953,7 +953,7 @@ export default function AllDocuments() {
                       ) : null}
                       <td className="py-3 pr-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#13538A]/10 text-[#13538A] dark:bg-indigo-500/10 dark:text-indigo-300">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/10 dark:text-indigo-300">
                             <FileText className="h-4 w-4" />
                           </div>
                           <p className="font-medium text-gray-900 dark:text-white">
@@ -1138,7 +1138,7 @@ export default function AllDocuments() {
                       disabled={loadingList}
                       className={`min-w-8 rounded-lg px-2.5 py-1.5 text-sm font-medium transition disabled:opacity-50 ${
                         pageNumber === currentPage
-                          ? "bg-[#13538A] text-white dark:bg-indigo-600"
+                          ? "bg-[#4C78F5] text-white dark:bg-indigo-600"
                           : "border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                       }`}
                     >
@@ -1217,7 +1217,7 @@ export default function AllDocuments() {
                     }))
                   }
                   disabled={saving || !!editingId || products.length === 0}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/10 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-100"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/10 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-100"
                 >
                   <option value="">Select loan program</option>
                   {products.map((product) => (
@@ -1252,7 +1252,7 @@ export default function AllDocuments() {
                   }
                   placeholder="e.g. Bank Statements, Appraisal Report"
                   disabled={saving}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/10 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-100"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/10 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-100"
                 />
               </div>
 
@@ -1271,7 +1271,7 @@ export default function AllDocuments() {
                   }
                   placeholder="Optional guidance for admins and lenders"
                   disabled={saving}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/10 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-100"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/10 dark:border-slate-700 dark:bg-slate-800 dark:text-gray-100"
                 />
               </div>
 
@@ -1294,7 +1294,7 @@ export default function AllDocuments() {
                     }))
                   }
                   disabled={saving}
-                  className="h-4 w-4 accent-[#13538A]"
+                  className="h-4 w-4 accent-[#4C78F5]"
                 />
               </label>
 
@@ -1310,7 +1310,7 @@ export default function AllDocuments() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#13538A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1b72be] disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-indigo-600"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1b72be] disabled:cursor-not-allowed disabled:opacity-60 dark:hover:bg-indigo-600"
                 >
                   {saving ? (
                     <>

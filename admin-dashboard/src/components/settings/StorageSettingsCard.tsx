@@ -78,11 +78,11 @@ const StorageSettingsCard = () => {
   return (
     <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-md p-8">
       <div className="flex items-center gap-4 mb-8">
-        <div className="w-11 h-11 rounded-xl bg-[#13538A]/10 flex items-center justify-center">
-          <HardDrive className="w-5 h-5 text-[#13538A]" />
+        <div className="w-11 h-11 rounded-xl bg-[#4C78F5]/10 flex items-center justify-center">
+          <HardDrive className="w-5 h-5 text-[#4C78F5]" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-[#13538A]">Document Storage</h2>
+          <h2 className="text-lg font-semibold text-[#4C78F5]">Document Storage</h2>
           <p className="text-sm text-gray-500 dark:text-gray-400">
             Choose where new loan documents are stored. Existing files stay where they were uploaded.
           </p>
@@ -95,12 +95,12 @@ const StorageSettingsCard = () => {
           onClick={() => setProvider("local")}
           className={`text-left border rounded-xl p-4 transition ${
             provider === "local"
-              ? "border-[#13538A] bg-[#13538A]/5 ring-2 ring-[#13538A]/20"
+              ? "border-[#4C78F5] bg-[#4C78F5]/5 ring-2 ring-[#4C78F5]/20"
               : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
           }`}
         >
           <div className="flex items-center gap-2 mb-2">
-            <HardDrive className="w-4 h-4 text-[#13538A]" />
+            <HardDrive className="w-4 h-4 text-[#4C78F5]" />
             <span className="font-semibold text-sm dark:text-white">Local disk</span>
           </div>
           <p className="text-xs text-gray-500">
@@ -114,12 +114,12 @@ const StorageSettingsCard = () => {
           disabled={!data?.canSwitchToS3 && provider !== "s3"}
           className={`text-left border rounded-xl p-4 transition ${
             provider === "s3"
-              ? "border-[#13538A] bg-[#13538A]/5 ring-2 ring-[#13538A]/20"
+              ? "border-[#4C78F5] bg-[#4C78F5]/5 ring-2 ring-[#4C78F5]/20"
               : "border-gray-200 dark:border-gray-700 hover:border-gray-300"
           } ${!data?.canSwitchToS3 ? "opacity-70" : ""}`}
         >
           <div className="flex items-center gap-2 mb-2">
-            <Cloud className="w-4 h-4 text-[#13538A]" />
+            <Cloud className="w-4 h-4 text-[#4C78F5]" />
             <span className="font-semibold text-sm dark:text-white">Amazon S3</span>
           </div>
           <p className="text-xs text-gray-500">
@@ -206,7 +206,7 @@ const StorageSettingsCard = () => {
           type="button"
           onClick={() => void save()}
           disabled={saving || provider === data?.activeProvider}
-          className="px-6 py-2 text-sm bg-[#13538A] text-white rounded-lg hover:bg-[#0f436e] transition shadow disabled:opacity-50"
+          className="px-6 py-2 text-sm bg-[#4C78F5] text-white rounded-lg hover:bg-[#0f436e] transition shadow disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save Changes"}
         </button>

@@ -122,7 +122,7 @@ const TemplateCard: React.FC<{
 
       <button
   onClick={() => onManage(template)}
-  className="py-4 rounded-2xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 mt-5 w-full bg-[#13538A] text-white hover:bg-[#1b72be] dark:bg-[#13538A] dark:text-white dark:hover:bg-[#1b72be]"
+  className="py-4 rounded-2xl font-bold text-sm transition-all duration-300 flex items-center justify-center gap-2 mt-5 w-full bg-[#4C78F5] text-white hover:bg-[#1b72be] dark:bg-[#4C78F5] dark:text-white dark:hover:bg-[#1b72be]"
 >
   Manage Template
 </button>
@@ -318,7 +318,7 @@ export default function AdminTemplateList() {
         {/* Header */}
         <div className="flex flex-col items-center mb-16 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-900 rounded-full shadow-sm border border-slate-200 dark:border-slate-700 mb-6">
-            <LayoutTemplate size={16} className="text-[#13538A] dark:text-[#197bd0]" />
+            <LayoutTemplate size={16} className="text-[#4C78F5] dark:text-[#197bd0]" />
             <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
               Admin Templates
             </span>
@@ -326,7 +326,7 @@ export default function AdminTemplateList() {
 
           <h1 className="text-4xl font-black mb-4 text-slate-900 dark:text-white">
             All{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#13538A] to-[#1b72be]">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4C78F5] to-[#1b72be]">
               Application Templates
             </span>
           </h1>

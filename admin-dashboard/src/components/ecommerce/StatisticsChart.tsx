@@ -13,7 +13,7 @@ type Props = {
 
 function ChartSkeleton() {
   return (
-    <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="h-full rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="animate-pulse space-y-4">
         <div className="h-4 w-36 rounded bg-slate-200 dark:bg-slate-700" />
         <div className="h-6 w-56 rounded bg-slate-200 dark:bg-slate-700" />
@@ -71,7 +71,7 @@ export default function StatisticsChart({ analytics, loading = false }: Props) {
       zoom: { enabled: false },
       animations: { enabled: true, speed: 400 },
     },
-    colors: ["#13538A", "#38BDF8", "#0F766E"],
+    colors: ["#4C78F5", "#38BDF8", "#0F766E"],
     fill: {
       type: ["gradient", "gradient", "solid"],
       gradient: {
@@ -166,10 +166,10 @@ export default function StatisticsChart({ analytics, loading = false }: Props) {
   };
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex h-full flex-col rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#13538A]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4C78F5]">
             Platform activity
           </p>
           <h3 className="mt-0.5 text-lg font-semibold text-slate-900 dark:text-white">

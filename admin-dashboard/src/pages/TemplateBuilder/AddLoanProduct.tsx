@@ -155,7 +155,7 @@ const AddTemplateProducts: React.FC = () => {
     <div className="min-h-screen w-full flex items-center justify-center p-4">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-5 max-w-xl w-full">
         <div className="flex items-center gap-2 text-slate-800 dark:text-slate-100 font-semibold">
-          <PackageCheck className="text-[#13538A] drop-shadow-sm" size={20} />
+          <PackageCheck className="text-[#4C78F5] drop-shadow-sm" size={20} />
           <span className="tracking-tight">Add Loan Products to Template</span>
         </div>
         {/* ================= TEMPLATE SELECT ================= */}
@@ -246,7 +246,7 @@ const AddTemplateProducts: React.FC = () => {
         <button
           onClick={handleAdd}
           disabled={saving || !selectedTemplateId || selectedCodes.length === 0}
-          className="w-full flex items-center justify-center gap-2 bg-[#13538A] hover:bg-[#1b72be]
+          className="w-full flex items-center justify-center gap-2 bg-[#4C78F5] hover:bg-[#1b72be]
   text-white py-3 rounded-xl font-semibold transition disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {saving ? (

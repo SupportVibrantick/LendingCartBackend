@@ -241,7 +241,7 @@ export default function UserProfiles() {
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition ${
               editing
                 ? "border-gray-300 bg-gray-50 text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300"
-                : "border-[#13538A] bg-[#13538A] text-white hover:bg-[#1a6aad]"
+                : "border-[#4C78F5] bg-[#4C78F5] text-white hover:bg-[#3A5FD4]"
             }`}
           >
             {editing ? (
@@ -390,7 +390,7 @@ export default function UserProfiles() {
               type="button"
               onClick={handleSave}
               disabled={saving || !isChanged}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#13538A] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#1a6aad] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#4C78F5] px-6 py-2.5 text-sm font-medium text-white hover:bg-[#3A5FD4] disabled:opacity-50"
             >
               {saving ? "Saving..." : (
                 <>
@@ -427,7 +427,7 @@ function ProfileField({
         <input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#13538A]/30 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+          className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 outline-none focus:ring-2 focus:ring-[#4C78F5]/30 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
         />
       ) : (
         <p className="text-sm font-medium text-gray-800 dark:text-white/90">{value || "—"}</p>

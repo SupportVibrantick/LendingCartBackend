@@ -133,7 +133,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
       {/* Toolbar */}
       <div className="flex flex-col gap-3 border-b border-gray-100 bg-gray-50/80 px-3 py-3 dark:border-slate-700 dark:bg-slate-800/50 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-full bg-[#13538A]/10 px-2.5 py-1 text-xs font-semibold text-[#13538A] dark:bg-sky-500/15 dark:text-sky-300">
+          <span className="inline-flex items-center rounded-full bg-[#4C78F5]/10 px-2.5 py-1 text-xs font-semibold text-[#4C78F5] dark:bg-sky-500/15 dark:text-sky-300">
             {selected.length} selected
           </span>
           <span className="text-xs text-gray-500 dark:text-slate-400">
@@ -161,7 +161,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
             type="button"
             onClick={selectAll}
             disabled={disabled || loading || allKeys.length === 0}
-            className="rounded-lg px-2 py-1.5 text-xs font-semibold text-[#13538A] hover:bg-[#13538A]/10 disabled:opacity-50"
+            className="rounded-lg px-2 py-1.5 text-xs font-semibold text-[#4C78F5] hover:bg-[#4C78F5]/10 disabled:opacity-50"
           >
             Select all
           </button>
@@ -186,7 +186,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by module or permission…"
             disabled={disabled}
-            className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-8 text-sm outline-none focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800"
+            className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-8 text-sm outline-none focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800"
           />
           {query && (
             <button
@@ -265,9 +265,9 @@ const AdminPermissionSelector: React.FC<Props> = ({
                     disabled={disabled}
                     className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
                       allSelected
-                        ? "border-[#13538A] bg-[#13538A] text-white"
+                        ? "border-[#4C78F5] bg-[#4C78F5] text-white"
                         : someSelected
-                          ? "border-[#13538A] bg-[#13538A]/25 text-[#13538A]"
+                          ? "border-[#4C78F5] bg-[#4C78F5]/25 text-[#4C78F5]"
                           : "border-gray-300 bg-white dark:border-slate-600 dark:bg-slate-800"
                     }`}
                     aria-label={`Select all in ${group.label}`}
@@ -294,7 +294,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
                           allSelected
-                            ? "bg-[#13538A]/10 text-[#13538A]"
+                            ? "bg-[#4C78F5]/10 text-[#4C78F5]"
                             : selectedInGroup > 0
                               ? "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
                               : "bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400"
@@ -316,13 +316,13 @@ const AdminPermissionSelector: React.FC<Props> = ({
                           key={perm.key}
                           className={`group flex cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 py-2 transition ${
                             checked
-                              ? "border-[#13538A]/35 bg-[#13538A]/5 shadow-sm dark:border-sky-500/40 dark:bg-sky-500/10"
+                              ? "border-[#4C78F5]/35 bg-[#4C78F5]/5 shadow-sm dark:border-sky-500/40 dark:bg-sky-500/10"
                               : "border-gray-100 bg-gray-50/50 hover:border-gray-200 hover:bg-white dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-slate-700"
                           } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
                         >
                           <input
                             type="checkbox"
-                            className="h-3.5 w-3.5 shrink-0 rounded border-gray-300 text-[#13538A] focus:ring-[#13538A]"
+                            className="h-3.5 w-3.5 shrink-0 rounded border-gray-300 text-[#4C78F5] focus:ring-[#4C78F5]"
                             checked={checked}
                             disabled={disabled}
                             onChange={() => toggleKey(perm.key)}
@@ -368,7 +368,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                 type="button"
                 disabled={disabled}
                 onClick={() => toggleKey(key)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#13538A]/20 bg-white px-2 py-0.5 text-[11px] font-medium text-[#13538A] hover:bg-[#13538A]/5 disabled:opacity-50 dark:border-sky-500/30 dark:bg-slate-900 dark:text-sky-300"
+                className="inline-flex items-center gap-1 rounded-full border border-[#4C78F5]/20 bg-white px-2 py-0.5 text-[11px] font-medium text-[#4C78F5] hover:bg-[#4C78F5]/5 disabled:opacity-50 dark:border-sky-500/30 dark:bg-slate-900 dark:text-sky-300"
                 title="Remove permission"
               >
                 {key

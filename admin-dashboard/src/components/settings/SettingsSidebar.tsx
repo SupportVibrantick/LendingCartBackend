@@ -69,7 +69,7 @@ const SettingsSidebar = ({ activeMenu, setActiveMenu }: Props) => {
 
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-[#13538A]">
+        <h2 className="text-lg font-semibold text-[#4C78F5]">
           Settings Panel
         </h2>
         <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -92,7 +92,7 @@ const SettingsSidebar = ({ activeMenu, setActiveMenu }: Props) => {
               
               ${
                 active
-                  ? "bg-[#13538A] text-white shadow-md"
+                  ? "bg-[#4C78F5] text-white shadow-md"
                   : "hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
               }
               
@@ -104,7 +104,7 @@ const SettingsSidebar = ({ activeMenu, setActiveMenu }: Props) => {
                 ${
                   active
                     ? "bg-white/20"
-                    : "bg-[#13538A]/10 text-[#13538A] group-hover:bg-[#13538A]/20"
+                    : "bg-[#4C78F5]/10 text-[#4C78F5] group-hover:bg-[#4C78F5]/20"
                 }`}
               >
                 <Icon size={18} />

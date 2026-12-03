@@ -151,7 +151,7 @@ export default function TransferLenderPortalModal({
       <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-700">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#13538A]/10 text-[#13538A] dark:bg-blue-500/10 dark:text-blue-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-blue-500/10 dark:text-blue-300">
               <ArrowRightLeft size={18} />
             </div>
             <div>
@@ -199,7 +199,7 @@ export default function TransferLenderPortalModal({
                 type="button"
                 disabled={submitting}
                 onClick={handleConfirm}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#13538A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e4069] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e4069] disabled:opacity-60"
               >
                 {submitting && <Loader2 size={16} className="animate-spin" />}
                 Confirm transfer
@@ -249,7 +249,7 @@ export default function TransferLenderPortalModal({
                         [field]: event.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#13538A] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900 dark:text-white"
                     placeholder={field === "phone" ? "123-456-7890" : label}
                   />
                   {errors[field] && (
@@ -277,7 +277,7 @@ export default function TransferLenderPortalModal({
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-[#13538A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e4069]"
+                className="rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e4069]"
               >
                 Continue
               </button>

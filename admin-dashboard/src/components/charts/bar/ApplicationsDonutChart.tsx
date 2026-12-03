@@ -33,7 +33,7 @@ const STATUS_META: Record<string, { label: string; color: string }> = {
 
 function ChartSkeleton() {
   return (
-    <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="h-full rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="animate-pulse space-y-4">
         <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-700" />
         <div className="h-6 w-40 rounded bg-slate-200 dark:bg-slate-700" />
@@ -60,7 +60,7 @@ export default function ApplicationsDonutChart({
   const slices = STATUS_ORDER.map((status) => ({
     status,
     label: STATUS_META[status]?.label || status,
-    color: STATUS_META[status]?.color || "#13538A",
+    color: STATUS_META[status]?.color || "#4C78F5",
     value: byStatus[status] || 0,
   })).filter((item) => item.value > 0);
 
@@ -72,9 +72,9 @@ export default function ApplicationsDonutChart({
 
   if (!total) {
     return (
-      <div className="flex h-full min-h-[340px] flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex h-full min-h-[340px] flex-col rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#13538A]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4C78F5]">
             Status mix
           </p>
           <h3 className="mt-0.5 text-lg font-semibold text-slate-900 dark:text-white">
@@ -117,7 +117,7 @@ export default function ApplicationsDonutChart({
               label: "Total",
               fontSize: "13px",
               fontWeight: 600,
-              color: "#13538A",
+              color: "#4C78F5",
               formatter: () => `${total}`,
             },
           },
@@ -127,10 +127,10 @@ export default function ApplicationsDonutChart({
   };
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex h-full flex-col rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#13538A]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4C78F5]">
             Status mix
           </p>
           <h3 className="mt-0.5 text-lg font-semibold text-slate-900 dark:text-white">

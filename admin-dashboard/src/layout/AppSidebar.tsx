@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useAdminPermissions } from "../context/AdminPermissionsContext";
 import { filterNavItems } from "../lib/adminPermissions";
+import { logoutAdminSession } from "../lib/adminSession";
 
 // Assume these icons are imported from an icon library
 import {
@@ -29,12 +30,15 @@ import { PiSecurityCameraFill } from "react-icons/pi";
 import { GrDocumentText } from "react-icons/gr";
 import { RiExternalLinkLine } from "react-icons/ri";
 import ContactsOutlinedIcon from "@mui/icons-material/ContactsOutlined";
-import { 
-  // Mail, 
+import {
+  // Mail,
   // MessageSquare,
-   BarChart3,
-    TrendingUp,
-     } from "lucide-react";
+  BarChart3,
+  ChevronDown,
+  LogOut,
+  PanelLeftOpen,
+  TrendingUp,
+} from "lucide-react";
 
 type NavItem = {
   name: string;
@@ -246,10 +250,83 @@ const othersItems: NavItem[] = [
   // },
 ];
 
+function readSidebarUser() {
+  let name = "Admin";
+  let email = "";
+  try {
+    const raw = sessionStorage.getItem("admin_user");
+    if (raw) {
+      const user = JSON.parse(raw);
+      const full = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+      name = full || user.name || user.email?.split("@")[0] || name;
+      email = user.email || "";
+    } else {
+      name = sessionStorage.getItem("admin_user_name") || name;
+      email = sessionStorage.getItem("admin_user_email") || "";
+    }
+  } catch {
+    /* ignore */
+  }
+  const initials =
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join("") || "A";
+  return { name, email, initials };
+}
+
 const AppSidebar: React.FC = () => {
-  const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+  const { isExpanded, isMobileOpen, isHovered, setIsHovered, toggleSidebar } =
+    useSidebar();
   const location = useLocation();
+  const navigate = useNavigate();
   const { permissions, hasFullAccess, loading } = useAdminPermissions();
+  const showLabels = isExpanded || isHovered || isMobileOpen;
+
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [sidebarUser, setSidebarUser] = useState(readSidebarUser);
+  const userMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const refresh = () => setSidebarUser(readSidebarUser());
+    window.addEventListener("admin-profile-updated", refresh);
+    return () => window.removeEventListener("admin-profile-updated", refresh);
+  }, []);
+
+  useEffect(() => {
+    setUserMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!userMenuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (!userMenuRef.current?.contains(event.target as Node)) {
+        setUserMenuOpen(false);
+      }
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setUserMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, [userMenuOpen]);
+
+  const handleSignOut = async () => {
+    setUserMenuOpen(false);
+    try {
+      await logoutAdminSession();
+    } catch {
+      // ignore storage / network errors
+    } finally {
+      navigate("/signin");
+    }
+  };
 
   const visibleNavItems = useMemo(
     () => (loading ? navItems : filterNavItems(navItems, permissions, hasFullAccess)),
@@ -325,7 +402,7 @@ const AppSidebar: React.FC = () => {
     level = 0,
     parentKey = "",
   ) => (
-    <ul className={`flex flex-col gap-1 ${level > 0 ? "ml-4 mt-1 border-l border-white/10 pl-3" : ""}`}>
+    <ul className={`flex flex-col gap-0.5 ${level > 0 ? "ml-2 mt-1 border-l border-[#4C78F5]/15 pl-2.5 dark:border-[#4C78F5]/25" : ""}`}>
       {items.map((nav, index) => {
         const key = parentKey
           ? `${parentKey}-${index}`
@@ -340,12 +417,20 @@ const AppSidebar: React.FC = () => {
                   onClick={() => toggleMenu(key)}
                   className={`menu-item group ${
                     hasActiveChild(nav.subItems) || isOpen
-                      ? "menu-item-active shadow-sm ring-1 ring-white/15"
+                      ? "menu-item-active"
                       : "menu-item-inactive"
                   }`}
                 >
                   {nav.icon && (
-                    <span className="menu-item-icon-size">{nav.icon}</span>
+                    <span
+                      className={`menu-item-icon-size ${
+                        hasActiveChild(nav.subItems) || isOpen
+                          ? "menu-item-icon-active"
+                          : "menu-item-icon-inactive"
+                      }`}
+                    >
+                      {nav.icon}
+                    </span>
                   )}
 
                   {(isExpanded || isHovered || isMobileOpen) && (
@@ -354,8 +439,10 @@ const AppSidebar: React.FC = () => {
 
                   {(isExpanded || isHovered || isMobileOpen) && (
                     <ChevronDownIcon
-                      className={`ml-auto w-5 h-5 transition-all ${
-                        isOpen ? "rotate-180 text-brand-500" : ""
+                      className={`ml-auto h-4 w-4 transition-all duration-200 ${
+                        isOpen
+                          ? "rotate-180 text-[#4C78F5]"
+                          : "text-gray-400 group-hover:text-gray-600"
                       }`}
                     />
                   )}
@@ -377,12 +464,30 @@ const AppSidebar: React.FC = () => {
                   to={nav.path}
                   className={`menu-item group ${
                     isActive(nav.path)
-                      ? "menu-item-active shadow-sm ring-1 ring-white/15"
+                      ? "menu-item-active"
                       : "menu-item-inactive"
-                  }`}
+                  } ${level > 0 ? "menu-item-nested" : ""}`}
                 >
-                  {nav.icon && (
-                    <span className="menu-item-icon-size">{nav.icon}</span>
+                  {nav.icon ? (
+                    <span
+                      className={`menu-item-icon-size ${
+                        isActive(nav.path)
+                          ? "menu-item-icon-active"
+                          : "menu-item-icon-inactive"
+                      }`}
+                    >
+                      {nav.icon}
+                    </span>
+                  ) : (
+                    level > 0 && (
+                      <span
+                        className={`ml-1 h-1.5 w-1.5 shrink-0 rounded-full ${
+                          isActive(nav.path)
+                            ? "bg-[#4C78F5]"
+                            : "bg-[#4C78F5]/35"
+                        }`}
+                      />
+                    )
                   )}
 
                   {(isExpanded || isHovered || isMobileOpen) && (
@@ -399,44 +504,56 @@ const AppSidebar: React.FC = () => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-50 mt-16 flex h-[calc(100vh-4rem)] flex-col border-r border-[#5D28A8] bg-[#13538A] text-white transition-all duration-300 ease-in-out dark:border-gray-800 dark:bg-gray-900 lg:mt-0 lg:h-screen
+      className={`fixed top-0 left-0 z-50 mt-16 flex h-[calc(100vh-4rem)] flex-col border-r border-[#E2E8F0] bg-white text-[#111827] transition-all duration-300 ease-in-out dark:border-gray-800 dark:bg-gray-950 dark:text-gray-100 lg:mt-0 lg:h-screen
         ${
           isExpanded || isMobileOpen
-            ? "w-[290px]"
+            ? "w-[260px]"
             : isHovered
-              ? "w-[290px]"
-              : "w-[90px]"
+              ? "w-[260px]"
+              : "w-[84px]"
         }
         ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0`}
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        setUserMenuOpen(false);
+      }}
     >
       <div
-        className={`shrink-0 border-b border-white/10 px-4 py-4 ${
-          !isExpanded && !isHovered ? "lg:flex lg:justify-center" : ""
+        className={`flex shrink-0 items-center border-b border-[#E2E8F0] dark:border-gray-800 ${
+          isExpanded || isHovered || isMobileOpen
+            ? "gap-2.5 px-3 py-4"
+            : "justify-center px-2 py-4"
         }`}
       >
-        <Link to="/" className="block">
+        <Link
+          to="/"
+          className={`min-w-0 ${isExpanded || isHovered || isMobileOpen ? "flex-1" : ""}`}
+        >
           {isExpanded || isHovered || isMobileOpen ? (
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-white/20">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#4C78F5] ring-2 ring-[#4C78F5]/15">
                 <img
                   src="/loanAutomation.jpeg"
-                  alt="Logo"
+                  alt="Loan Automation"
                   className="h-full w-full object-cover"
                 />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-white">Loan Automation</p>
-                <p className="truncate text-[11px] text-white/60">Super Admin Portal</p>
+                <p className="truncate text-[14px] font-semibold tracking-tight text-[#111827] dark:text-white">
+                  Loan Automation
+                </p>
+                <p className="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748B]">
+                  Super Admin Portal
+                </p>
               </div>
             </div>
           ) : (
-            <div className="mx-auto flex h-10 w-10 items-center justify-center overflow-hidden rounded-full ring-2 ring-white/20">
+            <div className="mx-auto flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#4C78F5] ring-2 ring-[#4C78F5]/15">
               <img
                 src="/loanAutomation.jpeg"
-                alt="Logo"
+                alt="Loan Automation"
                 className="h-full w-full object-cover"
               />
             </div>
@@ -444,18 +561,18 @@ const AppSidebar: React.FC = () => {
         </Link>
       </div>
 
-      <div className="sidebar-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
+      <div className="sidebar-scrollbar-light min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2.5 py-3">
         <nav className="space-y-6 pb-4">
           <div>
             <h2
-              className={`mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-white/45 ${
+              className={`mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#64748B] ${
                 !isExpanded && !isHovered ? "lg:text-center" : ""
               }`}
             >
               {isExpanded || isHovered || isMobileOpen ? (
                 "Menu"
               ) : (
-                <HorizontaLDots className="mx-auto size-5" />
+                <HorizontaLDots className="mx-auto size-5 text-slate-300" />
               )}
             </h2>
             {renderMenuItems(visibleNavItems, "main")}
@@ -463,19 +580,97 @@ const AppSidebar: React.FC = () => {
 
           <div>
             <h2
-              className={`mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-white/45 ${
+              className={`mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#64748B] ${
                 !isExpanded && !isHovered ? "lg:text-center" : ""
               }`}
             >
               {isExpanded || isHovered || isMobileOpen ? (
                 "Other Portals"
               ) : (
-                <HorizontaLDots className="mx-auto size-5" />
+                <HorizontaLDots className="mx-auto size-5 text-slate-300" />
               )}
             </h2>
             {renderMenuItems(visibleOthersItems, "others")}
           </div>
         </nav>
+      </div>
+
+      <div
+        ref={userMenuRef}
+        className={`relative shrink-0 border-t border-border dark:border-gray-800 ${
+          showLabels ? "p-3" : "px-2 py-3"
+        }`}
+      >
+        {userMenuOpen ? (
+          <div
+            className={`absolute bottom-[calc(100%-2px)] z-50 overflow-hidden rounded-xl border border-border bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900 ${
+              showLabels ? "right-3 left-3" : "left-1/2 w-40 -translate-x-1/2"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+            >
+              <LogOut size={15} strokeWidth={1.75} />
+              Sign out
+            </button>
+          </div>
+        ) : null}
+
+        {showLabels ? (
+          <button
+            type="button"
+            onClick={() => setUserMenuOpen((open) => !open)}
+            className="flex w-full items-center gap-2.5 rounded-xl border border-border bg-white px-2.5 py-2 text-left transition hover:bg-surface dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+            aria-expanded={userMenuOpen}
+            aria-haspopup="menu"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px] font-bold text-white">
+              {sidebarUser.initials}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] font-semibold text-text-primary dark:text-white">
+                {sidebarUser.name}
+              </span>
+              <span className="block truncate text-[11px] text-text-secondary">
+                {hasFullAccess ? "Super Admin" : "Admin"}
+                {sidebarUser.email ? ` · ${sidebarUser.email}` : ""}
+              </span>
+            </span>
+            <ChevronDown
+              size={16}
+              className={`shrink-0 text-text-secondary transition ${
+                userMenuOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        ) : (
+          <div className="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setUserMenuOpen((open) => !open)}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-[11px] font-bold text-white"
+              title={sidebarUser.name}
+              aria-label="Account menu"
+              aria-expanded={userMenuOpen}
+            >
+              {sidebarUser.initials}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsHovered(false);
+                toggleSidebar();
+              }}
+              className="hidden h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary transition hover:bg-surface hover:text-brand-500 lg:flex"
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+            >
+              <PanelLeftOpen size={16} strokeWidth={1.75} />
+            </button>
+          </div>
+        )}
       </div>
     </aside>
   );

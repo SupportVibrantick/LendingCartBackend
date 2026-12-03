@@ -3,20 +3,15 @@ const { parsePagination } = require("../../../utils/pagination");
 const {
   buildApplicationSearchWhere,
 } = require("../../../services/applications/loanApplicationSearch");
-
-const PLACEHOLDER_CLIENT_NAMES = new Set([
-  "Applicant",
-  "Individual Applicant",
-  "Unknown",
-  "Client",
-  "Customer",
-  "N/A",
-]);
+const {
+  resolveBrokerPipelineDisplayStatus,
+} = require("../../../utils/applications/resolveApplicationStatus");
 
 function submissionFieldValue(fields, ...keys) {
   for (const field of fields || []) {
-    const key = field.builderField?.fieldKey || field.fieldKey;
-    if (!keys.includes(key)) continue;
+    const key = field.builderField?.fieldKey;
+    const ownKey = field.fieldKey;
+    if (!keys.includes(key) && !keys.includes(ownKey)) continue;
 
     const raw = field.value;
     if (raw == null || raw === "") continue;
@@ -36,19 +31,17 @@ function submissionFieldValue(fields, ...keys) {
   return null;
 }
 
-function resolveLatestAppClientName(app) {
+function resolveLatestAppBorrower(app, fields) {
   const contact =
     app.client?.contacts?.find((row) => row.isPrimary) ||
     app.client?.contacts?.[0];
 
-  const fields = app.submissions?.[0]?.fields || [];
-
-  const fromContact = [contact?.firstName, contact?.lastName]
+  const contactName = [contact?.firstName, contact?.lastName]
     .filter(Boolean)
     .join(" ")
     .trim();
 
-  const fromFields = [
+  const submissionName = [
     submissionFieldValue(fields, "borrowerFirstName", "firstName", "first_name"),
     submissionFieldValue(fields, "borrowerLastName", "lastName", "last_name"),
   ]
@@ -56,46 +49,56 @@ function resolveLatestAppClientName(app) {
     .join(" ")
     .trim();
 
-  const singleName = submissionFieldValue(
-    fields,
-    "borrowerName",
-    "applicantName",
-    "fullName",
-    "name",
-  );
-
   const legalName = app.client?.legalName?.trim();
 
-  if (fromContact && !PLACEHOLDER_CLIENT_NAMES.has(fromContact)) return fromContact;
-  if (fromFields && !PLACEHOLDER_CLIENT_NAMES.has(fromFields)) return fromFields;
-  if (singleName && !PLACEHOLDER_CLIENT_NAMES.has(singleName)) return singleName;
-  if (legalName && !PLACEHOLDER_CLIENT_NAMES.has(legalName)) return legalName;
-
-  return fromContact || fromFields || singleName || legalName || null;
+  return (
+    contactName ||
+    (legalName && legalName !== "Applicant" ? legalName : null) ||
+    submissionName ||
+    submissionFieldValue(
+      fields,
+      "borrowerName",
+      "applicantName",
+      "fullName",
+      "name",
+    ) ||
+    "N/A"
+  );
 }
 
-function resolveLatestAppAmount(app) {
-  const fields = app.submissions?.[0]?.fields || [];
-
+/** Same order as broker submissions: form amount, then application column. */
+function resolveLatestAppAmount(app, fields) {
   const fromSubmission = submissionFieldValue(
     fields,
     "amountRequested",
+    "loan_amount",
     "loanAmount",
     "requestedAmount",
-    "loan_amount",
   );
 
-  if (fromSubmission) {
-    const parsed = Number(String(fromSubmission).replace(/[^0-9.-]/g, ""));
-    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
-  }
+  const raw = fromSubmission || app.amountRequested || 0;
+  const parsed = Number(String(raw).replace(/[$,]/g, "").trim());
+  return Number.isFinite(parsed) ? parsed : 0;
+}
 
-  if (app.amountRequested != null) {
-    const direct = Number(app.amountRequested);
-    if (!Number.isNaN(direct) && direct > 0) return direct;
-  }
+function resolveLatestAppLenders(app) {
+  const lenders = (app.applicationLenders || [])
+    .map((row) => ({
+      name: row.lender?.name || "",
+      status: row.status || "",
+    }))
+    .filter((row) => row.name);
 
-  return null;
+  const primary =
+    lenders.find((row) => row.status === "APPROVED") || lenders[0] || null;
+  const names = primary
+    ? [primary.name, ...lenders.map((row) => row.name).filter((name) => name !== primary.name)]
+    : [];
+
+  return {
+    lenderCount: lenders.length,
+    lenderNames: names,
+  };
 }
 
 /**
@@ -125,7 +128,7 @@ async function latestApplicationsRoutes(fastify) {
         const { skip, take, page, limit } = parsePagination(request.query, 5, 50);
         const search = String(request.query.search || "").trim();
 
-        const where = search
+        const applicationSearch = search
           ? {
               OR: [
                 ...buildApplicationSearchWhere(search, { includeBorrower: true }),
@@ -138,69 +141,77 @@ async function latestApplicationsRoutes(fastify) {
             }
           : {};
 
-        const [total, applications] = await Promise.all([
-          prisma.loanApplication.count({ where }),
-          prisma.loanApplication.findMany({
+        const where = {
+          status: { not: "SUPERSEDED" },
+          ...(search ? { application: applicationSearch } : {}),
+        };
+
+        const [total, submissions] = await Promise.all([
+          prisma.applicationSubmission.count({ where }),
+          prisma.applicationSubmission.findMany({
             where,
             skip,
             take,
             orderBy: { createdAt: "desc" },
-            select: {
-              id: true,
-              applicationNumber: true,
-              status: true,
-              loanProductCode: true,
-              amountRequested: true,
-              createdAt: true,
-              brokerOrg: { select: { name: true } },
-              client: {
-                select: {
-                  legalName: true,
-                  contacts: {
-                    orderBy: [{ isPrimary: "desc" }, { id: "asc" }],
-                    select: {
-                      firstName: true,
-                      lastName: true,
-                      isPrimary: true,
-                    },
-                  },
-                },
-              },
-              submissions: {
-                orderBy: { createdAt: "desc" },
-                take: 1,
+            include: {
+              fields: {
                 include: {
-                  fields: {
-                    include: {
-                      builderField: { select: { fieldKey: true } },
-                    },
-                  },
+                  builderField: { select: { fieldKey: true } },
                 },
               },
-              applicationLenders: {
+              application: {
                 select: {
                   id: true,
-                  lender: { select: { name: true } },
+                  applicationNumber: true,
+                  status: true,
+                  loanProductCode: true,
+                  amountRequested: true,
+                  brokerOrg: { select: { name: true } },
+                  client: {
+                    select: {
+                      legalName: true,
+                      contacts: {
+                        orderBy: [{ isPrimary: "desc" }, { id: "asc" }],
+                        select: {
+                          firstName: true,
+                          lastName: true,
+                          isPrimary: true,
+                        },
+                      },
+                    },
+                  },
+                  applicationLenders: {
+                    select: {
+                      status: true,
+                      lender: { select: { name: true } },
+                    },
+                  },
                 },
               },
             },
           }),
         ]);
 
-        const data = applications.map((app) => ({
-          id: app.id,
-          applicationNumber: app.applicationNumber,
-          status: app.status,
-          product: app.loanProductCode,
-          amount: resolveLatestAppAmount(app),
-          brokerName: app.brokerOrg?.name || null,
-          clientName: resolveLatestAppClientName(app),
-          lenderCount: app.applicationLenders.length,
-          lenderNames: app.applicationLenders
-            .map((row) => row.lender?.name)
-            .filter(Boolean),
-          createdAt: app.createdAt,
-        }));
+        const data = submissions
+          .filter((submission) => submission.application)
+          .map((submission) => {
+            const app = submission.application;
+            const fields = submission.fields || [];
+            const lenders = resolveLatestAppLenders(app);
+
+            return {
+              id: app.id,
+              applicationNumber: app.applicationNumber,
+              status: resolveBrokerPipelineDisplayStatus(app),
+              product: app.loanProductCode,
+              amount: resolveLatestAppAmount(app, fields),
+              brokerName: app.brokerOrg?.name || null,
+              clientName: resolveLatestAppBorrower(app, fields),
+              lenderCount: lenders.lenderCount,
+              lenderNames: lenders.lenderNames,
+              createdAt: submission.createdAt,
+            };
+          });
 
         return reply.send({
           success: true,

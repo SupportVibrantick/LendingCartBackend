@@ -57,7 +57,7 @@ function formatProductCode(code: string) {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-[#13538A] focus:outline-none focus:ring-2 focus:ring-[#13538A]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100";
+  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-[#4C78F5] focus:outline-none focus:ring-2 focus:ring-[#4C78F5]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100";
 
 const LoanApplicationConfig: React.FC = () => {
   const [brokers, setBrokers] = useState<Broker[]>([]);
@@ -184,7 +184,7 @@ const LoanApplicationConfig: React.FC = () => {
   return (
     <div className="space-y-6 px-4 py-6 md:px-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#13538A] via-[#1a6aad] to-[#2d8de0] p-6 md:p-8 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#4C78F5] via-[#3A5FD4] to-[#2d8de0] p-6 md:p-8 text-white shadow-lg">
         <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
         <div className="relative">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-sm">
@@ -244,7 +244,7 @@ const LoanApplicationConfig: React.FC = () => {
               <label className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <span>3. Loan Products</span>
                 {selectedProductCodes.length > 0 && (
-                  <span className="rounded-full bg-[#13538A]/10 px-2 py-0.5 text-[#13538A] normal-case">
+                  <span className="rounded-full bg-[#4C78F5]/10 px-2 py-0.5 text-[#4C78F5] normal-case">
                     {selectedProductCodes.length} selected
                   </span>
                 )}
@@ -257,7 +257,7 @@ const LoanApplicationConfig: React.FC = () => {
                       key={p.code}
                       className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg p-2.5 transition ${
                         selected
-                          ? "border border-[#13538A]/30 bg-[#13538A]/5 dark:bg-indigo-900/20"
+                          ? "border border-[#4C78F5]/30 bg-[#4C78F5]/5 dark:bg-indigo-900/20"
                           : "border border-transparent hover:bg-slate-50 dark:hover:bg-slate-800"
                       }`}
                     >
@@ -265,7 +265,7 @@ const LoanApplicationConfig: React.FC = () => {
                         <div
                           className={`flex h-5 w-5 items-center justify-center rounded border ${
                             selected
-                              ? "border-[#13538A] bg-[#13538A] text-white"
+                              ? "border-[#4C78F5] bg-[#4C78F5] text-white"
                               : "border-slate-300 dark:border-slate-600"
                           }`}
                         >
@@ -295,7 +295,7 @@ const LoanApplicationConfig: React.FC = () => {
             <button
               onClick={handleAddConfig}
               disabled={saving || !leftBrokerId || !formAppId || selectedProductCodes.length === 0}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#13538A] py-2.5 text-sm font-semibold text-white transition hover:bg-[#1a6aad] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#4C78F5] py-2.5 text-sm font-semibold text-white transition hover:bg-[#3A5FD4] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               Save Configuration
@@ -353,7 +353,7 @@ const LoanApplicationConfig: React.FC = () => {
               </div>
             ) : loading ? (
               <div className="flex justify-center py-16">
-                <Loader2 className="animate-spin text-[#13538A]" size={28} />
+                <Loader2 className="animate-spin text-[#4C78F5]" size={28} />
               </div>
             ) : items.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-amber-200 bg-amber-50/50 py-16 text-center dark:border-amber-800 dark:bg-amber-900/10">
@@ -371,11 +371,11 @@ const LoanApplicationConfig: React.FC = () => {
                 {items.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 transition hover:border-[#13538A]/30 dark:border-slate-700 dark:bg-slate-800/50"
+                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 transition hover:border-[#4C78F5]/30 dark:border-slate-700 dark:bg-slate-800/50"
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white shadow-sm dark:bg-slate-900">
-                        <Package size={16} className="text-[#13538A]" />
+                        <Package size={16} className="text-[#4C78F5]" />
                       </div>
                       <div>
                         <p className="font-medium text-slate-800 dark:text-slate-100">

@@ -27,7 +27,7 @@ async function safeJson(res: Response) {
 
 const labelClass = "block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5";
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#13538A] focus:outline-none focus:ring-1 focus:ring-[#13538A] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#4C78F5] focus:outline-none focus:ring-1 focus:ring-[#4C78F5] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100";
 
 const AddSectionAdmin: React.FC = () => {
   const [brokers, setBrokers] = useState<Broker[]>([]);
@@ -148,7 +148,7 @@ const AddSectionAdmin: React.FC = () => {
   return (
     <div className="px-4 py-6 md:px-6">
       <div className="mb-6">
-        <h1 className="text-xl font-semibold text-[#13538A] dark:text-indigo-400">
+        <h1 className="text-xl font-semibold text-[#4C78F5] dark:text-indigo-400">
           Add Section
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -258,7 +258,7 @@ const AddSectionAdmin: React.FC = () => {
               <button
                 type="submit"
                 disabled={saving || !name.trim()}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#13538A] py-2.5 text-sm font-medium text-white hover:bg-[#1a6aad] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#4C78F5] py-2.5 text-sm font-medium text-white hover:bg-[#3A5FD4] disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 size={16} className="animate-spin" />

@@ -556,22 +556,26 @@ export default function NotificationDropdown() {
     <div className="relative">
       <button
         type="button"
-        className="dropdown-toggle relative flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+        className={`dropdown-toggle relative flex h-9 w-9 items-center justify-center rounded-lg border bg-white text-text-secondary transition-colors dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-900 ${
+          isOpen
+            ? "border-brand-500/40 bg-brand-500/5 text-brand-500"
+            : "border-border hover:border-brand-500/30 hover:bg-surface hover:text-brand-500 dark:border-slate-700"
+        }`}
         onClick={toggleDropdown}
         aria-label="Notifications"
       >
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 z-10 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-1.5 -top-1.5 z-10 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-slate-950">
             {badgeLabel}
           </span>
         )}
-        <FiBell className="h-5 w-5" />
+        <FiBell className="h-[17px] w-[17px]" />
       </button>
 
       <Dropdown
         isOpen={isOpen}
         onClose={closeDropdown}
-        className="absolute -right-[240px] mt-[17px] flex h-[min(480px,calc(100vh-6rem))] w-[min(361px,calc(100vw-1.5rem))] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-slate-900 sm:w-[361px] lg:right-0"
+        className="absolute -right-[240px] mt-2 flex h-[min(480px,calc(100vh-6rem))] w-[min(361px,calc(100vw-1.5rem))] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-slate-900 sm:w-[361px] lg:right-0"
       >
         <div className="mb-3 flex items-center justify-between border-b border-gray-100 pb-3 dark:border-gray-700">
           <div>

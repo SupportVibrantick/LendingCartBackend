@@ -96,7 +96,7 @@ function formatCardDate(value?: string | null) {
 }
 
 function fieldClass(hasError?: boolean) {
-  return `mt-1.5 w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:bg-slate-800 dark:text-gray-100 ${
+  return `mt-1.5 w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:bg-slate-800 dark:text-gray-100 ${
     hasError
       ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
       : "border-slate-200 dark:border-slate-600"
@@ -410,7 +410,7 @@ export default function BrokersPage() {
           (emailQueued
             ? "Login credentials have been emailed to the broker admin."
             : "Broker was created, but the credentials email could not be sent."),
-        confirmButtonColor: "#13538A",
+        confirmButtonColor: "#4C78F5",
       });
     } catch (err: any) {
       console.error(err);
@@ -635,7 +635,7 @@ export default function BrokersPage() {
     <div className="w-full pb-6 transition-colors duration-300">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-4 overflow-hidden rounded-xl border border-[#13538A]/20 bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] p-4 text-white sm:p-5">
+        <div className="mb-4 overflow-hidden rounded-xl border border-[#4C78F5]/20 bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] p-4 text-white sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
@@ -672,7 +672,7 @@ export default function BrokersPage() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#13538A] transition hover:bg-white/90 active:scale-95"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#4C78F5] transition hover:bg-white/90 active:scale-95"
               >
                 <TiPlus className="h-3.5 w-3.5" />
                 Add Broker
@@ -728,7 +728,7 @@ export default function BrokersPage() {
                   onClick={() => setPageSize(size)}
                   className={`min-w-9 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
                     pageSize === size
-                      ? "bg-[#13538A] text-white"
+                      ? "bg-[#4C78F5] text-white"
                       : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                   }`}
                 >
@@ -747,7 +747,7 @@ export default function BrokersPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search brokers..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             />
             {query ? (
               <button
@@ -787,7 +787,7 @@ export default function BrokersPage() {
           </div>
         ) : isTotalEmpty ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#13538A]/10 text-[#13538A]">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4C78F5]/10 text-[#4C78F5]">
               <Building2 size={26} />
             </div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -800,7 +800,7 @@ export default function BrokersPage() {
             <button
               type="button"
               onClick={openAdd}
-              className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#13538A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#10446f]"
+              className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3A5FD4]"
             >
               <TiPlus className="h-3.5 w-3.5" />
               Add Broker
@@ -833,7 +833,7 @@ export default function BrokersPage() {
               <button
                 type="button"
                 onClick={openAdd}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#13538A] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#10446f]"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#3A5FD4]"
               >
                 <TiPlus className="h-3.5 w-3.5" />
                 Add Broker
@@ -858,9 +858,9 @@ export default function BrokersPage() {
                     navigate(BROKER_DETAIL_PATH);
                   }
                 }}
-                className="group flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors duration-200 hover:border-[#13538A]/35 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 cursor-pointer"
+                className="group flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors duration-200 hover:border-[#4C78F5]/35 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 cursor-pointer"
               >
-                <div className="h-1 bg-gradient-to-r from-[#13538A] via-[#18B6B4] to-emerald-400 opacity-80 group-hover:opacity-100" />
+                <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80 group-hover:opacity-100" />
 
                 <div className="flex flex-1 flex-col p-4">
                   <div className="flex items-start gap-3">
@@ -887,7 +887,7 @@ export default function BrokersPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-1.5">
                         <h3
-                          className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#13538A] dark:text-white dark:group-hover:text-indigo-300"
+                          className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#4C78F5] dark:text-white dark:group-hover:text-indigo-300"
                           title={l.name}
                         >
                           {l.name}
@@ -930,7 +930,7 @@ export default function BrokersPage() {
                   <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                     Created {formatCardDate(l.createdAt)}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#13538A] opacity-0 transition-opacity group-hover:opacity-100 dark:text-indigo-400">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#4C78F5] opacity-0 transition-opacity group-hover:opacity-100 dark:text-indigo-400">
                     View details
                     <ChevronRight size={12} />
                   </span>
@@ -984,7 +984,7 @@ export default function BrokersPage() {
                         onClick={() => gotoPage(page)}
                         className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition ${
                           page === currentPage
-                            ? "bg-[#13538A] text-white shadow-sm"
+                            ? "bg-[#4C78F5] text-white shadow-sm"
                             : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                         }`}
                       >
@@ -1015,7 +1015,7 @@ export default function BrokersPage() {
               {/* Sticky header */}
               <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 dark:border-slate-800 sm:px-6">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#13538A]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4C78F5]">
                     Broker Database
                   </p>
                   <h2 className="mt-0.5 text-lg font-semibold text-slate-900 dark:text-white">
@@ -1466,7 +1466,7 @@ export default function BrokersPage() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#13538A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#10446f] disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3A5FD4] disabled:opacity-60"
                   >
                     <TiPlus className="h-3.5 w-3.5" />
                     {submitting ? "Creating..." : "Create Broker"}
@@ -1595,7 +1595,7 @@ export default function BrokersPage() {
                               <button
                                 onClick={saveAdminEdit}
                                 disabled={adminSaving}
-                                className="px-4 py-2 rounded-lg bg-[#13538A] hover:bg-[#2e87d4] text-white text-sm font-semibold
+                                className="px-4 py-2 rounded-lg bg-[#4C78F5] hover:bg-[#2e87d4] text-white text-sm font-semibold
               transition disabled:opacity-70"
                               >
                                 {adminSaving ? "Saving..." : "Save Changes"}

@@ -88,6 +88,86 @@ export type AdminStats = {
   analytics?: AdminAnalytics;
 };
 
+export type ModuleTrendPoint = { key: string; label: string } & Record<
+  string,
+  number | string
+>;
+
+export type ModuleLeaderboardRow = {
+  id: string;
+  name: string;
+  applications: number;
+};
+
+export type AdminModuleStats = {
+  period: {
+    key: DashboardPeriod;
+    granularity: "day" | "week" | "month";
+    start: string;
+    end: string;
+  };
+  brokers: {
+    total: number;
+    active: number;
+    inactive: number;
+    newInPeriod: number;
+    comparison: MetricComparison;
+    trend: ModuleTrendPoint[];
+    topByApplications: ModuleLeaderboardRow[];
+  };
+  lenders: {
+    total: number;
+    active: number;
+    inactive: number;
+    newInPeriod: number;
+    comparison: MetricComparison;
+    trend: ModuleTrendPoint[];
+    profileStatus: Record<string, number>;
+    reviewStatus: Record<string, number>;
+    productsByType: { code: string; count: number }[];
+  };
+  officers: {
+    total: number;
+    coBrokers: number;
+    status: Record<string, number>;
+    newInPeriod: number;
+    comparison: MetricComparison;
+    trend: ModuleTrendPoint[];
+    topByApplications: ModuleLeaderboardRow[];
+  };
+  clients: {
+    total: number;
+    active: number;
+    inactive: number;
+    newInPeriod: number;
+    comparison: MetricComparison;
+    trend: ModuleTrendPoint[];
+  };
+  contacts: {
+    total: number;
+    inPeriod: number;
+    converted: number;
+    conversionRate: number;
+    comparison: MetricComparison;
+    bySource: { key: string; label: string; total: number; inPeriod: number }[];
+    byStatus: Record<string, number>;
+    sources: { key: string; label: string }[];
+    trend: ModuleTrendPoint[];
+  };
+  subscriptions: {
+    total: number;
+    status: Record<string, number>;
+    byPlan: { code: string; name: string; count: number }[];
+    mrr: number;
+    revenueInPeriod: number;
+    revenueComparison: MetricComparison;
+    newInPeriod: number;
+    newComparison: MetricComparison;
+    invoiceStatus: Record<string, number>;
+    trend: ModuleTrendPoint[];
+  };
+};
+
 export function formatCompactCurrency(value: number) {
   const amount = Number(value) || 0;
   if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(2)}M`;

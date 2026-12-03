@@ -1272,7 +1272,7 @@ const StepFive = ({
                         <div className="flex min-w-0 items-center gap-2.5">
                           <FileText
                             size={15}
-                            className="shrink-0 text-[#13538A]"
+                            className="shrink-0 text-[#4C78F5]"
                           />
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
@@ -1283,7 +1283,7 @@ const StepFive = ({
                                 Optional
                               </span>
                               {selectedCount > 0 ? (
-                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#13538A] px-1.5 text-[11px] font-bold text-white">
+                                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#4C78F5] px-1.5 text-[11px] font-bold text-white">
                                   {selectedCount}
                                 </span>
                               ) : null}
@@ -1327,13 +1327,13 @@ const StepFive = ({
                                     addCustomDocument(productKey);
                                   }
                                 }}
-                                className="h-11 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/20"
+                                className="h-11 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/20"
                               />
                               <button
                                 type="button"
                                 onClick={() => addCustomDocument(productKey)}
                                 disabled={!docState.customDocumentName.trim()}
-                                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#13538A] px-4 text-sm font-semibold text-white transition hover:bg-[#0f4570] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+                                className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#4C78F5] px-4 text-sm font-semibold text-white transition hover:bg-[#0f4570] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
                               >
                                 <Plus size={16} />
                                 Add Document
@@ -1346,7 +1346,7 @@ const StepFive = ({
                               <div className="flex min-w-0 items-center gap-2">
                                 <FileText
                                   size={15}
-                                  className="shrink-0 text-[#13538A]"
+                                  className="shrink-0 text-[#4C78F5]"
                                 />
                                 <div className="min-w-0">
                                   <p className="text-sm font-semibold text-slate-800">
@@ -1379,7 +1379,7 @@ const StepFive = ({
                                       })
                                     }
                                     placeholder="Search documents..."
-                                    className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/20 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
+                                    className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/20 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
                                   />
                                   {docState.search.trim() ? (
                                     <button
@@ -1421,14 +1421,14 @@ const StepFive = ({
 
                             {isOpen && docState.loading ? (
                               <div className="flex flex-col items-center justify-center py-14">
-                                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#13538A] border-t-transparent" />
+                                <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#4C78F5] border-t-transparent" />
                                 <p className="mt-3 text-sm text-slate-500">
                                   Loading documents...
                                 </p>
                               </div>
                             ) : docState.documents.length === 0 ? (
                               <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
-                                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#13538A]/10 text-[#13538A]">
+                                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5]">
                                   <FileText size={22} />
                                 </div>
                                 <h3 className="text-base font-semibold text-slate-800">
@@ -1485,7 +1485,7 @@ const StepFive = ({
                                               }
                                               className={`cursor-pointer transition-colors ${
                                                 checked
-                                                  ? "bg-[#13538A]/8"
+                                                  ? "bg-[#4C78F5]/8"
                                                   : rowIndex % 2 === 1
                                                     ? "bg-slate-50/40"
                                                     : "bg-white"
@@ -1504,7 +1504,7 @@ const StepFive = ({
                                                   onClick={(e) =>
                                                     e.stopPropagation()
                                                   }
-                                                  className="h-4 w-4 cursor-pointer accent-[#13538A]"
+                                                  className="h-4 w-4 cursor-pointer accent-[#4C78F5]"
                                                   aria-label={`Select ${doc.name}`}
                                                 />
                                               </td>
@@ -1522,7 +1522,7 @@ const StepFive = ({
                                                   {checked ? (
                                                     <CheckCircle2
                                                       size={15}
-                                                      className="shrink-0 text-[#13538A]"
+                                                      className="shrink-0 text-[#4C78F5]"
                                                     />
                                                   ) : null}
                                                 </div>
@@ -1540,7 +1540,7 @@ const StepFive = ({
                                               </td>
                                               <td className="px-3 py-3 align-middle">
                                                 {checked ? (
-                                                  <span className="inline-flex rounded-md bg-[#13538A]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0f4570]">
+                                                  <span className="inline-flex rounded-md bg-[#4C78F5]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0f4570]">
                                                     Selected
                                                   </span>
                                                 ) : (
@@ -1606,7 +1606,7 @@ const StepFive = ({
                                             page: docState.page + 1,
                                           })
                                         }
-                                        className="inline-flex items-center gap-1 rounded-lg bg-[#13538A] px-3 py-2 text-sm font-medium text-white transition hover:bg-[#0f4570] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+                                        className="inline-flex items-center gap-1 rounded-lg bg-[#4C78F5] px-3 py-2 text-sm font-medium text-white transition hover:bg-[#0f4570] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
                                       >
                                         Next
                                         <ChevronRight size={16} />
