@@ -20,6 +20,10 @@ const {
 const {
   syncUserPermissions,
 } = require("../../utils/broker/brokerUserProfileHelpers");
+const {
+  SUBJECT_TYPES,
+  recordPortalAgreementAcceptance,
+} = require("../legal/portalAgreement");
 
 const INVITE_EXPIRY_HOURS = Number(
   process.env.BROKER_TEAM_INVITE_EXPIRY_HOURS || 72,
@@ -216,6 +220,8 @@ async function registerFromBrokerTeamInvite(prisma, {
   email,
   phone,
   banking,
+  agreement,
+  req,
 }) {
   const invite = await getValidInvite(prisma, token);
   if (!invite) {
@@ -319,6 +325,17 @@ async function registerFromBrokerTeamInvite(prisma, {
     await tx.userRole.create({
       data: { userId: user.id, roleId: roleRecord.id },
     });
+
+    if (agreement?.accepted) {
+      await recordPortalAgreementAcceptance(tx, {
+        subjectType: SUBJECT_TYPES.USER_ACCOUNT,
+        subjectId: user.id,
+        email: normalizedEmail,
+        portal: "broker-team-join",
+        version: agreement.version,
+        req,
+      });
+    }
 
     if (invite.role === "LOAN_OFFICER") {
       await tx.brokerUserProfile.create({

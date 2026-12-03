@@ -276,6 +276,26 @@ model LoanAiUser {
   @@map("loan_ai_users")
 }
 
+/// Audit trail: user accepted the Portal User Agreement / Legal Disclaimer at sign-up.
+/// Polymorphic (subjectType + subjectId) so one table covers UserAccount, LoanAiUser and ClientPortalUser.
+model PortalAgreementAcceptance {
+  id          String   @id @default(uuid()) @db.Uuid
+  /// USER_ACCOUNT | LOAN_AI_USER | CLIENT_PORTAL_USER
+  subjectType String
+  subjectId   String   @db.Uuid
+  email       String
+  /// Where it was accepted: loan-ai, lender-partner, lender-invite, broker, broker-team-join, client-portal, ...
+  portal      String
+  version     String
+  acceptedAt  DateTime @default(now()) @db.Timestamptz(6)
+  ipAddress   String?
+  userAgent   String?
+
+  @@index([subjectType, subjectId])
+  @@index([email])
+  @@map("portal_agreement_acceptances")
+}
+
 /// Pending / completed GHL payment checkouts for Loan AI users.
 /// Checkout/session layer — live entitlement lives on OrganizationSubscription.
 model LoanAiGhlCheckout {

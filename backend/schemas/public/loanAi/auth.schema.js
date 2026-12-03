@@ -17,6 +17,12 @@ const loanAiRegisterSchema = z.object({
   interestedPlanCode: z.string().trim().min(1).max(80).optional(),
   interestedPlanName: z.string().trim().min(1).max(120).optional(),
   signupMode: z.enum(["trial", "paid"]).optional(),
+  /** Portal User Agreement / Legal Disclaimer accepted at sign-up. */
+  acceptedPortalAgreement: z.literal(true, {
+    message:
+      "You must accept the Portal User Agreement, Legal Disclaimer & Release of Liability to continue.",
+  }),
+  portalAgreementVersion: z.string().trim().max(40).optional(),
 });
 
 const loanAiLoginSchema = z.object({

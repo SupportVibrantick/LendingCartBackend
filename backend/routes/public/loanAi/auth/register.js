@@ -12,6 +12,12 @@ const {
 const {
   syncSignupLeadToGhlInBackground,
 } = require("../../../../services/ghl/bookDemoLeadSync");
+const {
+  SUBJECT_TYPES,
+  getPortalAgreementFromBody,
+  portalAgreementRequiredResponse,
+  recordPortalAgreementAcceptance,
+} = require("../../../../services/legal/portalAgreement");
 
 function signLoanAiToken(user) {
   return jwt.sign(
@@ -54,6 +60,11 @@ async function loanAiRegisterRoutes(fastify) {
       const prisma = fastify.prisma;
 
       try {
+        const agreement = getPortalAgreementFromBody(req.body);
+        if (!agreement.accepted) {
+          return reply.status(400).send(portalAgreementRequiredResponse());
+        }
+
         const parsed = loanAiRegisterSchema.safeParse(req.body);
         if (!parsed.success) {
           return reply.status(400).send({
@@ -98,13 +109,26 @@ async function loanAiRegisterRoutes(fastify) {
 
         const passwordHash = await bcrypt.hash(password, 12);
 
-        const user = await prisma.loanAiUser.create({
-          data: {
+        const user = await prisma.$transaction(async (tx) => {
+          const created = await tx.loanAiUser.create({
+            data: {
+              email,
+              passwordHash,
+              firstName,
+              lastName,
+            },
+          });
+
+          await recordPortalAgreementAcceptance(tx, {
+            subjectType: SUBJECT_TYPES.LOAN_AI_USER,
+            subjectId: created.id,
             email,
-            passwordHash,
-            firstName,
-            lastName,
-          },
+            portal: "loan-ai",
+            version: agreement.version,
+            req,
+          });
+
+          return created;
         });
 
         const token = signLoanAiToken(user);

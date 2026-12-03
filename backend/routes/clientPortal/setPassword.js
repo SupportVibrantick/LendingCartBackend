@@ -2,6 +2,12 @@ const bcrypt = require("bcrypt");
 const {
   normalizeClientEmail,
 } = require("../../services/clientPortal/findOrCreateBorrowerClient");
+const {
+  SUBJECT_TYPES,
+  getPortalAgreementFromBody,
+  portalAgreementRequiredResponse,
+  recordPortalAgreementAcceptance,
+} = require("../../services/legal/portalAgreement");
 
 /**
  * @param {import("fastify").FastifyInstance} fastify
@@ -20,6 +26,8 @@ async function setPasswordRoute(fastify) {
           properties: {
             token: { type: "string" },
             password: { type: "string", minLength: 6 },
+            acceptedPortalAgreement: { type: "boolean" },
+            portalAgreementVersion: { type: "string" },
           },
         },
       },
@@ -30,6 +38,11 @@ async function setPasswordRoute(fastify) {
 
       try {
         const { token, password } = req.body;
+
+        const agreement = getPortalAgreementFromBody(req.body);
+        if (!agreement.accepted) {
+          return reply.code(400).send(portalAgreementRequiredResponse());
+        }
 
         /* ===============================
            VALIDATE TOKEN
@@ -160,6 +173,15 @@ async function setPasswordRoute(fastify) {
               }
             }
           }
+
+          await recordPortalAgreementAcceptance(tx, {
+            subjectType: SUBJECT_TYPES.CLIENT_PORTAL_USER,
+            subjectId: user.id,
+            email: clientEmail,
+            portal: "client-portal",
+            version: agreement.version,
+            req,
+          });
 
           /* ===============================
              LINK CLIENT TO EXISTING CONVERSATION
