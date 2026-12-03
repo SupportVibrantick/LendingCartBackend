@@ -7,6 +7,8 @@ import Label from "../../components/form/Label";
 import Input from "../../components/form/input/InputField";
 import { EyeCloseIcon, EyeIcon } from "../../icons";
 import { saveLenderSession } from "../../lib/lenderSession";
+import PortalAgreementConsent from "../../components/legal/PortalAgreementConsent";
+import { PORTAL_AGREEMENT_VERSION } from "../../lib/portalAgreement";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 const US_PHONE_REGEX = /^\d{3}-\d{3}-\d{4}$/;
@@ -180,6 +182,7 @@ export default function PartnerSignup() {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [captchaSiteKey, setCaptchaSiteKey] = useState("");
   const [captchaRequired, setCaptchaRequired] = useState(false);
   const [captchaConfigError, setCaptchaConfigError] = useState("");
@@ -293,6 +296,13 @@ export default function PartnerSignup() {
       return;
     }
 
+    if (!agreed) {
+      toast.error(
+        "Please read and accept the Portal User Agreement, Legal Disclaimer & Release of Liability.",
+      );
+      return;
+    }
+
     try {
       setSaving(true);
 
@@ -335,6 +345,8 @@ export default function PartnerSignup() {
           password: form.password,
           source: "public",
           captchaToken,
+          acceptedPortalAgreement: true,
+          portalAgreementVersion: PORTAL_AGREEMENT_VERSION,
         }),
       });
 
@@ -545,6 +557,12 @@ export default function PartnerSignup() {
                 {fieldError(errors.password)}
               </div>
             </div>
+
+            <PortalAgreementConsent
+              checked={agreed}
+              onChange={setAgreed}
+              disabled={saving}
+            />
 
             {captchaConfigError ? (
               <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">

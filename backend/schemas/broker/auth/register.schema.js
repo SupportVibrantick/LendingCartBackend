@@ -59,6 +59,12 @@ const brokerRegisterSchema = z.object({
       /[^A-Za-z0-9]/,
       "Password must contain at least one special character"
     ),
+
+  acceptedPortalAgreement: z.literal(true, {
+    message:
+      "You must accept the Portal User Agreement, Legal Disclaimer & Release of Liability to continue.",
+  }),
+  portalAgreementVersion: z.string().trim().max(40).optional(),
 });
 
 module.exports = {

@@ -12,6 +12,8 @@ import {
   Mail,
 } from "lucide-react";
 import { saveClientPortalSession } from "../../lib/clientPortalSession";
+import PortalAgreementConsent from "../../components/legal/PortalAgreementConsent";
+import { PORTAL_AGREEMENT_VERSION } from "../../lib/portalAgreement";
 import "./clientPortalTheme.css";
 
 const API_BASE =
@@ -96,6 +98,7 @@ export default function ClientAuth() {
   }>({});
 
   const [submitting, setSubmitting] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const [resetComplete, setResetComplete] = useState(false);
   const [resetTokenValid, setResetTokenValid] = useState(false);
@@ -297,11 +300,20 @@ export default function ClientAuth() {
   const handleSetPassword = async () => {
     if (!validateCurrentView()) return;
 
+    if (!agreed) {
+      toast.error(
+        "Please read and accept the Portal User Agreement, Legal Disclaimer & Release of Liability",
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
       await axios.post(`${API_BASE}/client-portal/auth/set-password`, {
         token,
         password,
+        acceptedPortalAgreement: true,
+        portalAgreementVersion: PORTAL_AGREEMENT_VERSION,
       });
 
       toast.success("Password set successfully");
@@ -826,9 +838,16 @@ export default function ClientAuth() {
               ) : null}
 
               {view === "set-password" ? (
-                <p className="text-xs text-gray-500">
-                  Use at least 6 characters. You’ll be signed in after saving.
-                </p>
+                <>
+                  <p className="text-xs text-gray-500">
+                    Use at least 6 characters. You’ll be signed in after saving.
+                  </p>
+                  <PortalAgreementConsent
+                    checked={agreed}
+                    onChange={setAgreed}
+                    disabled={submitting}
+                  />
+                </>
               ) : null}
 
               {view === "login" ? (

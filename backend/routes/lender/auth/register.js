@@ -24,6 +24,12 @@ const {
 const {
   notifyLenderSignedUpToGhl,
 } = require("../../../services/ghl/notifyLenderLifecycleToGhl");
+const {
+  SUBJECT_TYPES,
+  getPortalAgreementFromBody,
+  portalAgreementRequiredResponse,
+  recordPortalAgreementAcceptance,
+} = require("../../../services/legal/portalAgreement");
 
 function getOptionalAuthenticatedUser(req) {
   const authHeader = req.headers["authorization"] || "";
@@ -117,6 +123,8 @@ async function lenderRegisterRoutes(fastify) {
             inviteToken: { type: "string" },
             source: { type: "string", enum: ["public", "invite", "direct"] },
             captchaToken: { type: "string" },
+            acceptedPortalAgreement: { type: "boolean" },
+            portalAgreementVersion: { type: "string" },
           },
         },
       },
@@ -137,6 +145,13 @@ async function lenderRegisterRoutes(fastify) {
 
       const authenticatedUser = getOptionalAuthenticatedUser(req);
       const source = inviteToken ? "invite" : authenticatedUser ? "direct" : "public";
+
+      // Self-service sign-ups (public partner link / invite) must accept the
+      // Portal User Agreement. "direct" = an authenticated admin creating the org.
+      const agreement = getPortalAgreementFromBody(req.body);
+      if (source !== "direct" && !agreement.accepted) {
+        return reply.status(400).send(portalAgreementRequiredResponse());
+      }
 
       if (!organizationName || !organizationEmail || !adminEmail || !password) {
         return reply.status(400).send({
@@ -384,6 +399,17 @@ async function lenderRegisterRoutes(fastify) {
               roleId: role.id,
             },
           });
+
+          if (source !== "direct") {
+            await recordPortalAgreementAcceptance(tx, {
+              subjectType: SUBJECT_TYPES.USER_ACCOUNT,
+              subjectId: adminUser.id,
+              email: adminUser.email,
+              portal: invite ? "lender-invite" : "lender-partner",
+              version: agreement.version,
+              req,
+            });
+          }
 
           if (invite) {
             await tx.adminLenderInvite.update({

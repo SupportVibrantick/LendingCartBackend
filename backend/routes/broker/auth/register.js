@@ -12,6 +12,12 @@ const {
   notifyPlatform,
   PLATFORM_NOTIFICATION_EVENTS,
 } = require("../../../services/notifications/platformNotifications");
+const {
+  SUBJECT_TYPES,
+  getPortalAgreementFromBody,
+  portalAgreementRequiredResponse,
+  recordPortalAgreementAcceptance,
+} = require("../../../services/legal/portalAgreement");
 
 /**
  * Broker self-register (creates BROKER org + admin user)
@@ -44,6 +50,11 @@ async function brokerRegisterRoutes(fastify) {
       const prisma = fastify.prisma;
 
       try {
+        const agreement = getPortalAgreementFromBody(req.body);
+        if (!agreement.accepted) {
+          return reply.status(400).send(portalAgreementRequiredResponse());
+        }
+
         const parsed = brokerRegisterSchema.safeParse(req.body);
         if (!parsed.success) {
           return reply.status(400).send({
@@ -137,6 +148,15 @@ async function brokerRegisterRoutes(fastify) {
               userId: brokerAdmin.id,
               roleId: role.id,
             },
+          });
+
+          await recordPortalAgreementAcceptance(tx, {
+            subjectType: SUBJECT_TYPES.USER_ACCOUNT,
+            subjectId: brokerAdmin.id,
+            email,
+            portal: "broker",
+            version: agreement.version,
+            req,
           });
         });
 

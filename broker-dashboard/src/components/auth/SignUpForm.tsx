@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router";
 import toast from "react-hot-toast";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "../../icons";
 import Input from "../form/input/InputField";
-import Checkbox from "../form/input/Checkbox";
+import PortalAgreementConsent from "../legal/PortalAgreementConsent";
+import { PORTAL_AGREEMENT_VERSION } from "../../lib/portalAgreement";
 
 const API_BASE =
   import.meta.env.VITE_API_BASE ||
@@ -88,7 +89,9 @@ export default function SignUpForm() {
     }
 
     if (!isChecked) {
-      toast.error("Please accept Terms & Conditions");
+      toast.error(
+        "Please read and accept the Portal User Agreement, Legal Disclaimer & Release of Liability",
+      );
       return false;
     }
 
@@ -121,7 +124,11 @@ export default function SignUpForm() {
         headers: {
   "Content-Type": "application/json",
 },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          acceptedPortalAgreement: true,
+          portalAgreementVersion: PORTAL_AGREEMENT_VERSION,
+        }),
       });
 
       const json = await res.json();
@@ -192,10 +199,11 @@ export default function SignUpForm() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Checkbox checked={isChecked} onChange={setIsChecked} />
-            <p className="text-xs text-gray-500">I agree to Terms & Privacy Policy</p>
-          </div>
+          <PortalAgreementConsent
+            checked={isChecked}
+            onChange={setIsChecked}
+            disabled={loading}
+          />
 
           <button
             disabled={loading}

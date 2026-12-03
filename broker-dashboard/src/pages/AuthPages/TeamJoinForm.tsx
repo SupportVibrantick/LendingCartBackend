@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import { BROKER_API_BASE } from "../../lib/brokerApi";
+import PortalAgreementConsent from "../../components/legal/PortalAgreementConsent";
+import { PORTAL_AGREEMENT_VERSION } from "../../lib/portalAgreement";
 
 type JoinRole = "LOAN_OFFICER" | "SUB_BROKER";
 type AccountType = "PERSONAL" | "BUSINESS";
@@ -265,6 +267,7 @@ export default function TeamJoinForm({
   const [orgName, setOrgName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [complete, setComplete] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const roleLabel =
     role === "LOAN_OFFICER" ? "Loan Officer" : "Co-Broker";
@@ -344,6 +347,13 @@ export default function TeamJoinForm({
       return;
     }
 
+    if (!agreed) {
+      toast.error(
+        "Please read and accept the Portal User Agreement, Legal Disclaimer & Release of Liability",
+      );
+      return;
+    }
+
     setSubmitting(true);
     const toastId = toast.loading("Creating your account...");
 
@@ -368,6 +378,8 @@ export default function TeamJoinForm({
             accountName: form.accountName.trim(),
             accountNumber: form.accountNumber.trim(),
             abaRoutingNumber: form.abaRoutingNumber.trim(),
+            acceptedPortalAgreement: true,
+            portalAgreementVersion: PORTAL_AGREEMENT_VERSION,
           }),
         },
       );
@@ -772,6 +784,12 @@ export default function TeamJoinForm({
               </Field>
             </div>
           </SectionCard>
+
+          <PortalAgreementConsent
+            checked={agreed}
+            onChange={setAgreed}
+            disabled={submitting}
+          />
 
           <div className="space-y-3 pt-1">
             <motion.button

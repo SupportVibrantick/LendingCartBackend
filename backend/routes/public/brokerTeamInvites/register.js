@@ -8,6 +8,10 @@ const {
   notifyBroker,
   BROKER_NOTIFICATION_EVENTS,
 } = require("../../../services/notifications/brokerNotifications");
+const {
+  getPortalAgreementFromBody,
+  portalAgreementRequiredResponse,
+} = require("../../../services/legal/portalAgreement");
 
 module.exports = async function registerBrokerTeamInviteRoute(fastify) {
   fastify.post(
@@ -55,6 +59,8 @@ module.exports = async function registerBrokerTeamInviteRoute(fastify) {
             accountName: { type: "string" },
             accountNumber: { type: "string" },
             abaRoutingNumber: { type: "string" },
+            acceptedPortalAgreement: { type: "boolean" },
+            portalAgreementVersion: { type: "string" },
           },
         },
       },
@@ -73,6 +79,11 @@ module.exports = async function registerBrokerTeamInviteRoute(fastify) {
     },
     async (req, reply) => {
       try {
+        const agreement = getPortalAgreementFromBody(req.body);
+        if (!agreement.accepted) {
+          return reply.code(400).send(portalAgreementRequiredResponse());
+        }
+
         const bankingResult = validateBankingPayload(req.body || {});
         if (bankingResult.error) {
           return reply.code(400).send({
@@ -88,6 +99,8 @@ module.exports = async function registerBrokerTeamInviteRoute(fastify) {
           email: req.body.email,
           phone: req.body.phone,
           banking: bankingResult.banking,
+          agreement,
+          req,
         });
 
         await logAudit({

@@ -6,6 +6,8 @@ import AuthPageHeader from "./AuthPageHeader";
 import { useAuth } from "../context/AuthContext";
 import useGuestRedirect from "../hooks/useGuestRedirect";
 import { getAuthUserMessage } from "../lib/authErrors";
+import PortalAgreementConsent from "./PortalAgreementConsent";
+import { PORTAL_AGREEMENT_VERSION } from "../lib/portalAgreement";
 
 const EMPTY_FORM = {
   firstName: "",
@@ -47,7 +49,7 @@ function validateForm(form, acceptedTerms) {
     return "Passwords do not match.";
   }
   if (!acceptedTerms) {
-    return "Please accept the Terms of Service and Privacy Policy.";
+    return "Please read and accept the Portal User Agreement, Legal Disclaimer & Release of Liability.";
   }
   return null;
 }
@@ -83,6 +85,8 @@ export default function SignUpPage() {
         lastName: form.lastName.trim(),
         email: form.email.trim().toLowerCase(),
         password: form.password,
+        acceptedPortalAgreement: true,
+        portalAgreementVersion: PORTAL_AGREEMENT_VERSION,
         ...(planState.planCode || planState.packageCode
           ? {
               interestedPlanCode: String(
@@ -252,17 +256,7 @@ export default function SignUpPage() {
             />
           </div>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600 transition hover:bg-slate-100/80 dark:border-white/10 dark:bg-white/5 dark:text-slate-400 dark:hover:bg-white/10">
-            <input
-              type="checkbox"
-              checked={acceptedTerms}
-              onChange={(e) => setAcceptedTerms(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-            />
-            <span>
-              I agree to the Terms of Service and Privacy Policy
-            </span>
-          </label>
+          <PortalAgreementConsent checked={acceptedTerms} onChange={setAcceptedTerms} disabled={loading} />
 
           <button
             type="submit"

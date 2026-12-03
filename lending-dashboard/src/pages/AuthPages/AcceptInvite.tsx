@@ -7,6 +7,8 @@ import Label from "../../components/form/Label";
 import Input from "../../components/form/input/InputField";
 import { EyeCloseIcon, EyeIcon } from "../../icons";
 import { saveLenderSession } from "../../lib/lenderSession";
+import PortalAgreementConsent from "../../components/legal/PortalAgreementConsent";
+import { PORTAL_AGREEMENT_VERSION } from "../../lib/portalAgreement";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 
@@ -38,6 +40,7 @@ export default function AcceptInvite() {
   const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [declining, setDeclining] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [form, setForm] = useState({
     organizationName: "",
     organizationEmail: "",
@@ -102,6 +105,13 @@ export default function AcceptInvite() {
     e.preventDefault();
     if (!token || !invite) return;
 
+    if (!agreed) {
+      toast.error(
+        "Please read and accept the Portal User Agreement, Legal Disclaimer & Release of Liability.",
+      );
+      return;
+    }
+
     try {
       setSaving(true);
       const res = await fetch(`${API_BASE}/lender/auth/register`, {
@@ -116,6 +126,8 @@ export default function AcceptInvite() {
           adminEmail: form.adminEmail,
           password: form.password,
           inviteToken: token,
+          acceptedPortalAgreement: true,
+          portalAgreementVersion: PORTAL_AGREEMENT_VERSION,
         }),
       });
 
@@ -330,6 +342,12 @@ export default function AcceptInvite() {
                   </button>
                 </div>
               </div>
+
+              <PortalAgreementConsent
+                checked={agreed}
+                onChange={setAgreed}
+                disabled={saving}
+              />
 
               <div className="flex w-full flex-col gap-3 pt-2 sm:flex-row">
                 <button
