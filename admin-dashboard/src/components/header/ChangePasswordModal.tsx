@@ -41,7 +41,7 @@ function PasswordField({
           aria-label={visible ? "Hide password" : "Show password"}
           tabIndex={-1}
         >
-          {visible ? <EyeOff size={15} /> : <Eye size={15} />}
+          {visible ? <Eye size={15} /> : <EyeOff size={15} />}
         </button>
       </span>
     </label>
