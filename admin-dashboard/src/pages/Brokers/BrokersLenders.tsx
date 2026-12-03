@@ -200,7 +200,7 @@ const BrokersLenders: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate("/all-brokers-database")}
-            className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-[#13538A]/40 hover:bg-sky-50 hover:text-[#13538A] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-[#4C78F5]/40 hover:bg-sky-50 hover:text-[#4C78F5] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
             title="Back to All Brokers"
             aria-label="Back to All Brokers"
           >

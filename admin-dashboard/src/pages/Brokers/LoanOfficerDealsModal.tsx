@@ -98,11 +98,11 @@ export default function LoanOfficerDealsModal({
   return (
     <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="h-1 bg-gradient-to-r from-[#13538A] via-[#18B6B4] to-emerald-400 opacity-80" />
+        <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80" />
 
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#13538A]/10 text-[#13538A]">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5]">
               <Briefcase size={18} />
             </div>
             <div className="min-w-0">
@@ -125,7 +125,7 @@ export default function LoanOfficerDealsModal({
         <div className="border-b border-slate-100 px-5 py-3 dark:border-slate-800">
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800/60">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#13538A]/10 text-[10px] font-bold text-[#13538A]">
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#4C78F5]/10 text-[10px] font-bold text-[#4C78F5]">
                 {getInitials(officer.firstName, officer.lastName, officer.email)}
               </div>
               <div>
@@ -135,7 +135,7 @@ export default function LoanOfficerDealsModal({
             </div>
             <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-slate-700 dark:bg-slate-800/60">
               <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">Applications</p>
-              <p className="text-sm font-bold text-[#13538A]">{total}</p>
+              <p className="text-sm font-bold text-[#4C78F5]">{total}</p>
             </div>
             {totalAmount > 0 ? (
               <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 dark:border-emerald-900/40 dark:bg-emerald-950/30">
@@ -161,7 +161,7 @@ export default function LoanOfficerDealsModal({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search application #, borrower, product, status..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-[#13538A]/40 focus:ring-2 focus:ring-[#13538A]/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-700 outline-none transition focus:border-[#4C78F5]/40 focus:ring-2 focus:ring-[#4C78F5]/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             />
           </div>
         </div>
@@ -169,7 +169,7 @@ export default function LoanOfficerDealsModal({
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5 py-4">
           {loading ? (
             <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-slate-200 py-16 text-xs text-slate-500 dark:border-slate-700">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#13538A]" />
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#4C78F5]" />
               Loading applications...
             </div>
           ) : !applications.length ? (
@@ -216,7 +216,7 @@ export default function LoanOfficerDealsModal({
                             className="group text-left"
                             title="View application details"
                           >
-                            <p className="inline-flex items-center gap-1 font-semibold text-[#13538A] group-hover:underline">
+                            <p className="inline-flex items-center gap-1 font-semibold text-[#4C78F5] group-hover:underline">
                               {row.applicationNumber || row.applicationId}
                               <ExternalLink size={11} className="opacity-70" />
                             </p>

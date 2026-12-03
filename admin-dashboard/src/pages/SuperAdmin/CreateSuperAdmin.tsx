@@ -35,7 +35,7 @@ const CreateSuperAdmin: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 text-gray-900 dark:text-gray-100">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0f3d66] via-[#13538A] to-[#1a6aad] p-5 text-white shadow-lg sm:p-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0f3d66] via-[#4C78F5] to-[#3A5FD4] p-5 text-white shadow-lg sm:p-6">
         <div
           className="pointer-events-none absolute inset-0 opacity-30"
           style={{

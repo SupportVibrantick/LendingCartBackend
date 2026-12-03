@@ -65,7 +65,7 @@ export default function SubscriptionNav() {
               aria-current={active ? "page" : undefined}
               className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition sm:px-4 ${
                 active
-                  ? "bg-[#13538A] text-white dark:bg-indigo-600"
+                  ? "bg-[#4C78F5] text-white dark:bg-indigo-600"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
               }`}
             >

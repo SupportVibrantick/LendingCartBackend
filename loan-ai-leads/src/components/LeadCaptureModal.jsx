@@ -121,6 +121,7 @@ function validateForm(role, form) {
 export default function LeadCaptureModal({
   open,
   onClose,
+  onSuccess,
   defaultRole = "LENDER",
 }) {
   const titleId = useId();
@@ -187,8 +188,12 @@ export default function LeadCaptureModal({
         company: company || undefined,
         source: "loan-ai-leads-landing",
       });
-      toast.success("Thanks — we will be in touch soon.");
-      onClose?.();
+      if (onSuccess) {
+        onSuccess({ role, firstName, lastName, email });
+      } else {
+        toast.success("Thanks — we will be in touch soon.");
+        onClose?.();
+      }
     } catch (err) {
       toast.error(err.message || "Something went wrong");
     } finally {

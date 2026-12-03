@@ -114,7 +114,7 @@ export default function ViewBrokerLenderModal({
   return (
     <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
       <div className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="h-1 bg-gradient-to-r from-[#13538A] via-cyan-600 to-teal-500 opacity-80" />
+        <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-cyan-600 to-teal-500 opacity-80" />
 
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
           <div>
@@ -132,19 +132,19 @@ export default function ViewBrokerLenderModal({
 
         {loading ? (
           <div className="flex items-center justify-center py-20 text-xs text-slate-500">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#13538A]" />
+            <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#4C78F5]" />
             Loading lender details...
           </div>
         ) : (
           <div className="overflow-y-auto p-5">
             <div className="mb-5 flex justify-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#13538A]/20 bg-[#13538A]/10 text-[#13538A]">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#4C78F5]/20 bg-[#4C78F5]/10 text-[#4C78F5]">
                 <Building2 className="h-7 w-7" />
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              <SectionTitle label="Broker connection" accent="bg-[#13538A]" />
+              <SectionTitle label="Broker connection" accent="bg-[#4C78F5]" />
               <Field label="Source" value={formatSource(data.source)} />
               <Field label="Connected" value={data.isActive ? "Yes" : "No"} />
               <Field label="Linked on" value={formatDate(data.createdAt)} />

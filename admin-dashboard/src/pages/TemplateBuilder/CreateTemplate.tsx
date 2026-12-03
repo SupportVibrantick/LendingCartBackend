@@ -73,7 +73,7 @@ const CreateTemplateImproved: React.FC = () => {
         {/* LEFT */}
         <div className="flex-1 p-10 lg:p-16 border-r border-slate-100 dark:border-slate-800">
           <div className="mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#13538A]/10 dark:bg-[#13538A]/20 text-[#13538A] dark:text-[#1873c3] rounded-full text-xs font-bold mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#4C78F5]/10 dark:bg-[#4C78F5]/20 text-[#4C78F5] dark:text-[#1873c3] rounded-full text-xs font-bold mb-4">
               <Sparkles size={12} /> CREATE TEMPLATE
             </div>
             <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
@@ -87,7 +87,7 @@ const CreateTemplateImproved: React.FC = () => {
           <div className="space-y-10">
             {/* NAME */}
             <div className="group">
-              <label className="text-[12px] font-black text-slate-400 uppercase tracking-widest mb-4 block group-focus-within:text-[#13538A] dark:group-focus-within:text-[#1377cf]">
+              <label className="text-[12px] font-black text-slate-400 uppercase tracking-widest mb-4 block group-focus-within:text-[#4C78F5] dark:group-focus-within:text-[#1377cf]">
                 Template Name
               </label>
               <div className="flex items-center gap-4">
@@ -106,7 +106,7 @@ const CreateTemplateImproved: React.FC = () => {
 
             {/* DESCRIPTION */}
             <div className="group">
-              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-4 block group-focus-within:text-[#13538A] dark:group-focus-within:text-[#1377cf]">
+              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-4 block group-focus-within:text-[#4C78F5] dark:group-focus-within:text-[#1377cf]">
                 Description
               </label>
               <div className="flex items-start gap-4">
@@ -127,7 +127,7 @@ const CreateTemplateImproved: React.FC = () => {
             <button
               disabled={loading}
               onClick={handleSave}
-              className="relative group w-full md:w-auto overflow-hidden bg-[#13538A] text-white px-10 py-4 rounded-2xl font-bold transition-all hover:shadow-[0_20px_40px_-12px_rgba(19,83,138,0.5)] disabled:opacity-60"
+              className="relative group w-full md:w-auto overflow-hidden bg-[#4C78F5] text-white px-10 py-4 rounded-2xl font-bold transition-all hover:shadow-[0_20px_40px_-12px_rgba(76, 120, 245,0.5)] disabled:opacity-60"
             >
               <span className="relative z-10 flex items-center justify-center gap-3">
                 {loading ? (

@@ -274,7 +274,7 @@ const AllSuperadmin: React.FC = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <nav className="mb-2 text-xs text-gray-500 dark:text-slate-400">
-            <Link to="/" className="hover:text-[#13538A]">
+            <Link to="/" className="hover:text-[#4C78F5]">
               Dashboard
             </Link>
             <span className="mx-1.5">/</span>
@@ -305,7 +305,7 @@ const AllSuperadmin: React.FC = () => {
           {canCreate && (
             <Link
               to="/all-super-admins/create"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#13538A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f4470]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#4C78F5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f4470]"
             >
               <Plus className="h-4 w-4" />
               Add Admin User
@@ -349,7 +349,7 @@ const AllSuperadmin: React.FC = () => {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by name or email…"
-              className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#13538A] dark:border-slate-600 dark:bg-slate-800"
+              className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#4C78F5] dark:border-slate-600 dark:bg-slate-800"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -405,7 +405,7 @@ const AllSuperadmin: React.FC = () => {
             <button
               type="button"
               onClick={() => loadAdmins()}
-              className="rounded-lg bg-[#13538A] px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white"
             >
               Retry
             </button>
@@ -452,7 +452,7 @@ const AllSuperadmin: React.FC = () => {
                           {canCreate && !hasFilters && (
                             <Link
                               to="/all-super-admins/create"
-                              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#13538A] px-3 py-2 text-sm font-semibold text-white"
+                              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-2 text-sm font-semibold text-white"
                             >
                               <Plus className="h-4 w-4" />
                               Add Admin User
@@ -472,7 +472,7 @@ const AllSuperadmin: React.FC = () => {
                           >
                             <td className="px-4 py-3">
                               <div className="flex items-center gap-3">
-                                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#13538A]/10 text-xs font-semibold text-[#13538A]">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#4C78F5]/10 text-xs font-semibold text-[#4C78F5]">
                                   {getInitials(admin.firstName, admin.lastName)}
                                 </div>
                                 <div className="min-w-0">
@@ -686,7 +686,7 @@ const AllSuperadmin: React.FC = () => {
                   type="button"
                   disabled={togglingId === confirmStatus.id}
                   onClick={() => handleToggleStatus(confirmStatus)}
-                  className="rounded-xl bg-[#13538A] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                  className="rounded-xl bg-[#4C78F5] px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-60"
                 >
                   {togglingId === confirmStatus.id ? "Updating…" : "Confirm"}
                 </button>
@@ -709,7 +709,7 @@ const AllSuperadmin: React.FC = () => {
               aria-modal="true"
               aria-labelledby="admin-details-title"
             >
-              <div className="relative overflow-hidden bg-gradient-to-r from-[#0f3d66] via-[#13538A] to-[#1a6aad] px-5 py-5 text-white">
+              <div className="relative overflow-hidden bg-gradient-to-r from-[#0f3d66] via-[#4C78F5] to-[#3A5FD4] px-5 py-5 text-white">
                 <div
                   className="pointer-events-none absolute inset-0 opacity-30"
                   style={{
@@ -822,7 +822,7 @@ const AllSuperadmin: React.FC = () => {
                         {detailAdmin.permissions?.map((key) => (
                           <span
                             key={key}
-                            className="rounded-full border border-[#13538A]/15 bg-white px-2 py-0.5 text-[11px] font-medium text-[#13538A] dark:border-sky-500/30 dark:bg-slate-900 dark:text-sky-300"
+                            className="rounded-full border border-[#4C78F5]/15 bg-white px-2 py-0.5 text-[11px] font-medium text-[#4C78F5] dark:border-sky-500/30 dark:bg-slate-900 dark:text-sky-300"
                           >
                             {key
                               .replace(/_/g, " ")
@@ -852,7 +852,7 @@ const AllSuperadmin: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setDetailAdmin(null)}
-                  className="rounded-xl bg-[#13538A] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#0f4470]"
+                  className="rounded-xl bg-[#4C78F5] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#0f4470]"
                 >
                   Close
                 </button>

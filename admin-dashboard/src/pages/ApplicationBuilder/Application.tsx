@@ -66,7 +66,7 @@ async function safeJson(res: Response) {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-[#13538A] focus:outline-none focus:ring-2 focus:ring-[#13538A]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100";
+  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-[#4C78F5] focus:outline-none focus:ring-2 focus:ring-[#4C78F5]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100";
 
 const FIELD_TYPE_COLORS: Record<FieldType, string> = {
   text: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
@@ -327,7 +327,7 @@ export default function ApplicationBuilder() {
   return (
     <div className="space-y-6 px-4 py-6 md:px-6">
       {/* Header */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#13538A] via-[#1a6aad] to-[#2d8de0] p-6 md:p-8 text-white shadow-lg">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#4C78F5] via-[#3A5FD4] to-[#2d8de0] p-6 md:p-8 text-white shadow-lg">
         <div className="absolute -right-8 -top-8 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
         <div className="relative">
           <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-sm">
@@ -427,7 +427,7 @@ export default function ApplicationBuilder() {
               {products.find((p) => p.id === selectedProductId)?.loanProductCode}
             </span>
             <ChevronRight size={12} />
-            <span className="rounded-full bg-[#13538A]/10 px-2.5 py-1 text-[#13538A]">
+            <span className="rounded-full bg-[#4C78F5]/10 px-2.5 py-1 text-[#4C78F5]">
               {selectedSection.name}
             </span>
           </div>
@@ -458,7 +458,7 @@ export default function ApplicationBuilder() {
           <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="border-b border-slate-100 p-5 dark:border-slate-800">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#13538A]/10 text-[#13538A]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5]">
                   {editingId ? <Edit3 size={18} /> : <Plus size={18} />}
                 </div>
                 <div>
@@ -565,7 +565,7 @@ export default function ApplicationBuilder() {
                   type="checkbox"
                   checked={form.required}
                   onChange={(e) => setForm({ ...form, required: e.target.checked })}
-                  className="rounded accent-[#13538A]"
+                  className="rounded accent-[#4C78F5]"
                 />
                 <ToggleLeft size={16} className="text-slate-400" />
                 <span className="text-sm text-slate-700 dark:text-slate-300">Required field</span>
@@ -575,7 +575,7 @@ export default function ApplicationBuilder() {
                 <button
                   onClick={handleAddOrUpdate}
                   disabled={saving}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#13538A] py-2.5 text-sm font-semibold text-white hover:bg-[#1a6aad] disabled:opacity-60"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#4C78F5] py-2.5 text-sm font-semibold text-white hover:bg-[#3A5FD4] disabled:opacity-60"
                 >
                   {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
                   {editingId ? "Save Changes" : "Add Field"}
@@ -602,7 +602,7 @@ export default function ApplicationBuilder() {
                         key={f.id}
                         className={`flex items-center justify-between rounded-xl border p-3 transition ${
                           editingId === f.id
-                            ? "border-[#13538A]/40 bg-[#13538A]/5"
+                            ? "border-[#4C78F5]/40 bg-[#4C78F5]/5"
                             : "border-slate-200 bg-slate-50/50 dark:border-slate-700 dark:bg-slate-800/50"
                         }`}
                       >
@@ -615,7 +615,7 @@ export default function ApplicationBuilder() {
                         <div className="ml-2 flex gap-1">
                           <button
                             onClick={() => handleEdit(f)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-[#13538A] dark:hover:bg-slate-700"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white hover:text-[#4C78F5] dark:hover:bg-slate-700"
                           >
                             <Edit3 size={14} />
                           </button>

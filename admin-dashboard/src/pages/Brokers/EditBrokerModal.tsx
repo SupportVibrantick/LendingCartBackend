@@ -36,7 +36,7 @@ type Props = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none transition-colors focus:border-[#13538A] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
+  "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none transition-colors focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
 
 function Field({
   label,
@@ -242,11 +242,11 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
   return (
     <div className="fixed inset-0 z-[99999999] flex items-center justify-center bg-black/40 p-4">
       <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="h-1 bg-gradient-to-r from-[#13538A] via-[#18B6B4] to-emerald-400 opacity-80" />
+        <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80" />
 
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#13538A]/10 text-[#13538A]">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-[#4C78F5]">
               <Pencil size={13} />
             </div>
             <div>
@@ -268,7 +268,7 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
         <form onSubmit={handleSave} className="overflow-y-auto px-4 py-3 space-y-4">
           <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-800/30">
             <div className="mb-2.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-              <Building2 size={12} className="text-[#13538A]" />
+              <Building2 size={12} className="text-[#4C78F5]" />
               Organization
             </div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -496,7 +496,7 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#13538A] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0f426d] disabled:opacity-60"
+              className="rounded-lg bg-[#4C78F5] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5] disabled:opacity-60"
             >
               {saving ? "Saving..." : "Save changes"}
             </button>

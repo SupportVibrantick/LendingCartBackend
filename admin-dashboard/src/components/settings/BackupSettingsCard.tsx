@@ -56,12 +56,12 @@ const BackupSettingsCard = () => {
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
 
-        <div className="w-11 h-11 rounded-xl bg-[#13538A]/10 flex items-center justify-center">
-          <Database className="w-5 h-5 text-[#13538A]" />
+        <div className="w-11 h-11 rounded-xl bg-[#4C78F5]/10 flex items-center justify-center">
+          <Database className="w-5 h-5 text-[#4C78F5]" />
         </div>
 
         <div>
-          <h2 className="text-lg font-semibold text-[#13538A]">
+          <h2 className="text-lg font-semibold text-[#4C78F5]">
             Backup Settings
           </h2>
 
@@ -129,7 +129,7 @@ const BackupSettingsCard = () => {
         <button
           onClick={toggle}
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition
-          ${settings.autoBackup ? "bg-[#13538A]" : "bg-gray-300 dark:bg-gray-600"}`}
+          ${settings.autoBackup ? "bg-[#4C78F5]" : "bg-gray-300 dark:bg-gray-600"}`}
         >
           <span
             className={`inline-block h-4 w-4 transform rounded-full bg-white transition
@@ -151,7 +151,7 @@ const BackupSettingsCard = () => {
 
         <button
           onClick={saveSettings}
-          className="px-6 py-2 text-sm bg-[#13538A] text-white rounded-lg hover:bg-[#0f436e] transition shadow"
+          className="px-6 py-2 text-sm bg-[#4C78F5] text-white rounded-lg hover:bg-[#0f436e] transition shadow"
         >
           Save Changes
         </button>
@@ -171,7 +171,7 @@ const Input = ({ label, desc, ...props }: any) => (
 
     <input
       {...props}
-      className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#13538A]"
+      className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#4C78F5]"
     />
 
     {desc && (
@@ -192,7 +192,7 @@ const Select = ({ label, options, desc, ...props }: any) => (
 
     <select
       {...props}
-      className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#13538A]"
+      className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#4C78F5]"
     >
       {options.map((o: string) => (
         <option key={o}>{o}</option>

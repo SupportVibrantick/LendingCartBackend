@@ -3,7 +3,7 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
-  Eye,
+  ExternalLink,
   FileText,
   Search,
   SearchX,
@@ -39,8 +39,25 @@ type LatestApplicationsResponse = {
   };
 };
 
-const ROWS_PER_PAGE = 5;
-const TABLE_COLUMNS = 8;
+const ROWS_PER_PAGE = 8;
+const TABLE_COLUMNS = 7;
+
+const US_SHORT_DATE = new Intl.DateTimeFormat("en-US", {
+  month: "2-digit",
+  day: "2-digit",
+  year: "2-digit",
+});
+
+function formatUsDate(value?: string | null) {
+  if (!value?.trim()) return "—";
+  const trimmed = value.trim();
+  const iso = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/);
+  if (iso && !trimmed.includes("T") && !trimmed.includes(" ")) {
+    return `${iso[2]}/${iso[3]}/${iso[1].slice(-2)}`;
+  }
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? "—" : US_SHORT_DATE.format(parsed);
+}
 
 const PRODUCT_LABELS: Record<string, string> = {
   FIX_AND_FLIP_LOAN_1_TO_4_UNITS: "Fix & Flip (1–4 Units)",
@@ -56,13 +73,17 @@ const PRODUCT_LABELS: Record<string, string> = {
 };
 
 function getInitials(name?: string | null) {
-  if (!name?.trim()) return "?";
+  if (!name?.trim()) return "N/A";
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-export default function LatestApplicationsTable() {
+export default function LatestApplicationsTable({
+  showToolbar = true,
+}: {
+  showToolbar?: boolean;
+}) {
   const navigate = useNavigate();
   const [applications, setApplications] = useState<LatestApplication[]>([]);
   const [loading, setLoading] = useState(true);
@@ -134,53 +155,41 @@ export default function LatestApplicationsTable() {
 
     switch (s) {
       case "new":
-        return "bg-[#13538A] text-white";
-      case "pending":
-        return "bg-amber-500 text-white";
-      case "client_pending":
-        return "bg-rose-500 text-white";
-      case "submitted":
-        return "bg-[#1a6aad] text-white";
       case "sent":
       case "selected":
-        return "bg-[#13538A] text-white";
+      case "lender_selected":
+      case "in_review":
+      case "submitted":
+        return "bg-sky-100 text-sky-700 ring-sky-200";
+      case "pending":
+      case "conditional":
+        return "bg-amber-100 text-amber-700 ring-amber-200";
+      case "client_pending":
+        return "bg-rose-100 text-rose-700 ring-rose-200";
       case "updated":
-        return "bg-[#0e3d66] text-white";
+        return "bg-[#4C78F5]/10 text-[#3B66E0] ring-[#4C78F5]/25";
       case "approved":
       case "auto_approved":
-        return "bg-emerald-600 text-white";
       case "lender_approved":
-        return "bg-green-600 text-white";
+        return "bg-emerald-100 text-emerald-700 ring-emerald-200";
       case "declined":
       case "rejected":
       case "auto_declined":
-        return "bg-red-600 text-white";
+      case "withdrawn":
       case "lender_declined":
-        return "bg-rose-700 text-white";
-      case "in_review":
-        return "bg-[#13538A] text-white";
+        return "bg-rose-100 text-rose-700 ring-rose-200";
       case "draft":
-        return "bg-slate-500 text-white";
+        return "bg-slate-100 text-slate-600 ring-slate-200";
       case "incomplete":
       case "superseded":
-        return "bg-orange-500 text-white";
+      case "suspended":
+        return "bg-orange-100 text-orange-700 ring-orange-200";
       case "completed":
-        return "bg-teal-600 text-white";
       case "funded":
-        return "bg-emerald-700 text-white";
+        return "bg-emerald-100 text-emerald-700 ring-emerald-200";
       default:
-        return "bg-slate-600 text-white";
+        return "bg-slate-100 text-slate-600 ring-slate-200";
     }
-  };
-
-  const formatDate = (date: string) => {
-    const parsed = new Date(date);
-    if (Number.isNaN(parsed.getTime())) return "—";
-    return parsed.toLocaleDateString("en-US", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
   };
 
   const formatProduct = (product?: string | null) => {
@@ -198,8 +207,7 @@ export default function LatestApplicationsTable() {
       .replace(/^LENDER_/, "")
       .replace(/^AUTO_/, "")
       .replace(/_/g, " ")
-      .toLowerCase()
-      .replace(/\b\w/g, (character) => character.toUpperCase());
+      .toUpperCase();
   };
 
   const formatAmount = (amount?: number | string | null) => {
@@ -221,22 +229,23 @@ export default function LatestApplicationsTable() {
   })();
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#13538A]/15 bg-white shadow-sm dark:border-[#13538A]/30 dark:bg-gray-900">
-      <div className="flex flex-col gap-3 border-b border-[#13538A]/10 bg-[#13538A]/[0.04] px-5 py-3.5 dark:border-[#13538A]/20 dark:bg-[#13538A]/10 sm:flex-row sm:items-center sm:justify-between lg:px-6">
+    <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+      {showToolbar ? (
+        <div className="flex flex-col gap-3 border-b border-border px-5 py-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#13538A] text-white shadow-sm">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
             <FileText className="h-5 w-5" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-sm font-semibold text-[#13538A] dark:text-[#9fd0f0]">
-                Latest Applications
+              <h3 className="text-[16px] font-semibold text-text-primary dark:text-white">
+                Latest applications
               </h3>
-              <span className="inline-flex items-center rounded-full bg-[#13538A] px-2.5 py-1 text-[11px] font-semibold text-white">
+              <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-0.5 text-[11px] font-semibold text-brand-600">
                 {loading && applications.length === 0 ? "…" : total}
               </span>
             </div>
-            <p className="text-xs text-[#13538A]/70 dark:text-[#9fd0f0]/80">
+            <p className="text-[13px] text-text-secondary">
               {loading
                 ? "Loading recent applications…"
                 : hasSearch
@@ -247,160 +256,145 @@ export default function LatestApplicationsTable() {
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#13538A]/50" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#4C78F5]/50" />
           <input
             type="text"
             placeholder="Search applications..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-10 w-full rounded-xl border border-[#13538A]/20 bg-white py-2 pl-9 pr-9 text-sm outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-[#13538A]/40 dark:bg-gray-950 dark:text-white"
+            className="h-10 w-full rounded-xl border border-[#4C78F5]/20 bg-white py-2 pl-9 pr-9 text-sm outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-[#4C78F5]/40 dark:bg-gray-950 dark:text-white"
           />
           {search ? (
             <button
               type="button"
               onClick={() => setSearch("")}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-[#13538A]/10 hover:text-[#13538A]"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-[#4C78F5]/10 hover:text-[#4C78F5]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           ) : null}
         </div>
-      </div>
+        </div>
+      ) : null}
 
-      <div className="min-w-0 overflow-hidden">
-        <table className="w-full table-fixed text-left text-sm">
-          <colgroup>
-            <col className="w-[20%]" />
-            <col className="w-[13%]" />
-            <col className="w-[14%]" />
-            <col className="w-[12%]" />
-            <col className="w-[10%]" />
-            <col className="w-[11%]" />
-            <col className="w-[12%]" />
-            <col className="w-[8%]" />
-          </colgroup>
-          <thead className="sticky top-0 z-[1] bg-[#13538A] text-white">
+      <div className="overflow-x-auto">
+        <table className="ds-table min-w-[900px] w-full">
+          <thead>
             <tr>
               {[
-                "Client",
-                "Broker",
-                "Product",
-                "Lenders",
+                "Deal",
+                "Program",
                 "Amount",
-                "Date",
-                "Status",
-                "Actions",
+                "Lender",
+                "Stage",
+                "Received",
+                "Portal",
               ].map((label) => (
                 <th
                   key={label}
-                  className={`px-3 py-3 text-[11px] font-semibold uppercase tracking-wider first:pl-5 last:pr-5 lg:first:pl-6 lg:last:pr-6 ${
-                    label === "Amount" || label === "Actions"
-                      ? "text-right"
-                      : "text-left"
-                  }`}
+                  className={label === "Portal" ? "!text-right" : undefined}
                 >
-                  <span className="block truncate">{label}</span>
+                  {label}
                 </th>
               ))}
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-[#13538A]/10 dark:divide-[#13538A]/20">
+          <tbody>
             {loading && applications.length === 0 ? (
               Array.from({ length: ROWS_PER_PAGE }).map((_, index) => (
                 <tr key={index}>
                   {Array.from({ length: TABLE_COLUMNS }).map((__, cell) => (
-                    <td key={cell} className="px-4 py-4">
-                      <div className="h-8 animate-pulse rounded-lg bg-[#13538A]/10 dark:bg-[#13538A]/20" />
+                    <td key={cell}>
+                      <div className="h-4 animate-pulse rounded bg-surface dark:bg-slate-800" />
                     </td>
                   ))}
                 </tr>
               ))
             ) : applications.length === 0 ? (
               <tr>
-                <td colSpan={TABLE_COLUMNS} className="px-6 py-16 text-center">
-                  <div className="mx-auto flex max-w-sm flex-col items-center">
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#13538A]/10 text-[#13538A] dark:bg-[#13538A]/20">
-                      <SearchX className="h-6 w-6" />
-                    </div>
-                    <h4 className="text-base font-semibold text-slate-900 dark:text-white">
-                      {hasSearch
-                        ? "No matching applications"
-                        : "No applications yet"}
-                    </h4>
-                    <p className="mt-2 text-sm text-slate-500">
-                      {hasSearch
-                        ? "Try a different search term."
-                        : "Recent loan requests will show up here."}
-                    </p>
-                    {hasSearch ? (
-                      <button
-                        type="button"
-                        onClick={() => setSearch("")}
-                        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#13538A] px-4 py-2 text-sm font-medium text-white hover:bg-[#0e3d66]"
-                      >
-                        Clear search
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => navigate("/loan-pipeline")}
-                        className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#13538A] px-4 py-2 text-sm font-medium text-white hover:bg-[#0e3d66]"
-                      >
-                        Open pipeline
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-                    )}
+                <td colSpan={TABLE_COLUMNS} className="px-6 py-14 text-center">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5]">
+                    <SearchX className="h-5 w-5" />
                   </div>
+                  <p className="text-sm font-semibold text-text-primary dark:text-white">
+                    {hasSearch ? "No matching applications" : "No applications yet"}
+                  </p>
+                  <p className="mt-1.5 text-xs text-text-secondary">
+                    {hasSearch
+                      ? "Try a different search term."
+                      : "Recent loan requests will show up here."}
+                  </p>
+                  {hasSearch ? (
+                    <button
+                      type="button"
+                      onClick={() => setSearch("")}
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+                    >
+                      Clear search
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => navigate("/loan-pipeline")}
+                      className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+                    >
+                      Open pipeline
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  )}
                 </td>
               </tr>
             ) : (
               applications.map((app) => (
                 <tr
                   key={app.id}
-                  className="group cursor-pointer border-l-2 border-transparent transition hover:border-l-[#13538A] hover:bg-[#13538A]/[0.045] dark:hover:bg-[#13538A]/15"
+                  className="cursor-pointer"
                   onClick={() => openLoanPipelineDetail(navigate, app.id)}
                 >
                   <td
-                    className="px-3 py-3.5 align-middle first:pl-5 lg:first:pl-6"
-                    title={`${app.clientName || "—"} · ${app.applicationNumber || ""}`}
+                    title={`${app.clientName || "N/A"} · ${app.applicationNumber || ""}`}
                   >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#13538A] text-[11px] font-semibold text-white shadow-sm">
-                        {getInitials(app.clientName)}
-                      </div>
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4C78F5] text-[11px] font-bold tracking-wide text-white">
+                        {getInitials(app.clientName || "N/A")}
+                      </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                          {app.clientName || "Untitled"}
+                        <p className="ds-table-title">
+                          {app.clientName || "N/A"}
                         </p>
-                        <span className="mt-0.5 inline-flex max-w-full truncate rounded-md bg-[#13538A]/10 px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#13538A] dark:bg-[#13538A]/20 dark:text-[#9fd0f0]">
-                          {app.applicationNumber || "—"}
-                        </span>
+                        <p className="ds-table-meta">
+                          {app.applicationNumber || (
+                            <span className="italic text-text-secondary/70">
+                              Not provided
+                            </span>
+                          )}
+                        </p>
                       </div>
                     </div>
                   </td>
 
-                  <td
-                    className="px-3 py-3.5 align-middle text-sm text-slate-600 dark:text-slate-300"
-                    title={app.brokerName || undefined}
-                  >
-                    <span className="block truncate">
-                      {app.brokerName || "—"}
+                  <td title={formatProduct(app.product)}>
+                    {!app.product ? (
+                      <span className="text-[12px] font-medium italic text-text-secondary/70">
+                        Not set
+                      </span>
+                    ) : (
+                      <span className="inline-flex max-w-[180px] truncate rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium lowercase text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        {formatProduct(app.product).toLowerCase()}
+                      </span>
+                    )}
+                  </td>
+
+                  <td>
+                    <span className="ds-table-amount">
+                      {formatAmount(app.amount)}
                     </span>
                   </td>
 
-                  <td
-                    className="px-3 py-3.5 align-middle"
-                    title={formatProduct(app.product)}
-                  >
-                    <span className="inline-flex max-w-full truncate rounded-full bg-[#13538A]/10 px-2 py-0.5 text-xs font-medium text-[#13538A] dark:bg-[#13538A]/20 dark:text-[#9fd0f0]">
-                      {formatProduct(app.product)}
-                    </span>
-                  </td>
-
-                  <td className="px-3 py-3.5 align-middle">
-                    {(app.lenderCount ?? 0) > 0 ? (
+                  <td>
+                    {(app.lenderCount ?? 0) > 0 || app.lenderNames?.length ? (
                       <div
                         className="flex min-w-0 items-center gap-1.5"
                         title={
@@ -409,39 +403,27 @@ export default function LatestApplicationsTable() {
                             : undefined
                         }
                       >
-                        <span className="inline-flex max-w-full truncate rounded-full bg-[#13538A]/10 px-2 py-0.5 text-xs font-medium text-[#13538A] dark:bg-[#13538A]/20 dark:text-[#9fd0f0]">
-                          {app.lenderNames?.length === 1
-                            ? app.lenderNames[0]
-                            : app.lenderNames?.[0] ||
-                              `${app.lenderCount} lenders`}
+                        <Building2 className="h-3.5 w-3.5 shrink-0 text-[#4C78F5]" />
+                        <span className="truncate text-[13px] font-medium text-text-primary">
+                          {app.lenderNames?.[0] ||
+                            `${app.lenderCount ?? 0} lenders`}
                         </span>
                         {(app.lenderCount ?? 0) > 1 ? (
-                          <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#13538A] px-1.5 text-[10px] font-semibold text-white">
+                          <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#4C78F5]/10 px-1.5 text-[10px] font-semibold text-[#4C78F5]">
                             +{(app.lenderCount ?? 1) - 1}
                           </span>
                         ) : null}
                       </div>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#13538A]/25 px-2 py-0.5 text-[11px] text-[#13538A]/55">
-                        <Building2 className="h-3 w-3" />
+                      <span className="text-[12px] font-medium italic text-text-secondary/70">
                         Not sent
                       </span>
                     )}
                   </td>
 
-                  <td className="px-3 py-3.5 align-middle text-right">
-                    <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
-                      {formatAmount(app.amount)}
-                    </span>
-                  </td>
-
-                  <td className="whitespace-nowrap px-3 py-3.5 align-middle text-sm text-slate-500 dark:text-slate-400">
-                    {app.createdAt ? formatDate(app.createdAt) : "—"}
-                  </td>
-
-                  <td className="px-3 py-3.5 align-middle">
+                  <td>
                     <span
-                      className={`inline-flex max-w-full items-center truncate rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${getStatusStyle(
+                      className={`inline-flex max-w-full items-center truncate rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase ring-1 ring-inset ${getStatusStyle(
                         app.status || "",
                       )}`}
                     >
@@ -449,18 +431,23 @@ export default function LatestApplicationsTable() {
                     </span>
                   </td>
 
+                  <td className="ds-table-muted whitespace-nowrap">
+                    {formatUsDate(app.createdAt)}
+                  </td>
+
                   <td
-                    className="overflow-visible px-2 py-3.5 pr-5 text-right align-middle lg:pr-6"
+                    className="!text-right"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button
                       type="button"
-                      title="View details"
-                      aria-label={`View ${app.applicationNumber || "application"}`}
+                      title="Open application"
+                      aria-label={`Open ${app.applicationNumber || "application"}`}
                       onClick={() => openLoanPipelineDetail(navigate, app.id)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#13538A] text-white shadow-sm transition hover:bg-[#0e3d66]"
+                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#4C78F5] transition hover:text-[#3B66E0] hover:underline"
                     >
-                      <Eye size={15} />
+                      Open
+                      <ExternalLink size={13} />
                     </button>
                   </td>
                 </tr>
@@ -470,15 +457,15 @@ export default function LatestApplicationsTable() {
         </table>
       </div>
 
-      {total > 0 ? (
-        <div className="flex flex-col gap-3 border-t border-[#13538A]/10 bg-[#13538A]/[0.03] px-5 py-3.5 dark:border-[#13538A]/20 dark:bg-[#13538A]/10 sm:flex-row sm:items-center sm:justify-between lg:px-6">
-          <p className="text-sm text-[#13538A]/80 dark:text-[#9fd0f0]/80">
+      {showToolbar && total > 0 ? (
+        <div className="flex flex-col gap-3 border-t border-border px-5 py-3.5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between lg:px-6">
+          <p className="text-sm text-[#4C78F5]/80 dark:text-[#8AA6F8]/80">
             Showing{" "}
-            <span className="font-semibold text-[#13538A] dark:text-[#9fd0f0]">
+            <span className="font-semibold text-[#4C78F5] dark:text-[#8AA6F8]">
               {showingFrom}–{showingTo}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-[#13538A] dark:text-[#9fd0f0]">
+            <span className="font-semibold text-[#4C78F5] dark:text-[#8AA6F8]">
               {total}
             </span>{" "}
             results
@@ -489,7 +476,7 @@ export default function LatestApplicationsTable() {
               type="button"
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={currentPage === 1 || loading}
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#13538A]/20 bg-white px-2.5 text-xs font-semibold text-[#13538A] transition hover:bg-[#13538A]/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#13538A]/40 dark:bg-gray-950 dark:text-[#9fd0f0]"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#4C78F5]/20 bg-white px-2.5 text-xs font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5]/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#4C78F5]/40 dark:bg-gray-950 dark:text-[#8AA6F8]"
             >
               <ChevronLeft size={16} />
               Prev
@@ -503,8 +490,8 @@ export default function LatestApplicationsTable() {
                 disabled={loading}
                 className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition ${
                   currentPage === page
-                    ? "bg-[#13538A] text-white shadow-sm"
-                    : "border border-[#13538A]/20 text-[#13538A] hover:bg-[#13538A]/5 dark:border-[#13538A]/40 dark:text-[#9fd0f0] dark:hover:bg-[#13538A]/15"
+                    ? "bg-[#4C78F5] text-white shadow-sm"
+                    : "border border-[#4C78F5]/20 text-[#4C78F5] hover:bg-[#4C78F5]/5 dark:border-[#4C78F5]/40 dark:text-[#8AA6F8] dark:hover:bg-[#4C78F5]/15"
                 }`}
               >
                 {page}
@@ -517,7 +504,7 @@ export default function LatestApplicationsTable() {
                 setCurrentPage((p) => Math.min(p + 1, totalPages))
               }
               disabled={currentPage >= totalPages || loading}
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#13538A]/20 bg-white px-2.5 text-xs font-semibold text-[#13538A] transition hover:bg-[#13538A]/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#13538A]/40 dark:bg-gray-950 dark:text-[#9fd0f0]"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#4C78F5]/20 bg-white px-2.5 text-xs font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5]/5 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#4C78F5]/40 dark:bg-gray-950 dark:text-[#8AA6F8]"
             >
               Next
               <ChevronRight size={16} />

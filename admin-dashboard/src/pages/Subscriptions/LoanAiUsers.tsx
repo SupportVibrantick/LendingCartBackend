@@ -101,7 +101,7 @@ export default function LoanAiUsers() {
       label: "Total signups",
       value: stats.total,
       icon: <FiUsers size={18} />,
-      tone: "bg-[#13538A]/10 text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-300",
+      tone: "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300",
     },
     {
       label: "Subscribed",
@@ -261,7 +261,7 @@ export default function LoanAiUsers() {
                     >
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#13538A]/10 text-xs font-bold text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-300">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-xs font-bold text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300">
                             {formatUserName(row).charAt(0).toUpperCase() || "U"}
                           </span>
                           <div className="min-w-0">
@@ -326,7 +326,7 @@ export default function LoanAiUsers() {
                                 row.organization!.id,
                               )
                             }
-                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#13538A]/25 bg-[#13538A]/[0.04] px-3 text-xs font-semibold text-[#13538A] transition hover:bg-[#13538A] hover:text-white dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white"
+                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#4C78F5]/25 bg-[#4C78F5]/[0.04] px-3 text-xs font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5] hover:text-white dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white"
                           >
                             View
                             <FiExternalLink size={12} />

@@ -748,7 +748,7 @@ export default function LenderAllLendersPage() {
     const result = await Swal.fire({
       title: "Restore lender?",
       icon: "question",
-      iconColor: "#13538A",
+      iconColor: "#4C78F5",
       html: `
         <div style="text-align:left;font-size:14px;line-height:1.5;color:#334155">
           <p style="margin:0 0 12px">
@@ -762,7 +762,7 @@ export default function LenderAllLendersPage() {
       `,
       showCancelButton: true,
       reverseButtons: true,
-      confirmButtonColor: "#13538A",
+      confirmButtonColor: "#4C78F5",
       cancelButtonColor: "#94a3b8",
       confirmButtonText: "Restore lender",
       cancelButtonText: "Keep deleted",
@@ -820,7 +820,7 @@ export default function LenderAllLendersPage() {
     const result = await Swal.fire({
       title: `Restore ${count} lender${count === 1 ? "" : "s"}?`,
       icon: "question",
-      iconColor: "#13538A",
+      iconColor: "#4C78F5",
       html: `
         <div style="text-align:left;font-size:14px;line-height:1.5;color:#334155">
           <p style="margin:0 0 12px">
@@ -836,7 +836,7 @@ export default function LenderAllLendersPage() {
       `,
       showCancelButton: true,
       reverseButtons: true,
-      confirmButtonColor: "#13538A",
+      confirmButtonColor: "#4C78F5",
       cancelButtonColor: "#94a3b8",
       confirmButtonText: `Restore ${count}`,
       cancelButtonText: "Keep deleted",
@@ -1393,7 +1393,7 @@ export default function LenderAllLendersPage() {
     <div className="w-full pb-6 transition-colors duration-300">
       <div className="w-full">
         {/* Hero */}
-        <div className="mb-4 overflow-hidden rounded-xl border border-[#13538A]/20 bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] p-4 text-white sm:p-5">
+        <div className="mb-4 overflow-hidden rounded-xl border border-[#4C78F5]/20 bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] p-4 text-white sm:p-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
@@ -1434,7 +1434,7 @@ export default function LenderAllLendersPage() {
             <button
               type="button"
               onClick={() => navigate("/add-lender")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#13538A] transition hover:bg-white/90"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#4C78F5] transition hover:bg-white/90"
             >
               <TiPlus className="h-3.5 w-3.5" />
               Add Lender
@@ -1475,12 +1475,12 @@ export default function LenderAllLendersPage() {
               type="button"
               onClick={copyPublicPartnerLink}
               title={publicPartnerLink}
-              className="group relative inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#13538A] shadow-[0_6px_16px_rgba(0,0,0,0.16)] ring-1 ring-cyan-200/90 transition hover:-translate-y-0.5 hover:bg-cyan-50 hover:shadow-[0_8px_20px_rgba(0,0,0,0.2)] hover:ring-cyan-300"
+              className="group relative inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#4C78F5] shadow-[0_6px_16px_rgba(0,0,0,0.16)] ring-1 ring-cyan-200/90 transition hover:-translate-y-0.5 hover:bg-cyan-50 hover:shadow-[0_8px_20px_rgba(0,0,0,0.2)] hover:ring-cyan-300"
             >
-              <span className="absolute -right-1 -top-1 rounded bg-gradient-to-r from-[#13538A] to-[#1a6aad] px-1 py-px text-[8px] font-bold uppercase tracking-wide text-white shadow-sm">
+              <span className="absolute -right-1 -top-1 rounded bg-gradient-to-r from-[#4C78F5] to-[#3A5FD4] px-1 py-px text-[8px] font-bold uppercase tracking-wide text-white shadow-sm">
                 Share
               </span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#13538A]/10 text-[#13538A] transition group-hover:bg-[#13538A]/15">
+              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#4C78F5]/10 text-[#4C78F5] transition group-hover:bg-[#4C78F5]/15">
                 <Link2 className="h-3 w-3" />
               </span>
               Signup Link
@@ -1499,7 +1499,7 @@ export default function LenderAllLendersPage() {
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
               listView === "lenders"
-                ? "bg-[#13538A] text-white"
+                ? "bg-[#4C78F5] text-white"
                 : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
             }`}
           >
@@ -1523,7 +1523,7 @@ export default function LenderAllLendersPage() {
             }}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
               listView === "archived"
-                ? "bg-[#13538A] text-white"
+                ? "bg-[#4C78F5] text-white"
                 : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
             }`}
           >
@@ -1544,7 +1544,7 @@ export default function LenderAllLendersPage() {
             onClick={() => setListView("invites")}
             className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
               listView === "invites"
-                ? "bg-[#13538A] text-white"
+                ? "bg-[#4C78F5] text-white"
                 : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
             }`}
           >
@@ -1612,7 +1612,7 @@ export default function LenderAllLendersPage() {
                       }}
                       className={`min-w-9 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
                         pageSize === size
-                          ? "bg-[#13538A] text-white"
+                          ? "bg-[#4C78F5] text-white"
                           : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                       }`}
                     >
@@ -1631,7 +1631,7 @@ export default function LenderAllLendersPage() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search lenders..."
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                 />
                 {query ? (
                   <button
@@ -1671,7 +1671,7 @@ export default function LenderAllLendersPage() {
               </div>
             ) : isTotalEmpty ? (
               <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
-                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#13538A]/10 text-[#13538A]">
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4C78F5]/10 text-[#4C78F5]">
                   {isDeletedView ? (
                     <Trash2 size={26} />
                   ) : (
@@ -1690,7 +1690,7 @@ export default function LenderAllLendersPage() {
                   <button
                     type="button"
                     onClick={openAdd}
-                    className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#13538A] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#10446f]"
+                    className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3A5FD4]"
                   >
                     <TiPlus className="h-3.5 w-3.5" />
                     Add Lender
@@ -1726,7 +1726,7 @@ export default function LenderAllLendersPage() {
                     <button
                       type="button"
                       onClick={openAdd}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#13538A] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#10446f]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#3A5FD4]"
                     >
                       <TiPlus className="h-3.5 w-3.5" />
                       Add Lender
@@ -1747,7 +1747,7 @@ export default function LenderAllLendersPage() {
                       }}
                       onChange={toggleSelectAllPage}
                       disabled={bulkLoading || !!rowLoadingId}
-                      className="h-4 w-4 rounded border-slate-300 text-[#13538A] focus:ring-[#13538A]/30"
+                      className="h-4 w-4 rounded border-slate-300 text-[#4C78F5] focus:ring-[#4C78F5]/30"
                     />
                     {allPageSelected ? "Clear page" : "Select page"}
                     {selectedIds.length > 0 && (
@@ -1777,7 +1777,7 @@ export default function LenderAllLendersPage() {
                           bulkLoading ||
                           !!rowLoadingId
                         }
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#13538A] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#10446f] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3A5FD4] disabled:opacity-50"
                       >
                         {bulkLoading ? (
                           <RefreshCcw size={13} className="animate-spin" />
@@ -1833,11 +1833,11 @@ export default function LenderAllLendersPage() {
                     }}
                     className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-colors duration-200 dark:bg-slate-900 ${
                       isSelected
-                        ? "border-[#13538A] ring-2 ring-[#13538A]/20 dark:border-blue-500 dark:ring-blue-500/20"
-                        : "border-slate-200 hover:border-[#13538A]/35 dark:border-slate-800 dark:hover:border-blue-500/40"
+                        ? "border-[#4C78F5] ring-2 ring-[#4C78F5]/20 dark:border-blue-500 dark:ring-blue-500/20"
+                        : "border-slate-200 hover:border-[#4C78F5]/35 dark:border-slate-800 dark:hover:border-blue-500/40"
                     }`}
                   >
-                    <div className="h-1 bg-gradient-to-r from-[#13538A] via-[#18B6B4] to-emerald-400 opacity-80 transition-opacity group-hover:opacity-100" />
+                    <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80 transition-opacity group-hover:opacity-100" />
 
                     <div className="flex flex-1 flex-col p-4">
                       <div className="flex items-start gap-3">
@@ -1851,7 +1851,7 @@ export default function LenderAllLendersPage() {
                             checked={isSelected}
                             disabled={bulkLoading || !!rowLoadingId}
                             onChange={() => toggleSelect(id)}
-                            className="h-4 w-4 rounded border-slate-300 text-[#13538A] focus:ring-[#13538A]/30"
+                            className="h-4 w-4 rounded border-slate-300 text-[#4C78F5] focus:ring-[#4C78F5]/30"
                             aria-label={`Select ${l.name}`}
                           />
                         </label>
@@ -1876,7 +1876,7 @@ export default function LenderAllLendersPage() {
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
                             <h3
-                              className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#13538A] dark:text-white"
+                              className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#4C78F5] dark:text-white"
                               title={l.name}
                             >
                               {l.name}
@@ -1920,7 +1920,7 @@ export default function LenderAllLendersPage() {
                           <div className="mt-2">
                             {l.brokerName ? (
                               <span
-                                className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#13538A]/15 bg-[#13538A]/5 px-2 py-0.5 text-[10px] font-semibold text-[#13538A] dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300"
+                                className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#4C78F5]/15 bg-[#4C78F5]/5 px-2 py-0.5 text-[10px] font-semibold text-[#4C78F5] dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300"
                                 title={l.brokerName}
                               >
                                 <Users size={11} className="shrink-0" />
@@ -1994,7 +1994,7 @@ export default function LenderAllLendersPage() {
 
                       <div className="flex items-center gap-1">
                         {!isDeletedView && (
-                          <span className="mr-0.5 inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#13538A] opacity-0 transition-opacity group-hover:opacity-100 dark:text-blue-400">
+                          <span className="mr-0.5 inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#4C78F5] opacity-0 transition-opacity group-hover:opacity-100 dark:text-blue-400">
                             View
                             <ChevronRight size={12} />
                           </span>
@@ -2007,7 +2007,7 @@ export default function LenderAllLendersPage() {
                               e.stopPropagation();
                               handleRestore(l);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#13538A]/20 bg-[#13538A]/5 px-2.5 py-1.5 text-[11px] font-semibold text-[#13538A] transition hover:bg-[#13538A]/10 disabled:opacity-50 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#4C78F5]/20 bg-[#4C78F5]/5 px-2.5 py-1.5 text-[11px] font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5]/10 disabled:opacity-50 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
                             title="Restore Lender"
                           >
                             {rowLoadingId === l.id ? (
@@ -2114,7 +2114,7 @@ export default function LenderAllLendersPage() {
                           onClick={() => gotoPage(page)}
                           className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition ${
                             page === currentPage
-                              ? "bg-[#13538A] text-white"
+                              ? "bg-[#4C78F5] text-white"
                               : "border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                           }`}
                         >
@@ -2453,7 +2453,7 @@ dark:bg-slate-800 dark:border-slate-600 dark:text-gray-100`}
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="px-4 py-2 bg-[#13538A] text-white rounded-md hover:bg-blue-700 disabled:opacity-70"
+                        className="px-4 py-2 bg-[#4C78F5] text-white rounded-md hover:bg-blue-700 disabled:opacity-70"
                       >
                         {submitting ? "Creating..." : "Create Lender"}
                       </button>
@@ -2698,7 +2698,7 @@ dark:bg-slate-800 dark:border-slate-600 dark:text-gray-100`}
         <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
           <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
             {/* HEADER */}
-            <div className="flex items-center justify-between bg-[#13538A] px-6 py-4 text-white">
+            <div className="flex items-center justify-between bg-[#4C78F5] px-6 py-4 text-white">
               <h2 className="flex items-center gap-2 text-lg font-semibold">
                 <Users size={18} />
                 Invite Lender
@@ -2861,7 +2861,7 @@ dark:bg-slate-800 dark:border-slate-600 dark:text-gray-100`}
                       }}
                       placeholder="222-222-2222"
                       maxLength={12}
-                      className={`w-full rounded-lg border bg-white py-2.5 pl-9 pr-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#13538A]/30 dark:border-slate-600 dark:bg-slate-800 dark:text-white ${
+                      className={`w-full rounded-lg border bg-white py-2.5 pl-9 pr-3 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#4C78F5]/30 dark:border-slate-600 dark:bg-slate-800 dark:text-white ${
                         inviteErrors.phone
                           ? "border-red-500"
                           : "border-slate-300"
@@ -2888,7 +2888,7 @@ dark:bg-slate-800 dark:border-slate-600 dark:text-gray-100`}
                 <button
                   onClick={handleInvite}
                   disabled={inviteLoading}
-                  className="rounded-lg bg-[#13538A] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#13538A]/20 transition hover:bg-[#0f4370] active:scale-95 disabled:opacity-60"
+                  className="rounded-lg bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#4C78F5]/20 transition hover:bg-[#0f4370] active:scale-95 disabled:opacity-60"
                 >
                   {inviteLoading ? "Sending..." : "Send Invite"}
                 </button>

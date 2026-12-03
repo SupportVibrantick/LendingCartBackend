@@ -36,7 +36,7 @@ type Props = {
 
 function ChartSkeleton() {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="animate-pulse space-y-4">
         <div className="h-4 w-40 rounded bg-slate-200 dark:bg-slate-700" />
         <div className="h-[240px] rounded-xl bg-slate-100 dark:bg-slate-800" />
@@ -71,7 +71,7 @@ export default function ApplicationPipelineChart({
   );
   const values = entries.map(([, count]) => count);
   const colors = entries.map(
-    ([status]) => STATUS_COLORS[status] || "#13538A",
+    ([status]) => STATUS_COLORS[status] || "#4C78F5",
   );
 
   const options: ApexOptions = {
@@ -118,7 +118,7 @@ export default function ApplicationPipelineChart({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-4 flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600">
           <GitBranch className="h-5 w-5" />

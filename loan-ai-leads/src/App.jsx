@@ -4,6 +4,18 @@ import Logo from "./components/Logo";
 import LandingContent from "./components/LandingContent";
 import Footer from "./components/Footer";
 import LeadCaptureModal from "./components/LeadCaptureModal";
+import ThankYouPage from "./components/ThankYouPage";
+
+const THANK_YOU_HASH = "#/thank-you";
+const LEAD_STORAGE_KEY = "loan-ai-leads:last-lead";
+
+function readStoredLead() {
+  try {
+    return JSON.parse(sessionStorage.getItem(LEAD_STORAGE_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
 
 const NAV_LINKS = [
   { name: "How it Works", hash: "#how-it-works" },
@@ -30,12 +42,36 @@ export default function App() {
     return () => window.removeEventListener("hashchange", syncHash);
   }, []);
 
+  const isThankYou = activeHash.startsWith(THANK_YOU_HASH);
+
+  const handleLeadSuccess = (lead) => {
+    try {
+      sessionStorage.setItem(LEAD_STORAGE_KEY, JSON.stringify(lead));
+    } catch {
+      // storage unavailable — page still renders generically
+    }
+    setOpen(false);
+    window.location.hash = THANK_YOU_HASH.slice(1);
+  };
+
+  const goHome = () => {
+    window.location.hash = "";
+  };
+
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [isThankYou]);
+
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
+
+  if (isThankYou) {
+    return <ThankYouPage lead={readStoredLead()} onBack={goHome} />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -181,6 +217,7 @@ export default function App() {
       <LeadCaptureModal
         open={open}
         onClose={() => setOpen(false)}
+        onSuccess={handleLeadSuccess}
         defaultRole={defaultRole}
       />
     </div>

@@ -10,7 +10,7 @@ type Props = {
 
 function ChartSkeleton() {
   return (
-    <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="h-full rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="animate-pulse space-y-4">
         <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-700" />
         <div className="mx-auto h-[220px] w-[220px] rounded-full bg-slate-100 dark:bg-slate-800" />
@@ -23,7 +23,7 @@ export default function UserEcosystemChart({ stats, loading = false }: Props) {
   if (loading) return <ChartSkeleton />;
   if (!stats) {
     return (
-      <div className="flex h-full min-h-[340px] items-center justify-center rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex h-full min-h-[340px] items-center justify-center rounded-2xl border border-border bg-white p-5 text-sm text-text-secondary dark:border-slate-800 dark:bg-slate-900">
         No ecosystem data available.
       </div>
     );
@@ -38,7 +38,7 @@ export default function UserEcosystemChart({ stats, loading = false }: Props) {
   const otherUsers = Math.max(totalUsers - loanOfficers - subBrokers, 0);
 
   const slices = [
-    { label: "Brokers", value: brokers, color: "#13538A" },
+    { label: "Brokers", value: brokers, color: "#4C78F5" },
     { label: "Lenders", value: lenders, color: "#10B981" },
     { label: "Loan Officers", value: loanOfficers, color: "#7C3AED" },
     { label: "Co-Brokers", value: subBrokers, color: "#F59E0B" },
@@ -84,7 +84,7 @@ export default function UserEcosystemChart({ stats, loading = false }: Props) {
   };
 
   return (
-    <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex h-full flex-col rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-4 flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600">
           <Users className="h-5 w-5" />

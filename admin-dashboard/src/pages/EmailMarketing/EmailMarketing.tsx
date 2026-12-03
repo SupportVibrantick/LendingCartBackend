@@ -218,7 +218,7 @@ const EmailMarketing = () => {
             onClick={handleSend}
             disabled={sending}
             className="text-sm w-full flex items-center justify-center gap-2 
-  bg-[#13538A] hover:bg-[#0f4775]
+  bg-[#4C78F5] hover:bg-[#0f4775]
   disabled:opacity-60 disabled:cursor-not-allowed
   text-white py-3 rounded-xl font-semibold
   shadow-md hover:shadow-lg transition active:scale-95"

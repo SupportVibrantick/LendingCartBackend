@@ -126,7 +126,7 @@ max-h-[90vh] overflow-y-auto"
             className={`px-4 py-2 rounded-md text-sm font-medium
             ${
               activeTab === "details"
-                ? "bg-[#13538A] text-white"
+                ? "bg-[#4C78F5] text-white"
                 : "bg-gray-200 text-gray-700 dark:bg-slate-700 dark:text-slate-200"
             }`}
           >
@@ -139,7 +139,7 @@ max-h-[90vh] overflow-y-auto"
             className={`px-4 py-2 rounded-md text-sm font-medium
             ${
               activeTab === "products"
-                ? "bg-[#13538A] text-white"
+                ? "bg-[#4C78F5] text-white"
                 : "bg-gray-200 text-gray-700 dark:bg-slate-700 dark:text-slate-200"
             }`}
           >
@@ -265,7 +265,7 @@ bg-white dark:bg-slate-800 dark:border-slate-600 dark:text-white"
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="px-4 py-2 bg-[#13538A] text-white rounded-md"
+                className="px-4 py-2 bg-[#4C78F5] text-white rounded-md"
               >
                 Save Changes
               </button>

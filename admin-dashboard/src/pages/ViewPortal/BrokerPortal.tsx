@@ -48,7 +48,7 @@ type ListMeta = {
 
 const avatarTone = (name: string) => {
   const tones = [
-    "from-[#13538A] to-[#1a6fad]",
+    "from-[#4C78F5] to-[#1a6fad]",
     "from-teal-600 to-cyan-600",
     "from-slate-600 to-slate-800",
     "from-emerald-600 to-teal-700",
@@ -173,7 +173,7 @@ const ImpersonateBrokers = () => {
   return (
     <div className="w-full space-y-4 text-gray-900 dark:text-gray-100">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] px-5 py-5 text-white sm:px-6 sm:py-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] px-5 py-5 text-white sm:px-6 sm:py-6">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -194,7 +194,7 @@ const ImpersonateBrokers = () => {
             type="button"
             onClick={() => fetchBrokers()}
             disabled={loading}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#13538A] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCcw
               className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -274,7 +274,7 @@ const ImpersonateBrokers = () => {
               <input
                 type="search"
                 placeholder="Search name or email..."
-                className="h-10 w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm text-gray-900 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
+                className="h-10 w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm text-gray-900 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -295,7 +295,7 @@ const ImpersonateBrokers = () => {
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                className="h-10 rounded-xl border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                className="h-10 rounded-xl border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                 aria-label="Rows per page"
               >
                 {PAGE_SIZE_OPTIONS.map((size) => (
@@ -324,7 +324,7 @@ const ImpersonateBrokers = () => {
               {loading ? (
                 <tr>
                   <td colSpan={3} className="px-6 py-16">
-                    <div className="flex flex-col items-center justify-center gap-3 text-[#13538A] dark:text-sky-400">
+                    <div className="flex flex-col items-center justify-center gap-3 text-[#4C78F5] dark:text-sky-400">
                       <Loader2 className="h-8 w-8 animate-spin" />
                       <p className="text-sm font-medium text-gray-600 dark:text-slate-300">
                         Loading broker portals…
@@ -353,7 +353,7 @@ const ImpersonateBrokers = () => {
                         <button
                           type="button"
                           onClick={() => setSearchQuery("")}
-                          className="mt-3 text-sm font-medium text-[#13538A] hover:underline dark:text-sky-400"
+                          className="mt-3 text-sm font-medium text-[#4C78F5] hover:underline dark:text-sky-400"
                         >
                           Clear search
                         </button>
@@ -367,11 +367,11 @@ const ImpersonateBrokers = () => {
                   return (
                     <tr
                       key={broker.organizationId}
-                      className="group relative transition-colors hover:bg-[#13538A]/[0.03] dark:hover:bg-slate-800/50"
+                      className="group relative transition-colors hover:bg-[#4C78F5]/[0.03] dark:hover:bg-slate-800/50"
                     >
                       <td className="relative px-5 py-4 sm:px-6">
                         <span
-                          className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-[#13538A] opacity-0 transition group-hover:opacity-80"
+                          className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-[#4C78F5] opacity-0 transition group-hover:opacity-80"
                           aria-hidden
                         />
                         <div className="flex items-center gap-3.5">
@@ -415,7 +415,7 @@ const ImpersonateBrokers = () => {
                           onClick={() =>
                             handleViewPortal(broker.organizationId)
                           }
-                          className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-[#13538A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0f4573] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-[#4C78F5] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0f4573] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {isEntering ? (
                             <>
@@ -484,7 +484,7 @@ const ImpersonateBrokers = () => {
                     disabled={loading}
                     className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-sm font-medium transition ${
                       page === currentPage
-                        ? "border-[#13538A] bg-[#13538A] text-white"
+                        ? "border-[#4C78F5] bg-[#4C78F5] text-white"
                         : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                     }`}
                   >

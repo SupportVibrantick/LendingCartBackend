@@ -271,7 +271,7 @@ export default function BulkInviteLendersModal({
   return (
     <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-        <div className="flex items-center justify-between bg-[#13538A] px-6 py-4 text-white">
+        <div className="flex items-center justify-between bg-[#4C78F5] px-6 py-4 text-white">
           <div>
             <h2 className="text-lg font-semibold">Bulk Invite Lenders</h2>
             <p className="text-xs text-white/80">
@@ -320,7 +320,7 @@ export default function BulkInviteLendersModal({
                 </p>
                 <button
                   type="button"
-                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#13538A] px-4 py-2 text-xs font-semibold text-white"
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#4C78F5] px-4 py-2 text-xs font-semibold text-white"
                 >
                   <Upload size={14} />
                   Choose File
@@ -387,7 +387,7 @@ export default function BulkInviteLendersModal({
                         type="button"
                         onClick={sendInvites}
                         disabled={sending || !rows.length}
-                        className="rounded-lg bg-[#13538A] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                        className="rounded-lg bg-[#4C78F5] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
                       >
                         {sending
                           ? "Queuing emails..."

@@ -723,7 +723,7 @@ const StepTwo = ({
                   disabled={loadingList}
                   className={`px-3 py-1.5 text-sm rounded-md border ${
                     currentPage === page
-                      ? "bg-[#13538A] text-white border-[#13538A]"
+                      ? "bg-[#4C78F5] text-white border-[#4C78F5]"
                       : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                   }`}
                 >

@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
+import { ChevronDown, KeyRound, LogOut, UserRound } from "lucide-react";
 import { DropdownItem } from "../ui/dropdown/DropdownItem";
 import { Dropdown } from "../ui/dropdown/Dropdown";
 import { useNavigate } from "react-router-dom";
 import { logoutAdminSession } from "../../lib/adminSession";
+import { useAdminPermissions } from "../../context/AdminPermissionsContext";
+import ChangePasswordModal from "./ChangePasswordModal";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 
@@ -25,15 +28,74 @@ function resolveDisplayName(user: AdminSessionUser) {
     return `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
   }
   if (user?.name) return user.name;
+  if (user?.email) return user.email.split("@")[0];
   return "Admin";
+}
+
+function toTitleCase(value: string) {
+  return value
+    .toLowerCase()
+    .split(" ")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
+function getInitials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return "A";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function Avatar({
+  src,
+  name,
+  size,
+}: {
+  src: string | null;
+  name: string;
+  size: "sm" | "lg";
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  const box = size === "sm" ? "h-7 w-7 text-[11px]" : "h-10 w-10 text-sm";
+
+  if (src && !failed) {
+    return (
+      <span
+        className={`${box} shrink-0 overflow-hidden rounded-full bg-brand-500/10 ring-2 ring-brand-500/10`}
+      >
+        <img
+          src={src}
+          alt={name}
+          className="h-full w-full object-cover"
+          onError={() => setFailed(true)}
+        />
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`${box} inline-flex shrink-0 items-center justify-center rounded-full bg-brand-500 font-bold tracking-wide text-white`}
+    >
+      {getInitials(name)}
+    </span>
+  );
 }
 
 export default function UserDropdown() {
   const [isOpen, setIsOpen] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [displayName, setDisplayName] = useState("Admin");
-  const [displayEmail, setDisplayEmail] = useState("Admin@gmail.com");
-  const [avatarSrc, setAvatarSrc] = useState("/profile.png");
+  const [displayEmail, setDisplayEmail] = useState("");
+  const [avatarSrc, setAvatarSrc] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { hasFullAccess } = useAdminPermissions();
 
   useEffect(() => {
     function persistSession(user: AdminSessionUser & Record<string, unknown>) {
@@ -51,20 +113,15 @@ export default function UserDropdown() {
     }
 
     function applyUser(user: AdminSessionUser) {
-      const name = resolveDisplayName(user);
-      setDisplayName(name || "Admin");
-      if (user?.email) setDisplayEmail(user.email);
+      setDisplayName(toTitleCase(resolveDisplayName(user)) || "Admin");
+      setDisplayEmail(user?.email || "");
 
       const remote = buildAvatarUrl(user?.profileImage);
-      if (remote) {
-        setAvatarSrc(
-          `${remote}${remote.includes("?") ? "&" : "?"}v=${encodeURIComponent(user.profileImage || "")}`,
-        );
-      } else {
-        setAvatarSrc(
-          `https://ui-avatars.com/api/?name=${encodeURIComponent(name || "Admin")}&background=13538A&color=ffffff`,
-        );
-      }
+      setAvatarSrc(
+        remote
+          ? `${remote}${remote.includes("?") ? "&" : "?"}v=${encodeURIComponent(user.profileImage || "")}`
+          : null,
+      );
     }
 
     try {
@@ -74,11 +131,8 @@ export default function UserDropdown() {
       } else {
         const tokenName = sessionStorage.getItem("admin_user_name");
         const tokenEmail = sessionStorage.getItem("admin_user_email");
-        if (tokenName) setDisplayName(tokenName);
+        if (tokenName) setDisplayName(toTitleCase(tokenName));
         if (tokenEmail) setDisplayEmail(tokenEmail);
-        setAvatarSrc(
-          `https://ui-avatars.com/api/?name=${encodeURIComponent(tokenName || "Admin")}&background=13538A&color=ffffff`,
-        );
       }
     } catch {
       /* ignore */
@@ -117,10 +171,6 @@ export default function UserDropdown() {
       window.removeEventListener("admin-profile-updated", onProfileUpdated);
   }, []);
 
-  function toggleDropdown() {
-    setIsOpen(!isOpen);
-  }
-
   function closeDropdown() {
     setIsOpen(false);
   }
@@ -136,125 +186,106 @@ export default function UserDropdown() {
     }
   }
 
+  const roleLabel = hasFullAccess ? "Super Admin" : "Admin";
+
   return (
     <div className="relative">
       <button
-        onClick={toggleDropdown}
-        className="flex items-center text-gray-700 dropdown-toggle dark:text-gray-400"
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        className={`dropdown-toggle inline-flex h-9 items-center gap-2 rounded-lg border bg-white pl-1 pr-2 text-text-primary transition ${
+          isOpen
+            ? "border-brand-500/40 bg-brand-500/5"
+            : "border-border hover:border-brand-500/30 hover:bg-surface"
+        } dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100`}
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        <span className="mr-3 h-11 w-11 overflow-hidden rounded-full bg-slate-100 dark:bg-gray-800">
-          <img
-            src={avatarSrc}
-            alt={displayName}
-            className="h-full w-full object-cover"
-            onError={() =>
-              setAvatarSrc(
-                `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName || "Admin")}&background=13538A&color=ffffff`,
-              )
-            }
-          />
-        </span>
-
-        <span className="block mr-1 font-medium text-theme-sm">
+        <Avatar src={avatarSrc} name={displayName} size="sm" />
+        <span className="hidden max-w-[120px] truncate text-[13px] font-semibold sm:block">
           {displayName}
         </span>
-        <svg
-          className={`stroke-gray-500 dark:stroke-gray-400 transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
+        <ChevronDown
+          className={`h-3.5 w-3.5 shrink-0 text-text-secondary transition-transform duration-200 ${
+            isOpen ? "rotate-180 text-brand-500" : ""
           }`}
-          width="18"
-          height="20"
-          viewBox="0 0 18 20"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <path
-            d="M4.3125 8.65625L9 13.3437L13.6875 8.65625"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+          aria-hidden
+        />
       </button>
 
       <Dropdown
         isOpen={isOpen}
         onClose={closeDropdown}
-        className="absolute right-0 mt-[17px] flex w-[260px] flex-col rounded-2xl border border-gray-200 bg-white p-3 shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark"
+        className="absolute right-0 mt-2 flex w-[280px] flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-none dark:border-slate-700 dark:bg-slate-900"
       >
-        <div className="flex items-center gap-3 px-1 pb-1">
-          <span className="h-10 w-10 overflow-hidden rounded-full bg-slate-100 dark:bg-gray-800">
-            <img
-              src={avatarSrc}
-              alt={displayName}
-              className="h-full w-full object-cover"
-            />
-          </span>
-          <div className="min-w-0">
-            <span className="block truncate font-medium text-gray-700 text-theme-sm dark:text-gray-400">
-              {displayName}
-            </span>
-            <span className="mt-0.5 block truncate text-theme-xs text-gray-500 dark:text-gray-400">
-              {displayEmail}
-            </span>
+        <div className="border-b border-border px-3.5 py-3.5 dark:border-slate-800">
+          <div className="flex items-center gap-3">
+            <Avatar src={avatarSrc} name={displayName} size="lg" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-text-primary dark:text-white">
+                {displayName}
+              </p>
+              {displayEmail ? (
+                <p className="mt-0.5 truncate text-[12px] text-text-secondary">
+                  {displayEmail}
+                </p>
+              ) : null}
+              <p className="mt-1 truncate text-[11px] font-medium text-brand-500">
+                Loan Automation · {roleLabel}
+              </p>
+            </div>
           </div>
         </div>
 
-        <ul className="flex flex-col gap-1 pt-4 pb-3 border-b border-gray-200 dark:border-gray-800">
+        <ul className="flex flex-col gap-0.5 p-2">
           <li>
             <DropdownItem
               onItemClick={closeDropdown}
               tag="a"
               to="/profile"
-              className="flex items-center gap-3 px-3 py-2 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium text-text-primary transition hover:bg-brand-500/5 hover:text-brand-500 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              <svg
-                className="fill-gray-500 group-hover:fill-gray-700 dark:fill-gray-400 dark:group-hover:fill-gray-300"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  fillRule="evenodd"
-                  clipRule="evenodd"
-                  d="M12 3.5C7.30558 3.5 3.5 7.30558 3.5 12C3.5 14.1526 4.3002 16.1184 5.61936 17.616C6.17279 15.3096 8.24852 13.5955 10.7246 13.5955H13.2746C15.7509 13.5955 17.8268 15.31 18.38 17.6167C19.6996 16.119 20.5 14.153 20.5 12C20.5 7.30558 16.6944 3.5 12 3.5ZM17.0246 18.8566V18.8455C17.0246 16.7744 15.3457 15.0955 13.2746 15.0955H10.7246C8.65354 15.0955 6.97461 16.7744 6.97461 18.8455V18.856C8.38223 19.8895 10.1198 20.5 12 20.5C13.8798 20.5 15.6171 19.8898 17.0246 18.8566ZM2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12ZM11.9991 7.25C10.8847 7.25 9.98126 8.15342 9.98126 9.26784C9.98126 10.3823 10.8847 11.2857 11.9991 11.2857C13.1135 11.2857 14.0169 10.3823 14.0169 9.26784C14.0169 8.15342 13.1135 7.25 11.9991 7.25ZM8.48126 9.26784C8.48126 7.32499 10.0563 5.75 11.9991 5.75C13.9419 5.75 15.5169 7.32499 15.5169 9.26784C15.5169 11.2107 13.9419 12.7857 11.9991 12.7857C10.0563 12.7857 8.48126 11.2107 8.48126 9.26784Z"
-                  fill=""
-                />
-              </svg>
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500">
+                <UserRound className="h-4 w-4" />
+              </span>
               Edit profile
             </DropdownItem>
           </li>
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                closeDropdown();
+                setPasswordOpen(true);
+              }}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-text-primary transition hover:bg-brand-500/5 hover:text-brand-500 dark:text-slate-200 dark:hover:bg-slate-800"
+            >
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-brand-500/10 text-brand-500">
+                <KeyRound className="h-4 w-4" />
+              </span>
+              Change password
+            </button>
+          </li>
         </ul>
 
-        <button
-          onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2 mt-3 font-medium text-gray-700 rounded-lg group text-theme-sm hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300 w-full text-left"
-        >
-          <svg
-            className="fill-gray-500 group-hover:fill-gray-700 dark:group-hover:fill-gray-300"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
+        <div className="border-t border-border p-2 dark:border-slate-800">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium text-rose-600 transition hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/10"
           >
-            <path
-              fillRule="evenodd"
-              clipRule="evenodd"
-              d="M15.1007 19.247C14.6865 19.247 14.3507 18.9112 14.3507 18.497L14.3507 14.245H12.8507V18.497C12.8507 19.7396 13.8581 20.747 15.1007 20.747H18.5007C19.7434 20.747 20.7507 19.7396 20.7507 18.497L20.7507 5.49609C20.7507 4.25345 19.7433 3.24609 18.5007 3.24609H15.1007C13.8581 3.24609 12.8507 4.25345 12.8507 5.49609V9.74501L14.3507 9.74501V5.49609C14.3507 5.08188 14.6865 4.74609 15.1007 4.74609L18.5007 4.74609C18.9149 4.74609 19.2507 5.08188 19.2507 5.49609L19.2507 18.497C19.2507 18.9112 18.9149 19.247 18.5007 19.247H15.1007ZM3.25073 11.9984C3.25073 12.2144 3.34204 12.4091 3.48817 12.546L8.09483 17.1556C8.38763 17.4485 8.86251 17.4487 9.15549 17.1559C9.44848 16.8631 9.44863 16.3882 9.15583 16.0952L5.81116 12.7484L16.0007 12.7484C16.4149 12.7484 16.7507 12.4127 16.7507 11.9984C16.7507 11.5842 16.4149 11.2484 16.0007 11.2484L5.81528 11.2484L9.15585 7.90554C9.44864 7.61255 9.44847 7.13767 9.15547 6.84488C8.86248 6.55209 8.3876 6.55226 8.09481 6.84525L3.52309 11.4202C3.35673 11.5577 3.25073 11.7657 3.25073 11.9984Z"
-            />
-          </svg>
-          Sign out
-        </button>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300">
+              <LogOut className="h-4 w-4" />
+            </span>
+            Sign out
+          </button>
+        </div>
       </Dropdown>
+
+      <ChangePasswordModal
+        isOpen={passwordOpen}
+        onClose={() => setPasswordOpen(false)}
+      />
     </div>
   );
 }

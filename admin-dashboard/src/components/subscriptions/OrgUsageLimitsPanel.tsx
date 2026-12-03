@@ -31,7 +31,7 @@ const METRIC_META: Record<
   LOAN_OFFICERS: {
     icon: FiBriefcase,
     hint: "Max loan officers this broker can invite",
-    accent: "from-[#13538A]/12 to-[#18B6B4]/10 text-[#13538A]",
+    accent: "from-[#4C78F5]/12 to-[#18B6B4]/10 text-[#4C78F5]",
   },
   CO_BROKERS: {
     icon: FiUsers,
@@ -254,7 +254,7 @@ export default function OrgUsageLimitsPanel({
                       ? "bg-rose-500"
                       : pct >= 70
                         ? "bg-amber-500"
-                        : "bg-gradient-to-r from-[#13538A] to-[#18B6B4]"
+                        : "bg-gradient-to-r from-[#4C78F5] to-[#18B6B4]"
                   }`}
                   style={{ width: hasLimit ? `${pct}%` : "0%" }}
                 />

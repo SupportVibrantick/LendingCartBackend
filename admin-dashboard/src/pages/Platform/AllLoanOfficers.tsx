@@ -199,7 +199,7 @@ export default function AllLoanOfficers() {
 
       <div className="space-y-6">
         {/* Header */}
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] p-6 text-white shadow-lg dark:border-slate-800">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] p-6 text-white shadow-lg dark:border-slate-800">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-sm">
@@ -244,7 +244,7 @@ export default function AllLoanOfficers() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by name or email..."
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none focus:border-[#13538A]/40 focus:ring-2 focus:ring-[#13538A]/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm outline-none focus:border-[#4C78F5]/40 focus:ring-2 focus:ring-[#4C78F5]/10 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               />
             </div>
 
@@ -260,7 +260,7 @@ export default function AllLoanOfficers() {
                   onClick={() => setStatusFilter(value)}
                   className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                     statusFilter === value
-                      ? "bg-[#13538A] text-white shadow-sm"
+                      ? "bg-[#4C78F5] text-white shadow-sm"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
                   }`}
                 >

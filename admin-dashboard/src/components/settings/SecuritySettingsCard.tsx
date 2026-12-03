@@ -64,12 +64,12 @@ const SecuritySettingsCard = () => {
     <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-md p-8">
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
-        <div className="w-11 h-11 rounded-xl bg-[#13538A]/10 flex items-center justify-center">
-          <Shield className="w-5 h-5 text-[#13538A]" />
+        <div className="w-11 h-11 rounded-xl bg-[#4C78F5]/10 flex items-center justify-center">
+          <Shield className="w-5 h-5 text-[#4C78F5]" />
         </div>
 
         <div>
-          <h2 className="text-lg font-semibold text-[#13538A]">
+          <h2 className="text-lg font-semibold text-[#4C78F5]">
             Security Settings
           </h2>
           <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -140,7 +140,7 @@ const SecuritySettingsCard = () => {
           onChange={handleChange}
           placeholder="192.168.1.1"
           className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2
-  bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#13538A]"
+  bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#4C78F5]"
         />
 
         <p className="text-xs text-gray-400 mt-1">
@@ -190,7 +190,7 @@ const SecuritySettingsCard = () => {
 
         <button
           onClick={saveSettings}
-          className="px-6 py-2 text-sm bg-[#13538A] text-white rounded-lg hover:bg-[#0f436e] transition shadow"
+          className="px-6 py-2 text-sm bg-[#4C78F5] text-white rounded-lg hover:bg-[#0f436e] transition shadow"
         >
           Save Changes
         </button>
@@ -224,7 +224,7 @@ const Input = ({ label, name, value, onChange, icon }: any) => (
         value={value}
         onChange={onChange}
         className={`w-full text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2
-        bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-[#13538A]
+        bg-white dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-[#4C78F5]
         ${icon ? "pl-9" : ""}`}
       />
     </div>
@@ -241,7 +241,7 @@ const Toggle = ({ label, desc, value, onChange }: any) => (
     <button
       onClick={onChange}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition
-      ${value ? "bg-[#13538A]" : "bg-gray-300 dark:bg-gray-600"}`}
+      ${value ? "bg-[#4C78F5]" : "bg-gray-300 dark:bg-gray-600"}`}
     >
       <span
         className={`inline-block h-4 w-4 transform rounded-full bg-white transition

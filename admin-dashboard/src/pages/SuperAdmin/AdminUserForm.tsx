@@ -135,7 +135,7 @@ const AdminUserForm: React.FC<Props> = ({
     <form onSubmit={handleSubmit} className="space-y-5">
       <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 dark:border-slate-800">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#13538A]/10 text-sm font-bold text-[#13538A] dark:bg-sky-500/15 dark:text-sky-300">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-sm font-bold text-[#4C78F5] dark:bg-sky-500/15 dark:text-sky-300">
             1
           </span>
           <div>
@@ -284,7 +284,7 @@ const AdminUserForm: React.FC<Props> = ({
               Preview
             </p>
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#13538A] text-lg font-semibold text-white shadow-sm">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4C78F5] text-lg font-semibold text-white shadow-sm">
                 {initials}
               </div>
               <p className="mt-3 truncate text-sm font-semibold text-gray-900 dark:text-white">
@@ -323,7 +323,7 @@ const AdminUserForm: React.FC<Props> = ({
         className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
       >
         <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 dark:border-slate-800">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#13538A]/10 text-sm font-bold text-[#13538A] dark:bg-sky-500/15 dark:text-sky-300">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-sm font-bold text-[#4C78F5] dark:bg-sky-500/15 dark:text-sky-300">
             2
           </span>
           <div>
@@ -341,7 +341,7 @@ const AdminUserForm: React.FC<Props> = ({
             <label
               className={`relative flex cursor-pointer gap-3 rounded-xl border p-4 transition ${
                 form.accessLevel === "FULL"
-                  ? "border-[#13538A] bg-[#13538A]/[0.04] shadow-sm ring-1 ring-[#13538A]/25 dark:border-sky-500 dark:bg-sky-500/10 dark:ring-sky-500/30"
+                  ? "border-[#4C78F5] bg-[#4C78F5]/[0.04] shadow-sm ring-1 ring-[#4C78F5]/25 dark:border-sky-500 dark:bg-sky-500/10 dark:ring-sky-500/30"
                   : "border-gray-200 hover:border-gray-300 dark:border-slate-700 dark:hover:border-slate-600"
               } ${!hasFullAccess ? "opacity-60" : ""}`}
             >
@@ -381,7 +381,7 @@ const AdminUserForm: React.FC<Props> = ({
             <label
               className={`relative flex cursor-pointer gap-3 rounded-xl border p-4 transition ${
                 form.accessLevel === "CUSTOM"
-                  ? "border-[#13538A] bg-[#13538A]/[0.04] shadow-sm ring-1 ring-[#13538A]/25 dark:border-sky-500 dark:bg-sky-500/10 dark:ring-sky-500/30"
+                  ? "border-[#4C78F5] bg-[#4C78F5]/[0.04] shadow-sm ring-1 ring-[#4C78F5]/25 dark:border-sky-500 dark:bg-sky-500/10 dark:ring-sky-500/30"
                   : "border-gray-200 hover:border-gray-300 dark:border-slate-700 dark:hover:border-slate-600"
               }`}
             >
@@ -418,7 +418,7 @@ const AdminUserForm: React.FC<Props> = ({
               <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                 <div>
                   <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-slate-100">
-                    <UserRound className="h-4 w-4 text-[#13538A]" />
+                    <UserRound className="h-4 w-4 text-[#4C78F5]" />
                     Module permissions
                   </h3>
                   <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
@@ -469,7 +469,7 @@ const AdminUserForm: React.FC<Props> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-w-[140px] items-center justify-center gap-2 rounded-xl bg-[#13538A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0f4470] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-w-[140px] items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0f4470] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <>

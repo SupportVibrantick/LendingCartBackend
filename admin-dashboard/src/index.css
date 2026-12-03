@@ -1,13 +1,19 @@
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap")
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap")
 layer(base);
 
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
 
+:root {
+  --primary-color: #4c78f5;
+}
+
 @theme {
   --font-*: initial;
-  --font-outfit: Outfit, sans-serif;
+  --font-inter: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-outfit: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
 
   --breakpoint-*: initial;
   --breakpoint-2xsm: 375px;
@@ -39,20 +45,29 @@ layer(base);
   --color-current: currentColor;
   --color-transparent: transparent;
   --color-white: #ffffff;
-  --color-black: #101828;
+  --color-black: #111827;
 
-  --color-brand-25: #f2f7ff;
-  --color-brand-50: #ecf3ff;
-  --color-brand-100: #dde9ff;
-  --color-brand-200: #c2d6ff;
-  --color-brand-300: #9cb9ff;
-  --color-brand-400: #7592ff;
-  --color-brand-500: #465fff;
-  --color-brand-600: #3641f5;
-  --color-brand-700: #2a31d8;
-  --color-brand-800: #252dae;
-  --color-brand-900: #262e89;
-  --color-brand-950: #161950;
+  /* Primary blue palette (same as broker dashboard: #4C78F5) */
+  --color-brand-25: #f5f8ff;
+  --color-brand-50: #eef3fe;
+  --color-brand-100: #dce6fd;
+  --color-brand-200: #b9c9fb;
+  --color-brand-300: #8aa6f8;
+  --color-brand-400: #6b8df6;
+  --color-brand-500: #4c78f5;
+  --color-brand-600: #3a5fd4;
+  --color-brand-700: #2e4bb0;
+  --color-brand-800: #253c8c;
+  --color-brand-900: #1f3273;
+  --color-brand-950: #141f4a;
+
+  /* Surface / shell tokens */
+  --color-sidebar: #0d172b;
+  --color-surface: #f7f9fc;
+  --color-card: #ffffff;
+  --color-border: #e2e8f0;
+  --color-text-primary: #111827;
+  --color-text-secondary: #64748b;
 
   --color-blue-light-25: #f5fbff;
   --color-blue-light-50: #f0f9ff;
@@ -68,18 +83,18 @@ layer(base);
   --color-blue-light-950: #062c41;
 
   --color-gray-25: #fcfcfd;
-  --color-gray-50: #f9fafb;
-  --color-gray-100: #f2f4f7;
-  --color-gray-200: #e4e7ec;
-  --color-gray-300: #d0d5dd;
-  --color-gray-400: #98a2b3;
-  --color-gray-500: #667085;
-  --color-gray-600: #475467;
-  --color-gray-700: #344054;
-  --color-gray-800: #1d2939;
-  --color-gray-900: #101828;
-  --color-gray-950: #0c111d;
-  --color-gray-dark: #1a2231;
+  --color-gray-50: #f7f9fc;
+  --color-gray-100: #eef2f7;
+  --color-gray-200: #e2e8f0;
+  --color-gray-300: #cbd5e1;
+  --color-gray-400: #94a3b8;
+  --color-gray-500: #64748b;
+  --color-gray-600: #475569;
+  --color-gray-700: #334155;
+  --color-gray-800: #1e293b;
+  --color-gray-900: #111827;
+  --color-gray-950: #0d172b;
+  --color-gray-dark: #0d172b;
 
   --color-orange-25: #fffaf5;
   --color-orange-50: #fff6ed;
@@ -191,12 +206,62 @@ layer(base);
     cursor: pointer;
   }
   body {
-    @apply relative font-normal font-outfit z-1 bg-gray-50;
+    @apply relative z-1 bg-surface font-normal font-sans text-text-primary antialiased;
+  }
+
+  /* Global thin scrollbars (same as broker dashboard) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #c5cedb transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #c5cedb;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background-clip: content-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #4c78f5;
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .dark * {
+    scrollbar-color: #475569 transparent;
+  }
+
+  .dark *::-webkit-scrollbar-thumb {
+    background-color: #475569;
+  }
+
+  .dark *::-webkit-scrollbar-thumb:hover {
+    background-color: #4c78f5;
   }
 }
 
+/* Dashboard shell: one scrollbar only (main content pane). */
+html.dashboard-scroll-lock,
+html.dashboard-scroll-lock body,
+html.dashboard-scroll-lock #root {
+  height: 100%;
+  overflow: hidden;
+}
+
 @utility menu-item {
-  @apply relative flex items-center w-full gap-3 px-3 py-2 font-medium rounded-lg text-[13px];
+  @apply relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-200;
 }
 
 @utility menu-item-active {
@@ -216,8 +281,10 @@ layer(base);
 }
 
 @utility menu-item-icon-size {
+  @apply flex h-5 w-5 shrink-0 items-center justify-center;
+
   & svg {
-    @apply !size-6;
+    @apply !size-5;
   }
 }
 
@@ -309,8 +376,135 @@ layer(base);
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.25) transparent;
 }
+
+/* Light scrollbar for the white sidebar (same as broker-dashboard) */
+@utility sidebar-scrollbar-light {
+  &::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    @apply rounded-full bg-transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-gray-300;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    @apply bg-[#4C78F5];
+  }
+
+  scrollbar-width: thin;
+  scrollbar-color: #c5cedb transparent;
+}
 .dark .custom-scrollbar::-webkit-scrollbar-thumb {
   background-color: #344054;
+}
+
+/* Dashboard table (same as broker dashboard) */
+.ds-table {
+  @apply w-full border-collapse text-left text-sm;
+}
+
+.ds-table thead {
+  @apply bg-slate-50/70 dark:bg-slate-900/40;
+}
+
+.ds-table th {
+  @apply border-b border-border bg-slate-50/70 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary sm:px-5 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400;
+}
+
+.ds-table td {
+  @apply border-b border-border px-4 py-3.5 align-middle text-sm text-text-primary sm:px-5 dark:border-slate-800;
+}
+
+.ds-table tbody tr {
+  @apply transition-colors hover:bg-[#4C78F5]/[0.03] dark:hover:bg-slate-900/50;
+}
+
+.ds-table tbody tr:last-child td {
+  @apply border-b-0;
+}
+
+.ds-table-title {
+  @apply truncate text-sm font-semibold text-text-primary dark:text-white;
+}
+
+.ds-table-meta {
+  @apply mt-0.5 truncate text-sm text-text-secondary;
+}
+
+.ds-table-amount {
+  @apply text-sm font-semibold tabular-nums text-text-primary dark:text-white;
+}
+
+.ds-table-muted {
+  @apply text-text-secondary;
+}
+
+.ds-page-title {
+  @apply text-[24px] font-semibold leading-tight tracking-tight text-text-primary dark:text-white;
+}
+
+.ds-page-subtitle {
+  @apply mt-1 text-[13px] font-normal text-text-secondary;
+}
+
+.ds-btn-primary {
+  @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600;
+}
+
+.ds-btn-secondary {
+  @apply inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-semibold text-text-primary transition hover:bg-surface dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:bg-slate-900;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Auth page form panel (same as broker-dashboard) */
+@utility auth-form-scrollbar {
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    margin-block: 12px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    background-color: rgb(76 120 245 / 0.35);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(76 120 245 / 0.55);
+  }
+
+  scrollbar-width: thin;
+  scrollbar-color: rgb(76 120 245 / 0.4) transparent;
+}
+
+.dark .auth-form-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgb(34 211 238 / 0.35);
+}
+
+.dark .auth-form-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(34 211 238 / 0.55);
+}
+
+.dark .auth-form-scrollbar {
+  scrollbar-color: rgb(34 211 238 / 0.4) transparent;
 }
 
 @layer utilities {
@@ -552,13 +746,13 @@ span.flatpickr-weekday,
 .flatpickr-day.selected.nextMonthDay,
 .flatpickr-day.startRange.nextMonthDay,
 .flatpickr-day.endRange.nextMonthDay {
-  background: #465fff;
+  background: #4c78f5;
   @apply !border-brand-500 !bg-brand-500 hover:!border-brand-500 hover:!bg-brand-500;
 }
 .flatpickr-day.selected.startRange + .endRange:not(:nth-child(7n + 1)),
 .flatpickr-day.startRange.startRange + .endRange:not(:nth-child(7n + 1)),
 .flatpickr-day.endRange.startRange + .endRange:not(:nth-child(7n + 1)) {
-  box-shadow: -10px 0 0 #465fff;
+  box-shadow: -10px 0 0 #4c78f5;
 }
 
 .flatpickr-months .flatpickr-prev-month svg,
@@ -813,40 +1007,55 @@ span.flatpickr-weekday,
   @apply opacity-100;
 }
 
+/* Sidebar (white theme, primary #4C78F5 — same as broker-dashboard) */
 .menu-item-active {
-   background-color: #0F426D;
-  color: white;
+  @apply bg-[#EEF3FE] text-[#3A5FD4] dark:bg-[#4C78F5]/20 dark:text-[#8AA6F8];
+  box-shadow: inset 3px 0 0 0 #4c78f5;
 }
 
 .menu-item-inactive {
-  color: white;
+  @apply text-[#64748B] dark:text-gray-300;
 }
 .menu-item-inactive:hover {
-  background-color: #1A6AA8;
+  @apply bg-[#F7F9FC] text-[#111827] dark:bg-gray-800 dark:text-white;
+}
+
+.menu-item-nested {
+  @apply py-2 text-[12.5px];
+}
+
+.menu-item-text {
+  @apply truncate whitespace-nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: inherit;
+}
+
+.menu-item-active .menu-item-text {
+  font-weight: 600;
 }
 
 .menu-dropdown-item-active {
- background-color: #0F426D;
-  color: white;
+  @apply bg-[#EEF3FE] text-[#3A5FD4] dark:bg-[#4C78F5]/20 dark:text-[#8AA6F8];
 }
 
 .menu-dropdown-item-inactive {
-  color: white;
+  @apply text-[#64748B] dark:text-gray-300;
 }
 .menu-dropdown-item-inactive:hover {
-  background-color: #13538A;
+  @apply bg-[#F7F9FC] text-[#3A5FD4] dark:bg-gray-800 dark:text-white;
 }
 
 .menu-item-icon-active {
-  color: white !important;
+  color: #4c78f5 !important;
 }
 .menu-item-icon-inactive {
-  color: white !important;
+  color: #4c78f5 !important;
 }
 .menu-item-icon-active svg,
 .menu-item-icon-inactive svg {
-  fill: white;
-  color: white;
+  fill: currentColor;
+  color: inherit;
 }
 
 
@@ -860,10 +1069,9 @@ span.flatpickr-weekday,
 
 /* ================= CUSTOM SCROLLBAR ================= */
 
-/* Chrome, Edge, Safari */
 .custom-scrollbar::-webkit-scrollbar {
-  height: 8px;
-  width: 8px;
+  height: 4px;
+  width: 4px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
@@ -871,21 +1079,27 @@ span.flatpickr-weekday,
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(to right, #6366f1, #4f46e5);
+  background-color: #c5cedb;
   border-radius: 9999px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to right, #4f46e5, #4338ca);
+  background-color: #4c78f5;
 }
 
-/* Dark mode */
 .dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: linear-gradient(to right, #818cf8, #6366f1);
+  background-color: #475569;
 }
 
-/* Firefox */
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #4c78f5;
+}
+
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #6366f1 transparent;
+  scrollbar-color: #c5cedb transparent;
+}
+
+.dark .custom-scrollbar {
+  scrollbar-color: #475569 transparent;
 }

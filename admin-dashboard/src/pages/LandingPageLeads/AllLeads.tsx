@@ -163,7 +163,7 @@ function SelectField({
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-sm text-slate-900 transition focus:border-[#13538A] focus:outline-none focus:ring-2 focus:ring-[#13538A]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-sm text-slate-900 transition focus:border-[#4C78F5] focus:outline-none focus:ring-2 focus:ring-[#4C78F5]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
         >
           {children}
         </select>
@@ -730,7 +730,7 @@ export default function AllLeads() {
   );
 
   const inputClass =
-    "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500";
+    "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500";
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-6">
@@ -739,7 +739,7 @@ export default function AllLeads() {
         description="Manage landing contacts, follow-ups, and GHL sync"
       />
 
-      <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] p-6 text-white shadow-lg dark:border-slate-800">
+      <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] p-6 text-white shadow-lg dark:border-slate-800">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-medium text-white/80">CRM</p>
@@ -753,7 +753,7 @@ export default function AllLeads() {
           <button
             type="button"
             onClick={openAdd}
-            className="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#13538A] shadow-sm transition hover:bg-slate-50"
+            className="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] shadow-sm transition hover:bg-slate-50"
           >
             <TiPlus className="mr-1.5 text-lg" />
             Add Contact
@@ -805,10 +805,10 @@ export default function AllLeads() {
 
       <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
-          <Filter className="h-4 w-4 text-[#13538A]" />
+          <Filter className="h-4 w-4 text-[#4C78F5]" />
           Filters
           {hasActiveFilters && (
-            <span className="rounded-full bg-[#13538A]/10 px-2 py-0.5 text-xs font-semibold text-[#13538A]">
+            <span className="rounded-full bg-[#4C78F5]/10 px-2 py-0.5 text-xs font-semibold text-[#4C78F5]">
               Active
             </span>
           )}
@@ -865,7 +865,7 @@ export default function AllLeads() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Name, email, phone, company, plan…"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#13538A] focus:outline-none focus:ring-2 focus:ring-[#13538A]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#4C78F5] focus:outline-none focus:ring-2 focus:ring-[#4C78F5]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
               {query && (
                 <button
@@ -919,14 +919,14 @@ export default function AllLeads() {
 
         {loading ? (
           <div className="flex flex-col items-center justify-center space-y-4 py-20">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#13538A] border-t-transparent" />
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#4C78F5] border-t-transparent" />
             <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
               Loading contacts…
             </p>
           </div>
         ) : leads.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-[#13538A] dark:bg-blue-900/30 dark:text-blue-300">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-[#4C78F5] dark:bg-blue-900/30 dark:text-blue-300">
               <Search size={26} />
             </div>
             <h3 className="text-base font-semibold text-slate-800 dark:text-white">
@@ -941,7 +941,7 @@ export default function AllLeads() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="mt-4 rounded-xl bg-[#13538A] px-4 py-2 text-sm font-semibold text-white"
+                className="mt-4 rounded-xl bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white"
               >
                 Clear filters
               </button>
@@ -1139,7 +1139,7 @@ export default function AllLeads() {
                         setOpenMenuId(null);
                         retryGhlSync(activeMenuLead.id, activeMenuLead.leadType);
                       }}
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-[#13538A] hover:bg-slate-50 disabled:opacity-50 dark:text-blue-300 dark:hover:bg-slate-800"
+                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-[#4C78F5] hover:bg-slate-50 disabled:opacity-50 dark:text-blue-300 dark:hover:bg-slate-800"
                     >
                       <RefreshCcw size={14} />
                       {activeMenuLead.ghlSyncStatus === "SYNCED"
@@ -1188,7 +1188,7 @@ export default function AllLeads() {
                       onClick={() => gotoPage(page)}
                       className={`rounded-lg border px-3 py-1.5 text-sm ${
                         currentPage === page
-                          ? "border-[#13538A] bg-[#13538A] text-white"
+                          ? "border-[#4C78F5] bg-[#4C78F5] text-white"
                           : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                       }`}
                     >
@@ -1481,7 +1481,7 @@ export default function AllLeads() {
                 <button
                   type="submit"
                   disabled={submitting || !form.email.trim()}
-                  className="inline-flex min-w-[132px] items-center justify-center rounded-xl bg-[#13538A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1074cc] disabled:opacity-60"
+                  className="inline-flex min-w-[132px] items-center justify-center rounded-xl bg-[#4C78F5] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1074cc] disabled:opacity-60"
                 >
                   {submitting ? "Creating…" : "Create contact"}
                 </button>
@@ -1732,7 +1732,7 @@ export default function AllLeads() {
                         onClick={() =>
                           retryGhlSync(editingLead.id, editingLead.leadType)
                         }
-                        className="rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-[#13538A] hover:bg-blue-50 dark:border-blue-500/30 dark:text-blue-300"
+                        className="rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-[#4C78F5] hover:bg-blue-50 dark:border-blue-500/30 dark:text-blue-300"
                       >
                         Sync GHL
                       </button>
@@ -1750,7 +1750,7 @@ export default function AllLeads() {
                     <button
                       type="submit"
                       disabled={editSaving}
-                      className="rounded-lg bg-[#13538A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1074cc] disabled:opacity-70"
+                      className="rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1074cc] disabled:opacity-70"
                     >
                       {editSaving ? "Saving…" : "Save changes"}
                     </button>

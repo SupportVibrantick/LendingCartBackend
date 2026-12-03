@@ -390,7 +390,7 @@ export default function ActiveApplication() {
       <div className="flex items-start justify-between mb-6">
         <div>
           <div className="flex gap-2 items-center">
-            <h1 className="text-2xl font-bold text-[#13538A] dark:text-indigo-400">
+            <h1 className="text-2xl font-bold text-[#4C78F5] dark:text-indigo-400">
               {data ? `Application: ${data.applicationName}` : "Active Application"}
             </h1>
 
@@ -414,7 +414,7 @@ export default function ActiveApplication() {
         <button
           type="button"
           onClick={() => navigate("/create-application")}
-          className="inline-flex items-center gap-2 bg-[#13538A] text-white px-4 py-2 text-sm font-medium rounded-xl hover:bg-[#2e87d4] transition-colors"
+          className="inline-flex items-center gap-2 bg-[#4C78F5] text-white px-4 py-2 text-sm font-medium rounded-xl hover:bg-[#2e87d4] transition-colors"
         >
           <Plus size={16} />
           Create Application

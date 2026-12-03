@@ -490,13 +490,13 @@ const AllLoanProducts: React.FC = () => {
   );
 
   const inputClass =
-    "w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100";
+    "w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100";
 
   // ===== UI =====
   return (
     <div className="space-y-4 text-gray-900 dark:text-gray-100">
       {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] px-5 py-5 text-white sm:px-6 sm:py-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] px-5 py-5 text-white sm:px-6 sm:py-6">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
         <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -517,7 +517,7 @@ const AllLoanProducts: React.FC = () => {
             type="button"
             onClick={() => fetchLoanProducts(currentPage, debouncedSearch)}
             disabled={loadingList}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#13538A] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw
               className={`h-4 w-4 ${loadingList ? "animate-spin" : ""}`}
@@ -660,7 +660,7 @@ const AllLoanProducts: React.FC = () => {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex flex-1 items-center justify-center rounded-xl bg-[#13538A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1b72be] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex flex-1 items-center justify-center rounded-xl bg-[#4C78F5] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1b72be] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving
                   ? editingProductId
@@ -708,7 +708,7 @@ const AllLoanProducts: React.FC = () => {
                     setCurrentPage(1);
                   }}
                   placeholder="Search products..."
-                  className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm text-gray-900 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
+                  className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm text-gray-900 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
                 />
                 {searchInput && (
                   <button
@@ -733,7 +733,7 @@ const AllLoanProducts: React.FC = () => {
                     setPageSize(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="h-9 rounded-xl border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-[#13538A] focus:ring-2 focus:ring-[#13538A]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                  className="h-9 rounded-xl border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                 >
                   {PAGE_SIZE_OPTIONS.map((size) => (
                     <option key={size} value={size}>
@@ -794,7 +794,7 @@ const AllLoanProducts: React.FC = () => {
                               setSearchInput("");
                               setCurrentPage(1);
                             }}
-                            className="mt-3 text-sm font-medium text-[#13538A] hover:underline dark:text-sky-400"
+                            className="mt-3 text-sm font-medium text-[#4C78F5] hover:underline dark:text-sky-400"
                           >
                             Clear search
                           </button>
@@ -938,7 +938,7 @@ const AllLoanProducts: React.FC = () => {
                       disabled={loadingList}
                       className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-sm font-medium transition ${
                         currentPage === page
-                          ? "border-[#13538A] bg-[#13538A] text-white"
+                          ? "border-[#4C78F5] bg-[#4C78F5] text-white"
                           : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                       }`}
                     >

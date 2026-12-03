@@ -50,7 +50,7 @@ export default function SubscriberSubNav({ organizationId, activeTab }: Props) {
                 aria-current={active ? "page" : undefined}
                 className={`inline-flex items-center gap-2 border-b-2 px-3.5 py-2.5 text-sm font-semibold transition ${
                   active
-                    ? "border-[#13538A] text-[#13538A] dark:border-indigo-400 dark:text-indigo-300"
+                    ? "border-[#4C78F5] text-[#4C78F5] dark:border-indigo-400 dark:text-indigo-300"
                     : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
                 }`}
               >

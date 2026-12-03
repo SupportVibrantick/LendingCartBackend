@@ -45,9 +45,9 @@ import {
 
 function tierGradient(code?: string) {
   const c = String(code || "").toUpperCase();
-  if (c === "ELITE") return "from-[#0B3A63] via-[#13538A] to-[#18B6B4]";
-  if (c === "PRO") return "from-[#13538A] to-[#18B6B4]";
-  return "from-[#13538A] to-[#0B3A63]";
+  if (c === "ELITE") return "from-[#0B3A63] via-[#4C78F5] to-[#18B6B4]";
+  if (c === "PRO") return "from-[#4C78F5] to-[#18B6B4]";
+  return "from-[#4C78F5] to-[#0B3A63]";
 }
 
 export default function SubscriberDetail() {
@@ -177,7 +177,7 @@ export default function SubscriberDetail() {
           <p className="mb-4 text-slate-500">Subscriber not found</p>
           <Link
             to="/subscription-subscribers"
-            className="font-semibold text-[#13538A] dark:text-indigo-400"
+            className="font-semibold text-[#4C78F5] dark:text-indigo-400"
           >
             Back to subscribers
           </Link>
@@ -211,7 +211,7 @@ export default function SubscriberDetail() {
     <SubscriptionPageShell>
       <Link
         to="/subscription-subscribers"
-        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#13538A] dark:hover:text-indigo-400"
+        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#4C78F5] dark:hover:text-indigo-400"
       >
         <FiArrowLeft size={14} />
         Back to subscribers
@@ -272,7 +272,7 @@ export default function SubscriberDetail() {
           </p>
           <Link
             to="/subscription-subscribers"
-            className="text-sm font-semibold text-[#13538A] hover:underline dark:text-indigo-400"
+            className="text-sm font-semibold text-[#4C78F5] hover:underline dark:text-indigo-400"
           >
             Go to subscribers
           </Link>
@@ -317,7 +317,7 @@ export default function SubscriberDetail() {
                       ? "from-rose-500 to-rose-400"
                       : pct >= 70
                         ? "from-amber-500 to-amber-400"
-                        : "from-[#13538A] to-[#18B6B4]";
+                        : "from-[#4C78F5] to-[#18B6B4]";
                   return (
                     <div
                       key={u.metric}
@@ -378,7 +378,7 @@ export default function SubscriberDetail() {
                       onClick={() => setDetailPanel(tab.id)}
                       className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                         active
-                          ? "bg-[#13538A] text-white shadow-sm dark:bg-[#18B6B4] dark:text-slate-950"
+                          ? "bg-[#4C78F5] text-white shadow-sm dark:bg-[#18B6B4] dark:text-slate-950"
                           : "text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                       }`}
                     >
@@ -404,7 +404,7 @@ export default function SubscriberDetail() {
                   <button
                     type="button"
                     onClick={handleGenerateInvoice}
-                    className="rounded-xl bg-[#13538A]/10 px-3 py-1.5 text-xs font-semibold text-[#13538A] transition hover:bg-[#13538A]/15 dark:text-indigo-300"
+                    className="rounded-xl bg-[#4C78F5]/10 px-3 py-1.5 text-xs font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5]/15 dark:text-indigo-300"
                   >
                     Generate Invoice
                   </button>
@@ -507,7 +507,7 @@ export default function SubscriberDetail() {
                       )}
                       {!trialAccess && subscription.trialEndsAt ? (
                         <div className="flex items-center justify-between gap-3 rounded-xl border border-[#18B6B4]/25 bg-[#18B6B4]/5 px-3.5 py-2.5 dark:border-[#18B6B4]/30 dark:bg-[#18B6B4]/10 sm:col-span-2">
-                          <dt className="text-sm text-[#13538A] dark:text-[#18B6B4]">
+                          <dt className="text-sm text-[#4C78F5] dark:text-[#18B6B4]">
                             Trial ends
                           </dt>
                           <dd className="text-sm font-semibold text-[#0B3A63] dark:text-slate-100">
@@ -521,7 +521,7 @@ export default function SubscriberDetail() {
                       noteInfo.plainNotes ||
                       noteInfo.details.length > 0) && (
                       <div className="flex gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/30">
-                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#13538A]/10 text-[#13538A] dark:bg-[#18B6B4]/15 dark:text-[#18B6B4]">
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-[#18B6B4]/15 dark:text-[#18B6B4]">
                           <FiInfo size={15} />
                         </span>
                         <div className="min-w-0 flex-1">

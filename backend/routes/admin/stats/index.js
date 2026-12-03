@@ -20,6 +20,7 @@ function normalizeGroupCount(rows = []) {
  */
 async function adminStatsRoutes(fastify) {
   await fastify.register(require("./latestApplications"));
+  await fastify.register(require("./modules"));
 
   fastify.get(
     "/",

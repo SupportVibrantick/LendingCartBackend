@@ -27,7 +27,7 @@ export default function PermissionGuard({ children }: { children: React.ReactNod
   if (loading) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-300 border-t-[#13538A]" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-300 border-t-[#4C78F5]" />
       </div>
     );
   }
@@ -59,7 +59,7 @@ export default function PermissionGuard({ children }: { children: React.ReactNod
       </p>
       <Link
         to={homePath}
-        className="mt-6 rounded-lg bg-[#13538A] px-4 py-2 text-sm font-medium text-white hover:bg-[#1a6aad]"
+        className="mt-6 rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-medium text-white hover:bg-[#3A5FD4]"
       >
         {homePath === "/" ? "Go to Dashboard" : "Go to Home"}
       </Link>

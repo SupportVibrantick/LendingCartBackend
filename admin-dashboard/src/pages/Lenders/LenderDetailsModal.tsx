@@ -624,7 +624,7 @@ export default function LenderDetailsModal({
         className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="h-1 bg-gradient-to-r from-[#13538A] via-[#18B6B4] to-emerald-400" />
+        <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400" />
 
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5 dark:border-slate-700">
           <div className="flex min-w-0 items-start gap-4">
@@ -684,7 +684,7 @@ export default function LenderDetailsModal({
                 Assigned Products
               </p>
               <div className="mt-2 flex items-center gap-2">
-                <Package className="h-4 w-4 text-[#13538A] dark:text-blue-400" />
+                <Package className="h-4 w-4 text-[#4C78F5] dark:text-blue-400" />
                 <span className="text-2xl font-bold text-slate-900 dark:text-white">
                   {assignedProducts.length}
                 </span>

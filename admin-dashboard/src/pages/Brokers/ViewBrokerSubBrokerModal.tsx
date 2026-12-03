@@ -66,7 +66,7 @@ type SubBrokerProfile = NonNullable<BrokerSubBrokerDetail["profile"]> & {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h4 className="border-b border-gray-100 pb-2 text-xs font-semibold uppercase tracking-wider text-[#13538A] dark:border-gray-800">
+      <h4 className="border-b border-gray-100 pb-2 text-xs font-semibold uppercase tracking-wider text-[#4C78F5] dark:border-gray-800">
         {title}
       </h4>
       {children}
@@ -199,7 +199,7 @@ export default function ViewBrokerSubBrokerModal({
                 className="h-20 w-20 rounded-xl border border-slate-200 object-cover dark:border-slate-700"
               />
             ) : (
-              <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-[#13538A]/10 text-xl font-bold text-[#13538A]">
+              <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-xl font-bold text-[#4C78F5]">
                 {firstName?.charAt(0)}
                 {lastName?.charAt(0)}
               </div>
@@ -405,7 +405,7 @@ export default function ViewBrokerSubBrokerModal({
                       href={profile.website}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[#13538A] hover:underline"
+                      className="inline-flex items-center gap-1 text-[#4C78F5] hover:underline"
                     >
                       {profile.website}
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -442,7 +442,7 @@ export default function ViewBrokerSubBrokerModal({
                       href={logoUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[#13538A] hover:underline"
+                      className="inline-flex items-center gap-1 text-[#4C78F5] hover:underline"
                     >
                       View logo <ExternalLink className="h-3.5 w-3.5" />
                     </a>
@@ -459,7 +459,7 @@ export default function ViewBrokerSubBrokerModal({
                       href={w9Url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[#13538A] hover:underline"
+                      className="inline-flex items-center gap-1 text-[#4C78F5] hover:underline"
                     >
                       View W9 <ExternalLink className="h-3.5 w-3.5" />
                     </a>

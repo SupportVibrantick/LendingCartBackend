@@ -18,9 +18,9 @@ type Props = {
 
 function tierBar(code?: string) {
   const c = String(code || "").toUpperCase();
-  if (c === "ELITE") return "from-[#0B3A63] via-[#13538A] to-[#18B6B4]";
-  if (c === "PRO") return "from-[#13538A] to-[#18B6B4]";
-  return "from-[#13538A] to-[#0B3A63]";
+  if (c === "ELITE") return "from-[#0B3A63] via-[#4C78F5] to-[#18B6B4]";
+  if (c === "PRO") return "from-[#4C78F5] to-[#18B6B4]";
+  return "from-[#4C78F5] to-[#0B3A63]";
 }
 
 export default function SubscriberPageHeader({
@@ -43,7 +43,7 @@ export default function SubscriberPageHeader({
           <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#18B6B4]">
             {eyebrow}
           </p>
-          <h1 className="text-2xl font-bold tracking-tight text-[#13538A] sm:text-3xl dark:text-indigo-300">
+          <h1 className="text-2xl font-bold tracking-tight text-[#4C78F5] sm:text-3xl dark:text-indigo-300">
             {organization.name}
           </h1>
           <div className="mt-3 flex flex-wrap gap-2">

@@ -162,7 +162,7 @@ export default function SubscriberPermissions() {
           <p className="mb-4 text-slate-500">Subscriber not found</p>
           <Link
             to="/subscription-subscribers"
-            className="font-semibold text-[#13538A] dark:text-indigo-400"
+            className="font-semibold text-[#4C78F5] dark:text-indigo-400"
           >
             Back to subscribers
           </Link>
@@ -178,7 +178,7 @@ export default function SubscriberPermissions() {
       <div className={featuresDirty && canManage ? "pb-24" : ""}>
         <Link
           to="/subscription-subscribers"
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#13538A] dark:hover:text-indigo-400"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#4C78F5] dark:hover:text-indigo-400"
         >
           <FiArrowLeft size={14} />
           Back to subscribers
@@ -209,7 +209,7 @@ export default function SubscriberPermissions() {
             <Link
               to={SUBSCRIBER_DETAIL_PATH}
               state={{ organizationId: orgId }}
-              className="text-sm font-semibold text-[#13538A] hover:underline dark:text-indigo-400"
+              className="text-sm font-semibold text-[#4C78F5] hover:underline dark:text-indigo-400"
             >
               Go to details
             </Link>
@@ -250,8 +250,8 @@ export default function SubscriberPermissions() {
             isMobileOpen
               ? "left-0"
               : isExpanded || isHovered
-                ? "left-0 lg:left-[290px]"
-                : "left-0 lg:left-[90px]"
+                ? "left-0 lg:left-[260px]"
+                : "left-0 lg:left-[84px]"
           }`}
         >
           <div className="mx-auto flex w-full max-w-(--breakpoint-2xl) flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">

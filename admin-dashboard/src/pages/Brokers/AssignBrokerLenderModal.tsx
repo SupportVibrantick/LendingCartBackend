@@ -130,7 +130,7 @@ export default function AssignBrokerLenderModal({
   return (
     <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
       <div className="flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="h-1 bg-gradient-to-r from-[#13538A] via-cyan-600 to-teal-500 opacity-80" />
+        <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-cyan-600 to-teal-500 opacity-80" />
 
         <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
           <div>
@@ -159,7 +159,7 @@ export default function AssignBrokerLenderModal({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search lender name or email..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-[#13538A] dark:border-slate-700 dark:bg-slate-900"
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
             />
           </div>
           <p className="shrink-0 text-[10px] text-slate-400">
@@ -172,7 +172,7 @@ export default function AssignBrokerLenderModal({
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {loading ? (
             <div className="flex items-center justify-center py-20 text-xs text-slate-500">
-              <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#13538A]" />
+              <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#4C78F5]" />
               Loading lenders...
             </div>
           ) : !availableLenders.length ? (
@@ -191,10 +191,10 @@ export default function AssignBrokerLenderModal({
                 return (
                   <div
                     key={row.id}
-                    className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/50 p-3 transition hover:border-[#13538A]/30 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800/40"
+                    className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/50 p-3 transition hover:border-[#4C78F5]/30 hover:shadow-sm dark:border-slate-700 dark:bg-slate-800/40"
                   >
                     <div className="mb-3 flex items-start justify-between gap-2">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#13538A]/10 text-[#13538A]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-[#4C78F5]">
                         <Building2 size={18} />
                       </div>
                       {row.status ? (
@@ -225,7 +225,7 @@ export default function AssignBrokerLenderModal({
                       type="button"
                       disabled={isAssigning}
                       onClick={() => handleAssign(row.id)}
-                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#13538A] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#0f426d] disabled:opacity-60"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#4C78F5] disabled:opacity-60"
                     >
                       {isAssigning ? (
                         <>

@@ -44,8 +44,8 @@ function packageTierTone(code?: string | null) {
     };
   }
   return {
-    ring: "ring-[#13538A] border-[#13538A]",
-    badge: "bg-[#13538A] text-white",
+    ring: "ring-[#4C78F5] border-[#4C78F5]",
+    badge: "bg-[#4C78F5] text-white",
   };
 }
 
@@ -230,7 +230,7 @@ export default function SubscriberChangePlan() {
           <p className="mb-4 text-slate-500">No active subscription to change</p>
           <Link
             to="/subscription-subscribers"
-            className="font-semibold text-[#13538A] dark:text-indigo-400"
+            className="font-semibold text-[#4C78F5] dark:text-indigo-400"
           >
             Back to subscribers
           </Link>
@@ -246,7 +246,7 @@ export default function SubscriberChangePlan() {
       <div className="pb-28">
         <Link
           to="/subscription-subscribers"
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#13538A] dark:hover:text-indigo-400"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#4C78F5] dark:hover:text-indigo-400"
         >
           <FiArrowLeft size={14} />
           Back to subscribers
@@ -264,7 +264,7 @@ export default function SubscriberChangePlan() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-5 flex items-start gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#13538A]/10 text-[#13538A]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#4C78F5]/10 text-[#4C78F5]">
                 <FiRepeat size={18} />
               </span>
               <div>
@@ -307,7 +307,7 @@ export default function SubscriberChangePlan() {
                       }`}
                     >
                       {selected && (
-                        <span className="absolute right-2 top-2 text-[#13538A]">
+                        <span className="absolute right-2 top-2 text-[#4C78F5]">
                           <FiCheck size={14} />
                         </span>
                       )}
@@ -383,7 +383,7 @@ export default function SubscriberChangePlan() {
                 type="checkbox"
                 checked={generateInvoice}
                 onChange={(e) => setGenerateInvoice(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#13538A] focus:ring-[#13538A]"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#4C78F5] focus:ring-[#4C78F5]"
                 disabled={saving}
               />
               <span>
@@ -438,7 +438,7 @@ export default function SubscriberChangePlan() {
         </form>
       </div>
 
-      <div className="fixed right-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 px-4 py-3 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur-md left-0 lg:left-[90px] dark:border-slate-800 dark:bg-slate-950/95">
+      <div className="fixed right-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 px-4 py-3 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur-md left-0 lg:left-[84px] dark:border-slate-800 dark:bg-slate-950/95">
         <div className="mx-auto flex w-full max-w-(--breakpoint-2xl) flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-600 dark:text-slate-300">
             <span className="font-semibold text-slate-900 dark:text-white">

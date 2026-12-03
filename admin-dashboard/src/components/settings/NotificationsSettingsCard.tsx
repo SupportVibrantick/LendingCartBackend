@@ -81,12 +81,12 @@ const NotificationsSettingsCard = () => {
       {/* Header */}
       <div className="flex items-center gap-4 mb-8">
 
-        <div className="w-11 h-11 rounded-xl bg-[#13538A]/10 flex items-center justify-center">
-          <Bell className="w-5 h-5 text-[#13538A]" />
+        <div className="w-11 h-11 rounded-xl bg-[#4C78F5]/10 flex items-center justify-center">
+          <Bell className="w-5 h-5 text-[#4C78F5]" />
         </div>
 
         <div>
-          <h2 className="text-lg font-semibold text-[#13538A]">
+          <h2 className="text-lg font-semibold text-[#4C78F5]">
             Notifications Settings
           </h2>
 
@@ -231,7 +231,7 @@ const NotificationsSettingsCard = () => {
 
         <button
           onClick={saveSettings}
-          className="px-6 py-2 text-sm bg-[#13538A] text-white rounded-lg hover:bg-[#0f436e] transition shadow"
+          className="px-6 py-2 text-sm bg-[#4C78F5] text-white rounded-lg hover:bg-[#0f436e] transition shadow"
         >
           Save Changes
         </button>
@@ -248,7 +248,7 @@ const Input = ({ label, ...props }: any) => (
 
     <input
       {...props}
-      className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#13538A]"
+      className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#4C78F5]"
     />
   </div>
 );
@@ -259,7 +259,7 @@ const Select = ({ label, options, ...props }: any) => (
 
     <select
       {...props}
-      className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#13538A]"
+      className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#4C78F5]"
     >
       {options.map((o: string) => (
         <option key={o}>{o}</option>
@@ -277,7 +277,7 @@ const PasswordInput = ({ label, show, toggle, ...props }: any) => (
       <input
         type={show ? "text" : "password"}
         {...props}
-        className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 pr-10 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#13538A]"
+        className="w-full mt-1 text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 pr-10 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-[#4C78F5]"
       />
 
       <button
@@ -303,7 +303,7 @@ const Toggle = ({ label, desc, value, onChange }: any) => (
     <button
       onClick={onChange}
       className={`relative inline-flex h-6 w-11 items-center rounded-full transition
-      ${value ? "bg-[#13538A]" : "bg-gray-300 dark:bg-gray-600"}`}
+      ${value ? "bg-[#4C78F5]" : "bg-gray-300 dark:bg-gray-600"}`}
     >
       <span
         className={`inline-block h-4 w-4 transform rounded-full bg-white transition

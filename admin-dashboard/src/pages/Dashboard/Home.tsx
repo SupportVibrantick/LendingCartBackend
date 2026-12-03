@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import toast from "react-hot-toast";
 import {
   Activity,
   ArrowRight,
+  BadgeDollarSign,
   Building2,
+  CheckCircle2,
+  Clock3,
   FileText,
+  Landmark,
   MessageSquare,
   RefreshCw,
+  Send,
   Shield,
   TrendingUp,
   Users,
@@ -20,6 +25,7 @@ import LatestApplicationsTable from "../../components/ecommerce/LatestApplicatio
 import ApplicationPipelineChart from "../../components/dashboard/ApplicationPipelineChart";
 import PlatformActivityChart from "../../components/dashboard/PlatformActivityChart";
 import UserEcosystemChart from "../../components/dashboard/UserEcosystemChart";
+import ModuleAnalytics from "../../components/dashboard/ModuleAnalytics";
 import { adminFetch } from "../../lib/adminApi";
 import {
   formatChangePercent,
@@ -31,22 +37,90 @@ import {
   type MetricComparison,
 } from "../../lib/adminDashboardStats";
 
-const PERIOD_OPTIONS: { value: DashboardPeriod; label: string }[] = [
-  { value: "7d", label: "7D" },
-  { value: "30d", label: "30D" },
-  { value: "90d", label: "90D" },
-  { value: "12m", label: "12M" },
-];
+function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  action,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-500">
+          {eyebrow}
+        </p>
+        <h2 className="mt-1 text-[18px] font-semibold tracking-tight text-text-primary dark:text-white">
+          {title}
+        </h2>
+        <p className="mt-1 text-[13px] text-text-secondary">{description}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+const PERIOD_OPTIONS: { value: DashboardPeriod; label: string; short: string }[] =
+  [
+    { value: "7d", label: "Last 7 days", short: "7D" },
+    { value: "30d", label: "Last 30 days", short: "30D" },
+    { value: "90d", label: "Last 90 days", short: "90D" },
+    { value: "12m", label: "Last 12 months", short: "12M" },
+  ];
 
 const quickActions = [
-  { label: "Brokers", path: "/all-brokers-database", icon: Building2 },
-  { label: "Lenders", path: "/all-lenders-Organization", icon: Shield },
-  { label: "Pipeline", path: "/loan-pipeline", icon: TrendingUp },
-  { label: "Officers", path: "/all-loan-officers", icon: Users },
-  { label: "Clients", path: "/all-clients", icon: Users },
-  { label: "Reports", path: "/platform-reports", icon: FileText },
-  // { label: "Messages", path: "/all-communications", icon: MessageSquare },
-  { label: "Subs", path: "/all-subscriptions", icon: Wallet },
+  {
+    label: "Brokers",
+    path: "/all-brokers-database",
+    icon: Building2,
+    tone: "bg-sky-50 text-sky-600",
+  },
+  {
+    label: "Lenders",
+    path: "/all-lenders-Organization",
+    icon: Shield,
+    tone: "bg-teal-50 text-teal-700",
+  },
+  {
+    label: "Pipeline",
+    path: "/loan-pipeline",
+    icon: TrendingUp,
+    tone: "bg-indigo-50 text-indigo-600",
+  },
+  {
+    label: "Officers",
+    path: "/all-loan-officers",
+    icon: Users,
+    tone: "bg-violet-50 text-violet-600",
+  },
+  {
+    label: "Clients",
+    path: "/all-clients",
+    icon: Users,
+    tone: "bg-rose-50 text-rose-600",
+  },
+  {
+    label: "Reports",
+    path: "/platform-reports",
+    icon: FileText,
+    tone: "bg-amber-50 text-amber-600",
+  },
+  {
+    label: "Contacts",
+    path: "/all-landing-pages-leads",
+    icon: MessageSquare,
+    tone: "bg-cyan-50 text-cyan-700",
+  },
+  {
+    label: "Subscriptions",
+    path: "/all-subscriptions",
+    icon: Wallet,
+    tone: "bg-emerald-50 text-emerald-600",
+  },
 ];
 
 function getAdminFirstName() {
@@ -104,12 +178,12 @@ function ComparisonBadge({ comparison }: { comparison?: MetricComparison }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
+      className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
         positive
           ? "bg-emerald-50 text-emerald-700"
           : negative
             ? "bg-rose-50 text-rose-700"
-            : "bg-slate-100 text-slate-600"
+            : "bg-slate-100 text-slate-500"
       }`}
     >
       {label}
@@ -152,106 +226,127 @@ export default function Home() {
   const analytics = stats?.analytics;
   const brokerCount = orgCount(stats?.organizations?.breakdown, "BROKER");
   const lenderCount = orgCount(stats?.organizations?.breakdown, "LENDER");
+  const periodLabel =
+    PERIOD_OPTIONS.find((option) => option.value === period)?.label.toLowerCase() ||
+    "this period";
 
   const periodKpis = [
     {
-      key: "totalApplications",
+      key: "totalApplications" as const,
       label: "Applications",
       value: analytics?.totalApplications ?? 0,
       icon: FileText,
-      tone: "text-[#13538A] bg-[#13538A]/10",
+      iconWrap: "bg-brand-50 text-brand-600",
       isCurrency: false,
     },
     {
-      key: "totalSubmitted",
+      key: "totalSubmitted" as const,
       label: "Submitted",
       value: analytics?.totalSubmitted ?? 0,
-      icon: Activity,
-      tone: "text-sky-600 bg-sky-50",
+      icon: Send,
+      iconWrap: "bg-sky-50 text-sky-600",
       isCurrency: false,
     },
     {
-      key: "totalInReview",
+      key: "totalInReview" as const,
       label: "In Review",
       value: analytics?.totalInReview ?? 0,
-      icon: TrendingUp,
-      tone: "text-amber-600 bg-amber-50",
+      icon: Clock3,
+      iconWrap: "bg-indigo-50 text-indigo-600",
       isCurrency: false,
     },
     {
-      key: "totalApproved",
+      key: "totalApproved" as const,
       label: "Approved",
       value: analytics?.totalApproved ?? 0,
-      icon: Shield,
-      tone: "text-emerald-600 bg-emerald-50",
+      icon: CheckCircle2,
+      iconWrap: "bg-emerald-50 text-emerald-600",
       isCurrency: false,
     },
     {
-      key: "totalFunded",
+      key: "totalFunded" as const,
       label: "Funded",
       value: analytics?.totalFunded ?? 0,
-      icon: Wallet,
-      tone: "text-violet-600 bg-violet-50",
+      icon: Landmark,
+      iconWrap: "bg-teal-50 text-teal-700",
       isCurrency: false,
     },
     {
-      key: "totalVolumeFunded",
+      key: "totalVolumeFunded" as const,
       label: "Funded Volume",
       value: analytics?.totalVolumeFunded ?? 0,
-      icon: Building2,
-      tone: "text-teal-700 bg-teal-50",
+      icon: BadgeDollarSign,
+      iconWrap: "bg-violet-50 text-violet-600",
       isCurrency: true,
     },
-  ] as const;
+  ];
 
   const ecosystemCards = [
     {
       label: "Brokers",
       value: brokerCount,
       icon: Building2,
-      accent: "text-blue-600 bg-blue-500/10",
+      accent: "bg-sky-50 text-sky-600",
     },
     {
       label: "Lenders",
       value: lenderCount,
       icon: Shield,
-      accent: "text-emerald-600 bg-emerald-500/10",
+      accent: "bg-emerald-50 text-emerald-600",
     },
     {
       label: "Loan Officers",
       value: stats?.users?.loanOfficers ?? 0,
       icon: Users,
-      accent: "text-violet-600 bg-violet-500/10",
+      accent: "bg-violet-50 text-violet-600",
     },
     {
       label: "Co-Brokers",
       value: stats?.users?.subBrokers ?? 0,
       icon: Users,
-      accent: "text-amber-600 bg-amber-500/10",
+      accent: "bg-amber-50 text-amber-600",
     },
     {
       label: "Clients",
       value: stats?.clients?.total ?? 0,
       icon: Users,
-      accent: "text-cyan-600 bg-cyan-500/10",
+      accent: "bg-cyan-50 text-cyan-700",
     },
     {
       label: "All Apps",
       value: stats?.applications?.total ?? 0,
       icon: Activity,
-      accent: "text-indigo-600 bg-indigo-500/10",
+      accent: "bg-brand-50 text-brand-600",
     },
     {
       label: "Products",
       value: stats?.lenders?.products ?? 0,
       icon: FileText,
-      accent: "text-rose-600 bg-rose-500/10",
+      accent: "bg-rose-50 text-rose-600",
     },
     {
       label: "Conversations",
       value: stats?.conversations?.total ?? 0,
       icon: MessageSquare,
-      accent: "text-fuchsia-600 bg-fuchsia-500/10",
+      accent: "bg-fuchsia-50 text-fuchsia-600",
+    },
+  ];
+
+  const conversionRates = [
+    {
+      label: "Submission rate",
+      value: analytics?.conversion?.submissionRate ?? 0,
+      hint: "Created to submitted",
+    },
+    {
+      label: "Approval rate",
+      value: analytics?.conversion?.approvalRate ?? 0,
+      hint: "Submitted to approved",
+    },
+    {
+      label: "Funding rate",
+      value: analytics?.conversion?.fundingRate ?? 0,
+      hint: "Approved to funded",
     },
   ];
 
@@ -262,36 +357,35 @@ export default function Home() {
         description="Platform-wide visibility and control for Loan Automation administrators."
       />
 
-      <div className="space-y-4">
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#13538A] via-[#1a6aad] to-[#5D28A8] px-4 py-4 text-white shadow-lg sm:px-5 sm:py-5 dark:border-slate-800">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
-                Platform Admin
-              </p>
-              <h1 className="mt-1 truncate text-xl font-semibold text-white sm:text-2xl">
+      <div className="space-y-5">
+        <section className="rounded-2xl border border-border bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="text-sm font-medium text-brand-500">
                 {greeting}, {firstName}
+              </p>
+              <h1 className="mt-1 text-[24px] font-semibold tracking-tight text-text-primary dark:text-white">
+                Platform overview
               </h1>
-              <p className="mt-0.5 text-sm text-white/80">
-                Live platform analytics ·{" "}
-                {PERIOD_OPTIONS.find((p) => p.value === period)?.label} window
+              <p className="mt-1 text-[13px] text-text-secondary">
+                Live platform analytics for {periodLabel}.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg border border-white/20 bg-white/10 p-0.5 backdrop-blur-sm">
+              <div className="inline-flex rounded-full bg-surface p-1 ring-1 ring-border dark:bg-slate-800 dark:ring-slate-700">
                 {PERIOD_OPTIONS.map((option) => (
                   <button
                     key={option.value}
                     type="button"
                     onClick={() => setPeriod(option.value)}
-                    className={`rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
                       period === option.value
-                        ? "bg-white text-[#13538A] shadow-sm"
-                        : "text-white/80 hover:bg-white/10 hover:text-white"
+                        ? "bg-brand-500 text-white"
+                        : "text-text-secondary hover:text-text-primary dark:text-slate-300"
                     }`}
                   >
-                    {option.label}
+                    {option.short}
                   </button>
                 ))}
               </div>
@@ -299,32 +393,38 @@ export default function Home() {
                 type="button"
                 onClick={load}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
+                title="Refresh"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-white text-text-secondary transition hover:bg-surface disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
               >
                 <RefreshCw
-                  className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
                 />
-                Refresh
               </button>
               <Link
                 to="/platform-reports"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#13538A] transition hover:bg-white/90"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
               >
-                Full Reports
-                <ArrowRight className="h-3.5 w-3.5" />
+                Full reports
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-0.5">
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-8">
             {quickActions.map((action) => (
               <Link
                 key={action.path}
                 to={action.path}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20"
+                className="group flex items-center gap-2.5 rounded-xl border border-border bg-surface px-3 py-2.5 transition hover:border-brand-200 hover:bg-white dark:border-slate-700 dark:bg-slate-800/80"
               >
-                <action.icon className="h-3.5 w-3.5" />
-                {action.label}
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${action.tone}`}
+                >
+                  <action.icon className="h-4 w-4" />
+                </span>
+                <span className="truncate text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                  {action.label}
+                </span>
               </Link>
             ))}
           </div>
@@ -346,130 +446,166 @@ export default function Home() {
           </div>
         ) : null}
 
-        {/* Period KPIs */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-          {periodKpis.map(({ key, label, value, icon: Icon, tone, isCurrency }) => (
-            <div
-              key={key}
-              className="rounded-xl border border-slate-200 border-l-4 border-l-[#13538A] bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-              style={{
-                borderLeftColor: tone.includes("sky")
-                  ? "#0EA5E9"
-                  : tone.includes("amber")
-                    ? "#F59E0B"
-                    : tone.includes("emerald")
-                      ? "#10B981"
-                      : tone.includes("violet")
-                        ? "#8B5CF6"
-                        : tone.includes("teal")
-                          ? "#0D9488"
-                          : "#13538A",
-              }}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className={`inline-flex rounded-lg p-2 ${tone}`}>
-                  <Icon className="h-4 w-4" />
-                </div>
-                <ComparisonBadge comparison={analytics?.comparison?.[key]} />
-              </div>
-              <p className="mt-2 text-[11px] uppercase tracking-wide text-slate-500">
-                {label}
-              </p>
-              <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-white">
-                {loading
-                  ? "—"
-                  : isCurrency
-                    ? formatCompactCurrency(value)
-                    : formatCompactCount(value)}
-              </p>
-            </div>
-          ))}
-        </div>
+        <section className="space-y-4">
+          <SectionHeader
+            eyebrow="Pipeline"
+            title="Application performance"
+            description="Volume, conversion, and status movement across the platform."
+            action={
+              <Link
+                to="/loan-pipeline"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand-500 hover:underline"
+              >
+                Open pipeline
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
 
-        {/* Conversion strip */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {[
-            {
-              label: "Submission rate",
-              value: analytics?.conversion?.submissionRate ?? 0,
-              hint: "Created → submitted",
-            },
-            {
-              label: "Approval rate",
-              value: analytics?.conversion?.approvalRate ?? 0,
-              hint: "Submitted → approved",
-            },
-            {
-              label: "Funding rate",
-              value: analytics?.conversion?.fundingRate ?? 0,
-              hint: "Approved → funded",
-            },
-          ].map((item) => (
-            <div
-              key={item.label}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-            >
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                {item.label}
-              </p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">
-                {loading ? "—" : `${item.value}%`}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-500">{item.hint}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Charts */}
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-12 xl:col-span-8">
-            <StatisticsChart analytics={analytics} loading={loading} />
-          </div>
-          <div className="col-span-12 xl:col-span-4">
-            <ApplicationsDonutChart analytics={analytics} loading={loading} />
-          </div>
-
-          <div className="col-span-12 md:col-span-6 xl:col-span-4">
-            <PlatformActivityChart analytics={analytics} loading={loading} />
-          </div>
-          <div className="col-span-12 md:col-span-6 xl:col-span-4">
-            <UserEcosystemChart stats={stats} loading={loading} />
-          </div>
-          <div className="col-span-12 xl:col-span-4">
-            <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#13538A]">
-                Ecosystem snapshot
-              </p>
-              <h3 className="mt-0.5 text-lg font-semibold text-slate-900 dark:text-white">
-                Platform inventory
-              </h3>
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                {ecosystemCards.map(({ label, value, icon: Icon, accent }) => (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+            {loading
+              ? Array.from({ length: 6 }).map((_, index) => (
                   <div
-                    key={label}
-                    className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40"
+                    key={index}
+                    className="rounded-2xl border border-border bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
                   >
-                    <div className={`mb-1.5 inline-flex rounded-md p-1.5 ${accent}`}>
-                      <Icon className="h-3.5 w-3.5" />
+                    <div className="animate-pulse space-y-3">
+                      <div className="h-3 w-20 rounded bg-surface dark:bg-slate-800" />
+                      <div className="h-7 w-14 rounded bg-surface dark:bg-slate-800" />
                     </div>
-                    <p className="text-[10px] uppercase tracking-wide text-slate-500">
-                      {label}
-                    </p>
-                    <p className="text-lg font-semibold text-slate-900 dark:text-white">
-                      {loading ? "—" : formatCompactCount(value)}
-                    </p>
                   </div>
-                ))}
+                ))
+              : periodKpis.map(
+                  ({ key, label, value, icon: Icon, iconWrap, isCurrency }) => (
+                    <Link
+                      key={key}
+                      to="/loan-pipeline"
+                      className="rounded-2xl border border-border bg-white p-4 transition hover:border-brand-200 dark:border-slate-800 dark:bg-slate-900"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                              {label}
+                            </p>
+                            <ComparisonBadge
+                              comparison={analytics?.comparison?.[key]}
+                            />
+                          </div>
+                          <p className="mt-2 text-[28px] font-bold leading-none tracking-tight text-text-primary dark:text-white">
+                            {isCurrency
+                              ? formatCompactCurrency(value)
+                              : formatCompactCount(value)}
+                          </p>
+                        </div>
+                        <span
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconWrap}`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                      </div>
+                    </Link>
+                  ),
+                )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {conversionRates.map((item) => (
+              <div
+                key={item.label}
+                className="rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                  {item.label}
+                </p>
+                <p className="mt-2 text-[28px] font-bold leading-none tracking-tight text-text-primary dark:text-white">
+                  {loading ? "—" : `${item.value}%`}
+                </p>
+                <p className="mt-2 text-[13px] text-text-secondary">{item.hint}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-12 gap-4">
+            <div className="col-span-12 xl:col-span-8">
+              <StatisticsChart analytics={analytics} loading={loading} />
+            </div>
+            <div className="col-span-12 xl:col-span-4">
+              <ApplicationsDonutChart analytics={analytics} loading={loading} />
+            </div>
+            <div className="col-span-12 md:col-span-6 xl:col-span-4">
+              <PlatformActivityChart analytics={analytics} loading={loading} />
+            </div>
+            <div className="col-span-12 md:col-span-6 xl:col-span-4">
+              <UserEcosystemChart stats={stats} loading={loading} />
+            </div>
+            <div className="col-span-12 xl:col-span-4">
+              <div className="flex h-full flex-col rounded-2xl border border-border bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+                <h3 className="text-[16px] font-semibold leading-tight text-text-primary dark:text-white">
+                  Platform inventory
+                </h3>
+                <p className="mt-1 text-[13px] text-text-secondary">
+                  Organizations, users, and products
+                </p>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {ecosystemCards.map(({ label, value, icon: Icon, accent }) => (
+                    <div
+                      key={label}
+                      className="rounded-xl border border-border bg-surface px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/60"
+                    >
+                      <div
+                        className={`mb-1.5 inline-flex rounded-lg p-1.5 ${accent}`}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                      </div>
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-text-secondary">
+                        {label}
+                      </p>
+                      <p className="text-lg font-semibold text-text-primary dark:text-white">
+                        {loading ? "—" : formatCompactCount(value)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
+            <div className="col-span-12">
+              <ApplicationPipelineChart analytics={analytics} loading={loading} />
+            </div>
           </div>
+        </section>
 
-          <div className="col-span-12">
-            <ApplicationPipelineChart analytics={analytics} loading={loading} />
-          </div>
-        </div>
+        <section className="space-y-4">
+          <SectionHeader
+            eyebrow="Insights"
+            title="Platform analytics"
+            description="Growth, activity, and revenue across every area of the platform."
+          />
+          <ModuleAnalytics
+            stats={stats}
+            period={period}
+            periodLabel={periodLabel}
+            statsLoading={loading}
+          />
+        </section>
 
-        <LatestApplicationsTable />
+        <section className="space-y-4">
+          <SectionHeader
+            eyebrow="Pipeline"
+            title="Recent applications"
+            description="Latest files moving through your platform pipeline."
+            action={
+              <Link
+                to="/loan-pipeline"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-brand-500 hover:underline"
+              >
+                View all
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
+          <LatestApplicationsTable showToolbar={false} />
+        </section>
       </div>
     </>
   );

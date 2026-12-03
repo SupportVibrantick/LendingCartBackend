@@ -123,7 +123,7 @@ function contactInputClass(hasError?: boolean) {
   return `w-full rounded-lg border px-3 py-2 text-xs outline-none dark:bg-slate-900 ${
     hasError
       ? "border-red-400 focus:border-red-500 dark:border-red-500"
-      : "border-slate-200 focus:border-[#13538A] dark:border-slate-700"
+      : "border-slate-200 focus:border-[#4C78F5] dark:border-slate-700"
   }`;
 }
 
@@ -244,7 +244,7 @@ function formatOverviewWebsite(url?: string | null) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-[#13538A] hover:underline break-all dark:text-indigo-400"
+      className="text-[#4C78F5] hover:underline break-all dark:text-indigo-400"
     >
       {display}
     </a>
@@ -309,7 +309,7 @@ function OverviewSection({
 }) {
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="h-1 bg-gradient-to-r from-[#13538A] via-[#18B6B4] to-emerald-400 opacity-80" />
+      <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80" />
       <div className="p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -1518,7 +1518,7 @@ export default function BrokerDetailPage() {
     return (
       <div className="px-6 py-20 text-center">
         <p className="text-slate-500 mb-4">Broker not found</p>
-        <Link to="/all-brokers-database" className="text-[#13538A] font-semibold">
+        <Link to="/all-brokers-database" className="text-[#4C78F5] font-semibold">
           Back to brokers
         </Link>
       </div>
@@ -1545,11 +1545,11 @@ export default function BrokerDetailPage() {
             key={stat.label}
             type="button"
             onClick={() => setActiveTab(stat.tab)}
-            className="rounded-xl border border-slate-200 bg-white p-3 text-left transition-colors hover:border-[#13538A]/40 hover:bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 dark:hover:bg-slate-800/50"
+            className="rounded-xl border border-slate-200 bg-white p-3 text-left transition-colors hover:border-[#4C78F5]/40 hover:bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 dark:hover:bg-slate-800/50"
           >
             <div className="mb-2 flex items-center justify-between text-slate-400">
               {stat.icon}
-              <span className="text-lg font-bold leading-none text-[#13538A] dark:text-indigo-400">
+              <span className="text-lg font-bold leading-none text-[#4C78F5] dark:text-indigo-400">
                 {stat.value}
               </span>
             </div>
@@ -1560,7 +1560,7 @@ export default function BrokerDetailPage() {
 
       <OverviewSection
         title="Broker Details"
-        icon={<Building2 size={14} className="text-[#13538A]" />}
+        icon={<Building2 size={14} className="text-[#4C78F5]" />}
         action={
           <div className="flex items-center gap-2">
             <button
@@ -1575,7 +1575,7 @@ export default function BrokerDetailPage() {
               type="button"
               onClick={handleChangeBrokerStatus}
               disabled={statusUpdating}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#13538A] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#0f426d] disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#4C78F5] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#4C78F5] disabled:opacity-60"
             >
               {statusUpdating ? "Updating..." : "Change status"}
             </button>
@@ -1590,7 +1590,7 @@ export default function BrokerDetailPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          <OverviewSubsection label="Organization" accent="bg-[#13538A]" />
+          <OverviewSubsection label="Organization" accent="bg-[#4C78F5]" />
           <DetailCell label="Organization name" value={resolveBrokerOrganizationName(broker)} />
           <DetailCell
             label="Organization email"
@@ -1718,7 +1718,7 @@ export default function BrokerDetailPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <OverviewSection
           title="White Label"
-          icon={<Building2 size={14} className="text-[#13538A]" />}
+          icon={<Building2 size={14} className="text-[#4C78F5]" />}
         >
           {!whiteLabel ? (
             <p className="text-xs text-slate-500">White-label branding is not configured.</p>
@@ -1749,7 +1749,7 @@ export default function BrokerDetailPage() {
 
         <OverviewSection
           title="Affiliate Links"
-          icon={<ExternalLink size={14} className="text-[#13538A]" />}
+          icon={<ExternalLink size={14} className="text-[#4C78F5]" />}
         >
           {affiliateLinks.length === 0 ? (
             <p className="text-xs text-slate-500">No affiliate links created for this broker.</p>
@@ -1790,7 +1790,7 @@ export default function BrokerDetailPage() {
         <button
           type="button"
           onClick={openCreateContactModal}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#13538A] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0f426d]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5]"
         >
           <Plus size={13} />
           Add Contact
@@ -1805,7 +1805,7 @@ export default function BrokerDetailPage() {
             value={contactSearch}
             onChange={(e) => setContactSearch(e.target.value)}
             placeholder="Search name, email, company..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#13538A] dark:border-slate-700 dark:bg-slate-900"
+            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
           />
         </div>
         <p className="text-[10px] text-slate-400">
@@ -1935,7 +1935,7 @@ export default function BrokerDetailPage() {
           <button
             type="button"
             onClick={() => openLoActivity()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#13538A]/30 bg-[#13538A]/5 px-3 py-1.5 text-[11px] font-semibold text-[#13538A] transition hover:bg-[#13538A]/10"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#4C78F5]/30 bg-[#4C78F5]/5 px-3 py-1.5 text-[11px] font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5]/10"
           >
             <Activity size={13} />
             LO Activity
@@ -1943,7 +1943,7 @@ export default function BrokerDetailPage() {
           <button
             type="button"
             onClick={openCreateLoModal}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#13538A] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0f426d]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5]"
           >
             <Plus size={13} />
             Add Loan Officer
@@ -1959,7 +1959,7 @@ export default function BrokerDetailPage() {
             value={loSearch}
             onChange={(e) => setLoSearch(e.target.value)}
             placeholder="Search name or email..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#13538A] dark:border-slate-700 dark:bg-slate-900"
+            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
           />
         </div>
         <p className="text-[10px] text-slate-400">
@@ -1996,7 +1996,7 @@ export default function BrokerDetailPage() {
                     className="px-3 py-2.5 whitespace-nowrap"
                     title="Click a deal count to view applications"
                   >
-                    <span className="inline-flex items-center gap-1 text-[#13538A]">
+                    <span className="inline-flex items-center gap-1 text-[#4C78F5]">
                       Deals
                       <ExternalLink size={10} className="opacity-80" />
                     </span>
@@ -2032,7 +2032,7 @@ export default function BrokerDetailPage() {
                         title="View assigned applications"
                         className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition hover:shadow-sm ${
                           (row.assignedDeals ?? 0) > 0
-                            ? "border-[#13538A]/30 bg-[#13538A]/8 text-[#13538A] hover:border-[#13538A]/50 hover:bg-[#13538A]/12"
+                            ? "border-[#4C78F5]/30 bg-[#4C78F5]/8 text-[#4C78F5] hover:border-[#4C78F5]/50 hover:bg-[#4C78F5]/12"
                             : "border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
                         }`}
                       >
@@ -2124,7 +2124,7 @@ export default function BrokerDetailPage() {
         <button
           type="button"
           onClick={openCreateSbModal}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#13538A] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0f426d]"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5]"
         >
           <Plus size={13} />
           Add Co broker
@@ -2139,7 +2139,7 @@ export default function BrokerDetailPage() {
             value={sbSearch}
             onChange={(e) => setSbSearch(e.target.value)}
             placeholder="Search name or email..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#13538A] dark:border-slate-700 dark:bg-slate-900"
+            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
           />
         </div>
         <p className="text-[10px] text-slate-400">
@@ -2288,7 +2288,7 @@ export default function BrokerDetailPage() {
             value={clientSearch}
             onChange={(e) => setClientSearch(e.target.value)}
             placeholder="Search name or email..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#13538A] dark:border-slate-700 dark:bg-slate-900"
+            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
           />
         </div>
         <p className="text-[10px] text-slate-400">
@@ -2436,7 +2436,7 @@ export default function BrokerDetailPage() {
         <button
           type="button"
           onClick={() => setAssignLenderOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#13538A] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#0f426d]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5]"
         >
           <Plus size={13} />
           Assign Lender
@@ -2451,7 +2451,7 @@ export default function BrokerDetailPage() {
             value={lenderSearch}
             onChange={(e) => setLenderSearch(e.target.value)}
             placeholder="Search lender name or email..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#13538A] dark:border-slate-700 dark:bg-slate-900"
+            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
           />
         </div>
         <p className="text-[10px] text-slate-400">
@@ -2572,11 +2572,11 @@ export default function BrokerDetailPage() {
           View all loan applications submitted for this broker organization.
         </p>
         {appTotalAmount > 0 ? (
-          <div className="rounded-lg border border-[#13538A]/20 bg-[#13538A]/5 px-3 py-1.5">
-            <p className="text-[9px] font-semibold uppercase tracking-wide text-[#13538A]/70">
+          <div className="rounded-lg border border-[#4C78F5]/20 bg-[#4C78F5]/5 px-3 py-1.5">
+            <p className="text-[9px] font-semibold uppercase tracking-wide text-[#4C78F5]/70">
               Total requested amount
             </p>
-            <p className="text-sm font-bold text-[#13538A]">${appTotalAmount.toLocaleString()}</p>
+            <p className="text-sm font-bold text-[#4C78F5]">${appTotalAmount.toLocaleString()}</p>
           </div>
         ) : null}
       </div>
@@ -2589,7 +2589,7 @@ export default function BrokerDetailPage() {
             value={appSearch}
             onChange={(e) => setAppSearch(e.target.value)}
             placeholder="Search application #, borrower, product, status..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#13538A] dark:border-slate-700 dark:bg-slate-900"
+            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
           />
         </div>
         <p className="text-[10px] text-slate-400">
@@ -2641,7 +2641,7 @@ export default function BrokerDetailPage() {
                         className="group text-left"
                         title="View application details"
                       >
-                        <p className="inline-flex items-center gap-1 font-semibold text-[#13538A] group-hover:underline">
+                        <p className="inline-flex items-center gap-1 font-semibold text-[#4C78F5] group-hover:underline">
                           {row.applicationNumber || row.applicationId}
                           <ExternalLink size={11} className="opacity-70" />
                         </p>
@@ -2738,7 +2738,7 @@ export default function BrokerDetailPage() {
           </h2>
           <p className="text-lg font-bold">{sub.package.name}</p>
           <p className="text-xs text-slate-500 mt-1">{sub.package.code}</p>
-          <p className="mt-3 text-2xl font-extrabold text-[#13538A]">
+          <p className="mt-3 text-2xl font-extrabold text-[#4C78F5]">
             {formatPrice(price)}
             <span className="text-xs font-normal text-slate-500 ml-1">
               / {sub.billingCycle === "YEARLY" ? "year" : "month"}
@@ -2823,7 +2823,7 @@ export default function BrokerDetailPage() {
       <div className="px-4 sm:px-6 py-6 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
         <Link
           to="/all-brokers-database"
-          className="inline-flex items-center gap-2 text-xs text-slate-500 hover:text-[#13538A] mb-4"
+          className="inline-flex items-center gap-2 text-xs text-slate-500 hover:text-[#4C78F5] mb-4"
         >
           <ArrowLeft size={13} />
           Back to brokers
@@ -2838,7 +2838,7 @@ export default function BrokerDetailPage() {
               <p className="text-[10px] font-semibold uppercase tracking-wider text-[#18B6B4] mb-0.5">
                 Broker Organization
               </p>
-              <h1 className="text-xl font-bold text-[#13538A] dark:text-indigo-400">
+              <h1 className="text-xl font-bold text-[#4C78F5] dark:text-indigo-400">
                 {resolveBrokerOrganizationName(broker)}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -2888,7 +2888,7 @@ export default function BrokerDetailPage() {
                   onClick={() => setActiveTab(tab.key)}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all ${
                     isActive
-                      ? "bg-[#13538A] text-white ring-1 ring-[#13538A]/20"
+                      ? "bg-[#4C78F5] text-white ring-1 ring-[#4C78F5]/20"
                       : "text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                   }`}
                 >
@@ -2950,7 +2950,7 @@ export default function BrokerDetailPage() {
                 }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#13538A]" />
+                <Eye size={13} className="text-[#4C78F5]" />
                 View details
               </button>
               <button
@@ -3035,7 +3035,7 @@ export default function BrokerDetailPage() {
                 }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#13538A]" />
+                <Eye size={13} className="text-[#4C78F5]" />
                 View details
               </button>
               <button
@@ -3132,7 +3132,7 @@ export default function BrokerDetailPage() {
                 }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#13538A]" />
+                <Eye size={13} className="text-[#4C78F5]" />
                 View details
               </button>
               <button
@@ -3216,7 +3216,7 @@ export default function BrokerDetailPage() {
                 }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#13538A]" />
+                <Eye size={13} className="text-[#4C78F5]" />
                 View details
               </button>
               <button
@@ -3284,7 +3284,7 @@ export default function BrokerDetailPage() {
                 }}
                 className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#13538A]" />
+                <Eye size={13} className="text-[#4C78F5]" />
                 View details
               </button>
               <button
@@ -3674,7 +3674,7 @@ export default function BrokerDetailPage() {
                 <button
                   type="submit"
                   disabled={contactSaving}
-                  className="rounded-lg bg-[#13538A] px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                  className="rounded-lg bg-[#4C78F5] px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
                 >
                   {contactSaving
                     ? "Saving..."

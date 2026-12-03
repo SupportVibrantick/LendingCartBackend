@@ -50,7 +50,7 @@ import { getPackageCodeLabel } from "../../lib/packageDisplay";
 const MENU_WIDTH = 176;
 
 const flatPrimaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#13538A] px-4 text-sm font-semibold text-white transition hover:bg-[#0f4470] disabled:opacity-60";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-4 text-sm font-semibold text-white transition hover:bg-[#0f4470] disabled:opacity-60";
 const flatSecondaryBtn =
   "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
 
@@ -71,9 +71,9 @@ function packageTierTone(code?: string | null) {
     };
   }
   return {
-    ring: "ring-[#13538A] border-[#13538A]",
-    badge: "bg-[#13538A] text-white",
-    soft: "bg-[#13538A]/10 text-[#13538A]",
+    ring: "ring-[#4C78F5] border-[#4C78F5]",
+    badge: "bg-[#4C78F5] text-white",
+    soft: "bg-[#4C78F5]/10 text-[#4C78F5]",
   };
 }
 
@@ -325,7 +325,7 @@ export default function SubscriptionSubscribers() {
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#13538A]/10 text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-300">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300">
               <FiUsers size={18} />
             </span>
             <div className="min-w-0">
@@ -487,7 +487,7 @@ export default function SubscriptionSubscribers() {
                     >
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#13538A]/10 text-xs font-bold text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-300">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-xs font-bold text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300">
                             {initial}
                           </span>
                           <div className="min-w-0">
@@ -589,7 +589,7 @@ export default function SubscriptionSubscribers() {
               }}
               className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              <FiFileText size={14} className="text-[#13538A]" />
+              <FiFileText size={14} className="text-[#4C78F5]" />
               Details
             </button>
             <button
@@ -623,7 +623,7 @@ export default function SubscriptionSubscribers() {
                   setOpenMenuId(null);
                   openChangePlan(activeMenuRow);
                 }}
-                className="flex w-full items-center gap-2 border-t border-slate-100 px-3 py-2.5 text-left text-sm font-medium text-[#13538A] transition hover:bg-[#13538A]/5 dark:border-slate-800 dark:text-[#5BA3D9] dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 border-t border-slate-100 px-3 py-2.5 text-left text-sm font-medium text-[#4C78F5] transition hover:bg-[#4C78F5]/5 dark:border-slate-800 dark:text-[#5BA3D9] dark:hover:bg-slate-800"
               >
                 <FiRepeat size={14} />
                 Change plan
@@ -653,7 +653,7 @@ export default function SubscriptionSubscribers() {
             onSubmit={handleAssign}
             className="relative flex max-h-[min(920px,92vh)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
           >
-            <div className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-br from-[#0B3A63] via-[#13538A] to-[#18B6B4] px-6 py-5 text-white dark:border-slate-800">
+            <div className="relative overflow-hidden border-b border-slate-100 bg-gradient-to-br from-[#0B3A63] via-[#4C78F5] to-[#18B6B4] px-6 py-5 text-white dark:border-slate-800">
               <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" />
               <div className="pointer-events-none absolute -bottom-12 right-10 h-28 w-28 rounded-full bg-white/10" />
               <div className="relative flex items-start justify-between gap-3">
@@ -770,7 +770,7 @@ export default function SubscriptionSubscribers() {
                         onClick={() => setAssignForm((f) => ({ ...f, billingCycle: cycle }))}
                         className={`rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
                           active
-                            ? "bg-white text-[#13538A] dark:bg-slate-900 dark:text-[#5BA3D9]"
+                            ? "bg-white text-[#4C78F5] dark:bg-slate-900 dark:text-[#5BA3D9]"
                             : "text-slate-500 hover:text-slate-700 dark:text-slate-400"
                         }`}
                       >
@@ -831,7 +831,7 @@ export default function SubscriptionSubscribers() {
                   onChange={(e) =>
                     setAssignForm((f) => ({ ...f, generateInvoice: e.target.checked }))
                   }
-                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#13538A] focus:ring-[#13538A]"
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#4C78F5] focus:ring-[#4C78F5]"
                 />
                 <span>
                   <span className="block text-sm font-medium text-slate-800 dark:text-slate-100">

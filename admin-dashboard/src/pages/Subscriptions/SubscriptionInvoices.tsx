@@ -142,7 +142,7 @@ export default function SubscriptionInvoices() {
       value: formatPrice(pageStats.pendingAmount),
       hint: null,
       icon: <FiDollarSign size={18} />,
-      tone: "bg-[#13538A]/10 text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-300",
+      tone: "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300",
       hintTone: "",
     },
     {
@@ -327,11 +327,11 @@ export default function SubscriptionInvoices() {
                             }
                             className="flex items-center gap-3 text-left transition hover:opacity-90"
                           >
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#13538A]/10 text-xs font-bold text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-300">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-xs font-bold text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300">
                               {initial}
                             </span>
                             <span className="min-w-0">
-                              <span className="block truncate font-semibold text-[#13538A] dark:text-indigo-300">
+                              <span className="block truncate font-semibold text-[#4C78F5] dark:text-indigo-300">
                                 {inv.organization.name}
                               </span>
                             </span>

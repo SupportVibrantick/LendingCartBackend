@@ -48,22 +48,22 @@ const TIER_STYLES: Record<
     border: "border-slate-200 dark:border-slate-700",
     badge: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
     price: "text-slate-900 dark:text-white",
-    accent: "border-t-[#13538A]",
-    icon: "bg-slate-100 text-[#13538A] dark:bg-slate-800 dark:text-indigo-300",
+    accent: "border-t-[#4C78F5]",
+    icon: "bg-slate-100 text-[#4C78F5] dark:bg-slate-800 dark:text-indigo-300",
   },
   STARTER: {
     border: "border-slate-200 dark:border-slate-700",
     badge: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
     price: "text-slate-900 dark:text-white",
-    accent: "border-t-[#13538A]",
-    icon: "bg-slate-100 text-[#13538A] dark:bg-slate-800 dark:text-indigo-300",
+    accent: "border-t-[#4C78F5]",
+    icon: "bg-slate-100 text-[#4C78F5] dark:bg-slate-800 dark:text-indigo-300",
   },
   PRO: {
-    border: "border-[#13538A]/35 dark:border-indigo-500/40",
-    badge: "bg-[#13538A]/10 text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-300",
-    price: "text-[#13538A] dark:text-indigo-300",
-    accent: "border-t-[#13538A]",
-    icon: "bg-[#13538A]/10 text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-300",
+    border: "border-[#4C78F5]/35 dark:border-indigo-500/40",
+    badge: "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300",
+    price: "text-[#4C78F5] dark:text-indigo-300",
+    accent: "border-t-[#4C78F5]",
+    icon: "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300",
   },
   ELITE: {
     border: "border-amber-300/60 dark:border-amber-500/35",
@@ -133,7 +133,7 @@ function BillingCycleToggle({
         onClick={() => onChange("YEARLY")}
         className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
           value === "YEARLY"
-            ? "bg-[#13538A] text-white dark:bg-indigo-600"
+            ? "bg-[#4C78F5] text-white dark:bg-indigo-600"
             : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
         }`}
       >
@@ -255,7 +255,7 @@ function FeatureList({
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="mt-3 text-xs font-semibold text-[#13538A] hover:underline dark:text-indigo-400"
+          className="mt-3 text-xs font-semibold text-[#4C78F5] hover:underline dark:text-indigo-400"
         >
           {expanded ? "Show less" : `Show ${hiddenCount} more features`}
         </button>
@@ -382,7 +382,7 @@ const AllSubscriptions = () => {
           title: "Update failed",
           text: json.message || "Status update failed",
           icon: "error",
-          confirmButtonColor: "#13538A",
+          confirmButtonColor: "#4C78F5",
         });
         return;
       }
@@ -446,7 +446,7 @@ const AllSubscriptions = () => {
           canCreate ? (
             <Link
               to="/all-subscriptions/new"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#13538A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f4470]"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f4470]"
             >
               <FiPlus size={16} />
               Add Package
@@ -463,7 +463,7 @@ const AllSubscriptions = () => {
             label: "Total plans",
             value: total,
             icon: <FiLayers size={18} />,
-            tone: "bg-[#13538A]/10 text-[#13538A] dark:bg-indigo-500/15 dark:text-indigo-300",
+            tone: "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300",
           },
           {
             label: "Active plans",
@@ -559,7 +559,7 @@ const AllSubscriptions = () => {
             canCreate ? (
               <Link
                 to="/all-subscriptions/new"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#13538A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f4470]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f4470]"
               >
                 <FiPlus size={16} />
                 Create first package
@@ -579,7 +579,7 @@ const AllSubscriptions = () => {
                 setSearch("");
                 setStatusFilter("all");
               }}
-              className="text-sm font-semibold text-[#13538A] hover:underline dark:text-indigo-400"
+              className="text-sm font-semibold text-[#4C78F5] hover:underline dark:text-indigo-400"
             >
               Clear filters
             </button>
@@ -611,7 +611,7 @@ const AllSubscriptions = () => {
                         {getPackageCodeLabel(pkg.code)}
                       </span>
                       {badgeLabel ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-[#13538A] px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-indigo-600">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#4C78F5] px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-indigo-600">
                           <HiSparkles size={11} />
                           {badgeLabel}
                         </span>
@@ -728,7 +728,7 @@ const AllSubscriptions = () => {
                         onClick={() =>
                           navigate(`/all-subscriptions/edit?id=${pkg.id}`)
                         }
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#13538A]/25 bg-[#13538A]/[0.04] px-3 text-sm font-semibold text-[#13538A] transition hover:bg-[#13538A] hover:text-white dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#4C78F5]/25 bg-[#4C78F5]/[0.04] px-3 text-sm font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5] hover:text-white dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white"
                       >
                         <FiEdit2 size={15} />
                         Edit package
