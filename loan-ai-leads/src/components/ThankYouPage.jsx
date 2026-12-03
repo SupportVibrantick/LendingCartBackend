@@ -16,35 +16,35 @@ const STEPS = {
   BROKER: [
     {
       Icon: MailCheck,
-      title: "We review your details",
-      text: "Our team looks at your brokerage profile and what you want to achieve.",
+      title: "We review your application",
+      text: "Our onboarding team looks at your brokerage and the deals you want to fund.",
     },
     {
       Icon: PhoneCall,
-      title: "A specialist reaches out",
-      text: "Expect a call or email shortly to walk you through the platform.",
+      title: "A specialist calls you",
+      text: "Expect a call or email within one business day to walk you through the platform.",
     },
     {
       Icon: Handshake,
       title: "Start closing faster",
-      text: "Get set up and begin moving deals to lenders with less chasing.",
+      text: "Get set up and begin sending organized deals to lenders — no more chasing.",
     },
   ],
   LENDER: [
     {
       Icon: ClipboardCheck,
-      title: "We review your details",
-      text: "Our team looks at your lending programs and the deals you want.",
+      title: "We review your application",
+      text: "Our team goes over your lending programs and the deal types you fund.",
     },
     {
       Icon: PhoneCall,
-      title: "A specialist reaches out",
-      text: "Expect a call or email shortly to explain how onboarding works.",
+      title: "A specialist calls you",
+      text: "Expect a call or email within one business day to explain how onboarding works.",
     },
     {
       Icon: Handshake,
       title: "Receive quality deals",
-      text: "Join for free and start receiving organized, ready-to-review files.",
+      text: "Join completely free and start receiving clean, ready-to-review loan files.",
     },
   ],
 };
@@ -105,24 +105,29 @@ export default function ThankYouPage({ lead, onBack }) {
             className="mt-7 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700"
           >
             <Sparkles size={12} aria-hidden />
-            {role === "LENDER" ? "Lender" : "Broker"} request received
+            {role === "LENDER" ? "Lender application received" : "Broker application received"}
           </motion.p>
 
           <motion.h1
             {...fadeUp(0.18)}
             className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl"
           >
-            {firstName ? `Congratulations, ${firstName}!` : "Congratulations!"}
+            {firstName
+              ? `Congratulations, ${firstName}!`
+              : "Congratulations!"}
           </motion.h1>
 
           <motion.p
             {...fadeUp(0.26)}
             className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg"
           >
-            Thank you for enrolling with{" "}
-            <span className="font-semibold text-slate-900">Loan Automation</span>.
-            <br className="hidden sm:block" /> We will contact you shortly with
-            more information.
+            You&apos;re all set. Thank you for choosing{" "}
+            <span className="font-semibold text-slate-900">Loan Automation</span>
+            {role === "LENDER"
+              ? " and joining our lender network"
+              : " to grow your brokerage"}
+            . Our team will reach out shortly with your next steps — no further
+            action needed from your side.
           </motion.p>
 
           {lead?.email ? (
@@ -132,7 +137,7 @@ export default function ThankYouPage({ lead, onBack }) {
             >
               <MailCheck size={16} className="shrink-0 text-[#4B83FF]" aria-hidden />
               <span className="truncate">
-                We&apos;ll reach you at{" "}
+                Keep an eye on your inbox — we&apos;ll write to{" "}
                 <span className="font-semibold text-slate-900">{lead.email}</span>
               </span>
             </motion.p>
@@ -143,7 +148,7 @@ export default function ThankYouPage({ lead, onBack }) {
             className="mt-12 rounded-2xl border border-slate-200/80 bg-white p-5 text-left shadow-[0_18px_50px_-30px_rgba(15,23,42,0.35)] sm:p-7"
           >
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4B83FF]">
-              What happens next
+              Here&apos;s what happens next
             </p>
             <ol className="mt-4 grid gap-5 sm:grid-cols-3 sm:gap-6">
               {steps.map(({ Icon, title, text }, index) => (
