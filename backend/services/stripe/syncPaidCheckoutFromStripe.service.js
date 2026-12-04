@@ -10,6 +10,7 @@ const {
 } = require("../ghl/ghlCheckoutErrors");
 const {
   mirrorStripePaidCheckoutToGhlInBackground,
+  mirrorCheckoutByIdInBackground,
 } = require("../ghl/syncStripePaymentToGhl.service");
 
 function buildStripeGhlMirrorPayload(checkout, session, ids = {}) {
@@ -159,6 +160,9 @@ async function syncPaidCheckoutFromStripe(
       include: { package: true },
     });
     if (paid) {
+      // Fulfilled earlier but GHL mirror may never have happened (webhook
+      // race / transient failure). Re-fire it — idempotent by design.
+      mirrorCheckoutByIdInBackground(prisma, paid.id);
       return {
         synced: true,
         alreadyPaid: true,
@@ -173,6 +177,9 @@ async function syncPaidCheckoutFromStripe(
   }
 
   if (checkout.status === "PAID" && checkout.organizationSubscriptionId) {
+    // Webhook may have fulfilled before this sync poll, and the mirror may
+    // have been skipped/lost. Re-fire — it is idempotent.
+    mirrorCheckoutByIdInBackground(prisma, checkout.id);
     return {
       synced: true,
       alreadyPaid: true,
@@ -322,6 +329,39 @@ async function fulfillStripeCheckoutSession(prisma, io, session) {
             : session?.subscription?.id || null,
         markPaid: true,
       });
+
+      // Mirror add-on payment into GHL Payments (no checkout row here, so
+      // idempotency is best-effort — Stripe replays are rare and the LC-side
+      // upgrade itself is idempotent). Fire-and-forget, never blocks.
+      try {
+        const orgSub = await prisma.organizationSubscription.findFirst({
+          where: { id: organizationSubscriptionId },
+          include: { package: true, organization: true, loanAiUser: true },
+        });
+        mirrorStripePaidCheckoutToGhlInBackground(prisma, {
+          checkoutId: null,
+          email:
+            orgSub?.loanAiUser?.email || orgSub?.organization?.email || null,
+          firstName: orgSub?.loanAiUser?.firstName || "",
+          lastName: orgSub?.loanAiUser?.lastName || "",
+          phone: orgSub?.organization?.phone || null,
+          companyName: orgSub?.organization?.name || null,
+          packageCode: orgSub?.package?.code || null,
+          billingCycle: orgSub?.billingCycle || "MONTHLY",
+          planName: orgSub?.package?.name || null,
+          addOnCodes,
+          amountTotal: session?.amount_total,
+          currency: session?.currency || "usd",
+          stripeSessionId: session?.id || null,
+          stripeSubscriptionId:
+            typeof session?.subscription === "string"
+              ? session.subscription
+              : session?.subscription?.id || null,
+        });
+      } catch {
+        // non-fatal
+      }
+
       return {
         action: "stripe_addon_upgrade_fulfilled_without_checkout_row",
         checkoutId,

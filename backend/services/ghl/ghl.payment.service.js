@@ -110,7 +110,7 @@ function canProcessGhlPayments() {
   );
 }
 
-function requirePaymentApiCredentials() {
+function requirePaymentApiCredentials(options = {}) {
   if (!isGhlEnabled()) {
     throw checkoutError(CHECKOUT_ERROR_CODES.PAYMENTS_UNAVAILABLE, 503);
   }
@@ -120,7 +120,11 @@ function requirePaymentApiCredentials() {
     throw checkoutError(CHECKOUT_ERROR_CODES.GHL_AUTH_FAILED, 502);
   }
   const productId = getGhlProductId();
-  if (!productId) {
+  // Callers that already resolved a per-plan product id (e.g. the Stripe→GHL
+  // mirror) pass the product explicitly — the global GHL_PRODUCT_ID fallback
+  // must not be required in that case, or mirrors silently fail when prod
+  // only configures per-plan product envs.
+  if (options.requireProduct !== false && !productId) {
     throw checkoutError(CHECKOUT_ERROR_CODES.MISSING_GHL_PRICE, 503);
   }
   return {
@@ -359,7 +363,9 @@ async function createGhlInvoice({
   invoiceName,
   liveMode,
 } = {}) {
-  const { locationId } = requirePaymentApiCredentials();
+  const { locationId } = requirePaymentApiCredentials({
+    requireProduct: !productId,
+  });
   const client = createGhlApiClient();
   const resolvedLiveMode = resolveCheckoutLiveMode(liveMode);
 
