@@ -26,6 +26,9 @@ const {
   syncPaidCheckoutFromStripe,
 } = require("../../../../services/stripe/syncPaidCheckoutFromStripe.service");
 const {
+  syncSubscriptionLeadToGhlInBackground,
+} = require("../../../../services/ghl/syncSubscriptionLeadToGhl");
+const {
   resolvePurchasedAddOns,
 } = require("../../../../utils/subscription/addOnCatalog");
 const {
@@ -437,6 +440,13 @@ async function loanAiCheckoutRoutes(fastify) {
             },
           });
 
+          // Lead → GHL as soon as the buyer starts checkout (non-blocking).
+          syncSubscriptionLeadToGhlInBackground(
+            prisma,
+            { ...checkout, loanAiUser: user, package: pkg },
+            { stage: "checkout_started", logger: req.log },
+          );
+
           try {
             const session = await createStripeSubscriptionCheckout({
               email: user.email,
@@ -695,6 +705,13 @@ async function loanAiCheckoutRoutes(fastify) {
             },
           },
         });
+
+        // Lead → GHL as soon as the buyer starts checkout (non-blocking).
+        syncSubscriptionLeadToGhlInBackground(
+          prisma,
+          { ...checkout, loanAiUser: user, package: pkg },
+          { stage: "checkout_started", logger: req.log },
+        );
 
         try {
           const session = await createSubscriptionCheckout({

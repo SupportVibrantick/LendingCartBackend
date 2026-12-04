@@ -25,6 +25,9 @@ const {
   resolvePurchasedAddOns,
 } = require("../../utils/subscription/addOnCatalog");
 const {
+  syncSubscriptionLeadToGhlInBackground,
+} = require("./syncSubscriptionLeadToGhl");
+const {
   sendLoanAiPurchaseConfirmationEmail,
 } = require("../emails/loanAiPurchaseConfirmationEmail");
 
@@ -734,6 +737,9 @@ async function fulfillPaidGhlCheckout(prisma, io, checkout, paymentMeta = {}) {
     );
     await sendPurchaseConfirmationEmail(prisma, fresh, orgDetails);
   }
+
+  // Paid subscriber → GHL contact (lead) with plan tags. Non-blocking.
+  syncSubscriptionLeadToGhlInBackground(prisma, fresh, { stage: "paid" });
 
   return {
     alreadyProcessed: false,
