@@ -17,6 +17,9 @@ const {
   fulfillStripeCheckoutSession,
 } = require("./syncPaidCheckoutFromStripe.service");
 const {
+  mirrorStripeRenewalInvoice,
+} = require("../ghl/syncStripePaymentToGhl.service");
+const {
   applyCommissionAchWebhook,
 } = require("./commissionAchPayout.service");
 
@@ -167,6 +170,62 @@ async function attachStripeIdsToClmSubscription(
   });
 }
 
+/**
+ * Handle `invoice.paid` for recurring subscription charges. Mirrors the
+ * charge into GHL Payments and records it on the LC subscription invoice
+ * (status PAID, stripeInvoiceId) so replays and retries dedupe cleanly.
+ * CLM soft-trial subs are excluded — they are billed natively in GHL.
+ */
+async function mirrorStripeRenewal(prisma, invoice, stripeSubscriptionId, stripeInvoiceId) {
+  const sub = await prisma.organizationSubscription.findFirst({
+    where: { stripeSubscriptionId },
+    include: { package: true, organization: true, loanAiUser: true },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!sub) {
+    return {
+      action: "stripe_invoice_paid_unmatched",
+      stripeInvoiceId,
+      stripeSubscriptionId,
+    };
+  }
+
+  // CLM soft-trial brokers are billed natively in GHL — their invoices
+  // already exist there; mirroring Stripe charges would duplicate them.
+  if (isClmGhlSoftTrial(sub)) {
+    return {
+      action: "stripe_invoice_paid_skipped_clm",
+      stripeInvoiceId,
+      organizationSubscriptionId: sub.id,
+    };
+  }
+
+  const amountTotal = invoice.amount_paid ?? invoice.amount_due;
+  if (amountTotal == null || Number(amountTotal) <= 0) {
+    return {
+      action: "stripe_invoice_paid_zero_amount",
+      stripeInvoiceId,
+      stripeSubscriptionId,
+    };
+  }
+
+  const result = await mirrorStripeRenewalInvoice(prisma, {
+    subscription: { ...sub, stripeInvoiceId },
+    amountTotal: Number(amountTotal),
+    currency: invoice.currency || "usd",
+  });
+
+  return {
+    action: result?.invoiceId
+      ? "stripe_invoice_paid_mirrored"
+      : "stripe_invoice_paid_mirror_skipped",
+    stripeInvoiceId,
+    stripeSubscriptionId,
+    organizationSubscriptionId: sub.id,
+    ...result,
+  };
+}
+
 async function processStripeWebhookEvent(prisma, event, io = null) {
   const type = event?.type || "";
   const object = event?.data?.object || {};
@@ -209,10 +268,31 @@ async function processStripeWebhookEvent(prisma, event, io = null) {
     return handleStripeSubscriptionDeleted(prisma, object);
   }
 
+  if (type === "invoice.paid") {
+    // Recurring subscription payment — mirror into GHL Payments so every
+    // monthly charge appears next to first-payment invoices (dedupe via LC
+    // SubscriptionInvoice.stripeInvoiceId, so Stripe replays are safe).
+    const stripeSubscriptionId =
+      typeof object.subscription === "string"
+        ? object.subscription
+        : object.subscription?.id || null;
+    const stripeInvoiceId = object.id || null;
+    // Only recurring charges; first invoices (subscription_create) and plan
+    // changes are already mirrored via the checkout.session.completed path.
+    if (stripeSubscriptionId && stripeInvoiceId && object.billing_reason === "subscription_cycle") {
+      return mirrorStripeRenewal(prisma, object, stripeSubscriptionId, stripeInvoiceId);
+    }
+    return {
+      action: "stripe_invoice_paid_not_mirrored",
+      stripeInvoiceId,
+      stripeSubscriptionId,
+      billingReason: object.billing_reason || null,
+    };
+  }
+
   if (
     type === "customer.subscription.created" ||
-    type === "customer.subscription.updated" ||
-    type === "invoice.paid"
+    type === "customer.subscription.updated"
   ) {
     // Best-effort: if we can match by customer/email later we attach ids in sync path.
     return {

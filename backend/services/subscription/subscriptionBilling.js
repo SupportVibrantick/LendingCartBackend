@@ -1361,4 +1361,6 @@ module.exports = {
   runSubscriptionBillingCycle,
   assertBrokerSubscriptionAccess,
   syncAgencyLocationAfterPlanChange,
+  generateInvoiceNumber,
+  createSubscriptionInvoice,
 };
