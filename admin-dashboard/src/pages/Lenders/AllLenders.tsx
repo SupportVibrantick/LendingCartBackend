@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { MdModeEdit, MdDelete } from "react-icons/md";
 import { TiPlus } from "react-icons/ti";
 import EditLenderModal from "./EditLenderModal";
-import LenderDetailsModal from "./LenderDetailsModal";
 import TransferLenderPortalModal from "./TransferLenderPortalModal";
 import { useNavigate } from "react-router-dom";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import PageMeta from "../../components/common/PageMeta";
 
 import {
   RefreshCcw,
@@ -114,7 +114,6 @@ export default function LenderAllLendersPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [editingLender, setEditingLender] = useState<Lender | null>(null);
-  const [viewingLender, setViewingLender] = useState<Lender | null>(null);
   const [transferringLender, setTransferringLender] = useState<Lender | null>(
     null,
   );
@@ -1357,7 +1356,7 @@ export default function LenderAllLendersPage() {
       <span className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
         ⓘ
       </span>
-      <div className="absolute left-1/2 top-full z-50 mt-2 hidden w-64 -translate-x-1/2 rounded-md bg-gray-900 px-3 py-2 text-xs text-white shadow-lg group-hover:block">
+      <div className="absolute left-1/2 top-full z-50 mt-2 hidden w-64 -translate-x-1/2 rounded-md bg-gray-900 px-3 py-2 text-xs text-white group-hover:block">
         {text}
       </div>
     </div>
@@ -1389,176 +1388,211 @@ export default function LenderAllLendersPage() {
     },
   ] as const;
 
+  const tabs: {
+    key: "lenders" | "archived" | "invites";
+    label: string;
+    count: number;
+    icon?: React.ReactNode;
+  }[] = [
+    { key: "lenders", label: "All Lenders", count: tabCounts.lenders },
+    {
+      key: "archived",
+      label: "Deleted",
+      count: tabCounts.deleted,
+      icon: <Trash2 size={13} />,
+    },
+    { key: "invites", label: "Invitations", count: tabCounts.invites },
+  ];
+
   return (
     <div className="w-full pb-6 transition-colors duration-300">
+      <PageMeta
+        title="Lenders | Admin"
+        description="Manage lender organizations, products, and invitations"
+      />
       <div className="w-full">
-        {/* Hero */}
-        <div className="mb-4 overflow-hidden rounded-xl border border-[#4C78F5]/20 bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] p-4 text-white sm:p-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
-                Lender Database 
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                  All Lenders
-                </h1>
-                <button
-                  type="button"
-                  onClick={() => {
-                    fetchLenders();
-                    fetchTabCounts();
-                  }}
-                  disabled={loading}
-                  title="Refresh"
-                  className="group inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition hover:bg-white/20 disabled:opacity-50"
-                >
-                  <RefreshCcw
-                    size={16}
-                    className={
-                      loading
-                        ? "animate-spin"
-                        : "transition-transform duration-500 group-hover:rotate-180"
-                    }
-                  />
-                </button>
+        {/* Header */}
+        <div className="mb-4 rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+                <Building2 size={22} />
               </div>
-              <p className="mt-1.5 max-w-2xl text-sm text-white/80">
-                Manage lender organizations, assign loan products, and handle
-                invitations from one place.
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="ds-page-title !text-[22px]">All Lenders</h1>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      fetchLenders();
+                      fetchTabCounts();
+                    }}
+                    disabled={loading}
+                    title="Refresh"
+                    aria-label="Refresh lenders"
+                    className="group inline-flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary transition hover:bg-brand-25 hover:text-brand-500 disabled:opacity-50"
+                  >
+                    <RefreshCcw
+                      size={14}
+                      className={
+                        loading
+                          ? "animate-spin"
+                          : "transition-transform duration-500 group-hover:rotate-180"
+                      }
+                    />
+                  </button>
+                </div>
+                <p className="mt-0.5 text-[13px] text-text-secondary">
+                  Manage lender organizations, products and invitations.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {statCards.map(({ label, value, icon: Icon }, i) => (
+                <div
+                  key={label}
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 ${
+                    i === 0
+                      ? "border-brand-100 bg-brand-25 text-brand-700"
+                      : i === 1
+                        ? "border-emerald-100 bg-emerald-50 text-emerald-700"
+                        : "border-amber-100 bg-amber-50 text-amber-700"
+                  }`}
+                  title={label === "Total Lenders" ? "All lender organizations" : "On this page"}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span className="text-lg font-bold leading-none tabular-nums">
+                    {value}
+                  </span>
+                  <span className="text-xs font-medium opacity-80">
+                    {label.replace(" Lenders", "")}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto border-t border-border px-5 py-3">
             <button
               type="button"
               onClick={() => navigate("/add-lender")}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#4C78F5] transition hover:bg-white/90"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-500 px-3.5 text-[13px] font-semibold text-white transition hover:bg-brand-600"
             >
               <TiPlus className="h-3.5 w-3.5" />
               Add Lender
             </button>
-            <button
-              type="button"
-              onClick={() => navigate("/assigned-products")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <PackagePlus className="h-3.5 w-3.5" />
+            <span className="mx-1 h-5 w-px shrink-0 bg-border" />
+            <button type="button" onClick={() => navigate("/assigned-products")} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-white px-3 text-[13px] font-semibold text-text-primary transition hover:border-brand-500/40 hover:bg-brand-25 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+              <PackagePlus className="h-4 w-4" />
               Assign Products
             </button>
-            <button
-              type="button"
-              onClick={() => navigate("/view-assigned-products")}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <Eye className="h-3.5 w-3.5" />
+            <button type="button" onClick={() => navigate("/view-assigned-products")} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-white px-3 text-[13px] font-semibold text-text-primary transition hover:border-brand-500/40 hover:bg-brand-25 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+              <Eye className="h-4 w-4" />
               View Assigned
             </button>
-            <button
-              type="button"
-              onClick={() => setIsInviteOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <Users className="h-3.5 w-3.5" />
-              Invite Lender
+            <button type="button" onClick={() => setIsInviteOpen(true)} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-white px-3 text-[13px] font-semibold text-text-primary transition hover:border-brand-500/40 hover:bg-brand-25 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+              <Users className="h-4 w-4" />
+              Invite
             </button>
-            <button
-              type="button"
-              onClick={() => setIsBulkInviteOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              <Upload className="h-3.5 w-3.5" />
+            <button type="button" onClick={() => setIsBulkInviteOpen(true)} className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-white px-3 text-[13px] font-semibold text-text-primary transition hover:border-brand-500/40 hover:bg-brand-25 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+              <Upload className="h-4 w-4" />
               Bulk Invite
             </button>
             <button
               type="button"
               onClick={copyPublicPartnerLink}
               title={publicPartnerLink}
-              className="group relative inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#4C78F5] shadow-[0_6px_16px_rgba(0,0,0,0.16)] ring-1 ring-cyan-200/90 transition hover:-translate-y-0.5 hover:bg-cyan-50 hover:shadow-[0_8px_20px_rgba(0,0,0,0.2)] hover:ring-cyan-300"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-white px-3 text-[13px] font-semibold text-text-primary transition hover:border-brand-500/40 hover:bg-brand-25 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
-              <span className="absolute -right-1 -top-1 rounded bg-gradient-to-r from-[#4C78F5] to-[#3A5FD4] px-1 py-px text-[8px] font-bold uppercase tracking-wide text-white shadow-sm">
-                Share
-              </span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-[#4C78F5]/10 text-[#4C78F5] transition group-hover:bg-[#4C78F5]/15">
-                <Link2 className="h-3 w-3" />
-              </span>
+              <Link2 className="h-4 w-4" />
               Signup Link
             </button>
           </div>
         </div>
 
-        {/* View tabs */}
-        <div className="mb-4 inline-flex rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
-          <button
-            type="button"
-            onClick={() => {
-              setListView("lenders");
-              setCurrentPage(1);
-              setQuery("");
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
-              listView === "lenders"
-                ? "bg-[#4C78F5] text-white"
-                : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
-            }`}
-          >
-            All Lenders
-            <span
-              className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                listView === "lenders"
-                  ? "bg-white/20 text-white"
-                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-              }`}
-            >
-              {formatTabCount(tabCounts.lenders)}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setListView("archived");
-              setCurrentPage(1);
-              setQuery("");
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
-              listView === "archived"
-                ? "bg-[#4C78F5] text-white"
-                : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
-            }`}
-          >
-            <Trash2 size={12} />
-            Deleted
-            <span
-              className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                listView === "archived"
-                  ? "bg-white/20 text-white"
-                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-              }`}
-            >
-              {formatTabCount(tabCounts.deleted)}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setListView("invites")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
-              listView === "invites"
-                ? "bg-[#4C78F5] text-white"
-                : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800"
-            }`}
-          >
-            Invitations
-            <span
-              className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                listView === "invites"
-                  ? "bg-white/20 text-white"
-                  : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-              }`}
-            >
-              {formatTabCount(tabCounts.invites)}
-            </span>
-          </button>
+        {/* Tabs + search + rows per page */}
+        <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-border bg-white p-2 dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center lg:justify-between">
+          <div className="scrollbar-hide flex gap-1 overflow-x-auto">
+            {tabs.map((tab) => {
+              const active = listView === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    setListView(tab.key);
+                    if (tab.key !== "invites") {
+                      setCurrentPage(1);
+                      setQuery("");
+                    }
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition ${
+                    active
+                      ? "bg-brand-500 text-white"
+                      : "text-text-secondary hover:bg-surface hover:text-text-primary dark:text-slate-300 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  {tab.icon}
+                  {tab.label}
+                  <span
+                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-text-secondary dark:bg-slate-800 dark:text-slate-300"
+                    }`}
+                  >
+                    {formatTabCount(tab.count)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {listView !== "invites" ? (
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:pr-1">
+              <div className="group relative w-full sm:w-72">
+                <Search
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500"
+                />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search lenders…"
+                  className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition hover:bg-surface hover:text-text-primary"
+                    aria-label="Clear search"
+                  >
+                    <X size={14} />
+                  </button>
+                ) : null}
+              </div>
+
+              <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+                Rows per page
+                <select
+                  value={pageSize}
+                  onChange={(e) => {
+                    setCurrentPage(1);
+                    setPageSize(Number(e.target.value));
+                  }}
+                  className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                >
+                  {[4, 8, 12, 16, 20, 40].map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          ) : null}
         </div>
 
         {listView === "invites" ? (
@@ -1570,82 +1604,6 @@ export default function LenderAllLendersPage() {
           />
         ) : (
           <>
-            {/* Stats */}
-            <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {statCards.map(({ label, value, icon: Icon, iconWrap, hint }) => (
-                <div
-                  key={label}
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-                      {label}
-                    </p>
-                    <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900 dark:text-white">
-                      {value}
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-400">{hint}</p>
-                  </div>
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconWrap}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Per page + Search */}
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  Per page
-                </span>
-                <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
-                  {[4, 8, 12, 16, 20].map((size) => (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => {
-                        setCurrentPage(1);
-                        setPageSize(size);
-                      }}
-                      className={`min-w-9 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
-                        pageSize === size
-                          ? "bg-[#4C78F5] text-white"
-                          : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                      }`}
-                    >
-                      {size}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="relative w-full max-w-[280px] self-end sm:self-auto">
-                <Search
-                  size={15}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
-                <input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search lenders..."
-                  className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                />
-                {query ? (
-                  <button
-                    type="button"
-                    onClick={() => setQuery("")}
-                    className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
-                    aria-label="Clear search"
-                  >
-                    <X size={14} />
-                  </button>
-                ) : null}
-              </div>
-            </div>
-
             {/* Content */}
             {loading ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -1670,7 +1628,7 @@ export default function LenderAllLendersPage() {
                 ))}
               </div>
             ) : isTotalEmpty ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4C78F5]/10 text-[#4C78F5]">
                   {isDeletedView ? (
                     <Trash2 size={26} />
@@ -1698,7 +1656,7 @@ export default function LenderAllLendersPage() {
                 )}
               </div>
             ) : isSearchEmpty ? (
-              <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                   <SearchX size={26} />
                 </div>
@@ -1737,7 +1695,7 @@ export default function LenderAllLendersPage() {
             ) : (
               <>
               {lenders.length > 0 && (
-                <div className="mb-3 flex flex-col gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mb-3 flex flex-col gap-2 rounded-2xl border border-border bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
                   <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
                     <input
                       type="checkbox"
@@ -1815,79 +1773,126 @@ export default function LenderAllLendersPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {lenders.map((l) => {
-                  const id = String(l.id);
-                  const isSelected = selectedIds.includes(id);
-                  return (
-                  <div
-                    key={l.id}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setViewingLender(l)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        setViewingLender(l);
-                      }
-                    }}
-                    className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-colors duration-200 dark:bg-slate-900 ${
-                      isSelected
-                        ? "border-[#4C78F5] ring-2 ring-[#4C78F5]/20 dark:border-blue-500 dark:ring-blue-500/20"
-                        : "border-slate-200 hover:border-[#4C78F5]/35 dark:border-slate-800 dark:hover:border-blue-500/40"
-                    }`}
-                  >
-                    <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80 transition-opacity group-hover:opacity-100" />
-
-                    <div className="flex flex-1 flex-col p-4">
-                      <div className="flex items-start gap-3">
-                        <label
-                          className="mt-0.5 flex shrink-0 cursor-pointer items-center"
-                          onClick={(e) => e.stopPropagation()}
-                          onKeyDown={(e) => e.stopPropagation()}
+              <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+                <table className="ds-table [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700!">
+                  <thead>
+                    <tr>
+                      <th className="w-10">
+                        <input
+                          type="checkbox"
+                          checked={allPageSelected}
+                          ref={(el) => {
+                            if (el) el.indeterminate = somePageSelected;
+                          }}
+                          onChange={toggleSelectAllPage}
+                          disabled={bulkLoading || !!rowLoadingId}
+                          className="h-4 w-4 rounded border-slate-300 text-brand-500 focus:ring-brand-500/30"
+                          aria-label="Select page"
+                        />
+                      </th>
+                      <th>Lender</th>
+                      <th className="hidden md:table-cell">Contact</th>
+                      <th className="hidden xl:table-cell">Broker</th>
+                      <th>Status</th>
+                      <th className="hidden lg:table-cell">
+                        {isDeletedView ? "Deleted" : "Created"}
+                      </th>
+                      <th className="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lenders.map((l) => {
+                      const id = String(l.id);
+                      const isSelected = selectedIds.includes(id);
+                      return (
+                        <tr
+                          key={l.id}
+                          onClick={() => navigate(`/lender-detail/${l.id}`)}
+                          className={`cursor-pointer ${isSelected ? "bg-brand-500/[0.05]" : ""}`}
                         >
-                          <input
-                            type="checkbox"
-                            checked={isSelected}
-                            disabled={bulkLoading || !!rowLoadingId}
-                            onChange={() => toggleSelect(id)}
-                            className="h-4 w-4 rounded border-slate-300 text-[#4C78F5] focus:ring-[#4C78F5]/30"
-                            aria-label={`Select ${l.name}`}
-                          />
-                        </label>
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 dark:border-emerald-500/20 dark:from-emerald-500/10 dark:to-teal-500/10">
-                          {l.profileImage ? (
-                            <img
-                              src={`${API_BASE}/public${l.profileImage}`}
-                              className="h-full w-full object-cover"
-                              onError={(e: any) =>
-                                (e.currentTarget.src = "/circle_logo.png")
-                              }
-                              alt={l.name}
+                          <td onClick={(e) => e.stopPropagation()}>
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              disabled={bulkLoading || !!rowLoadingId}
+                              onChange={() => toggleSelect(id)}
+                              className="h-4 w-4 rounded border-slate-300 text-brand-500 focus:ring-brand-500/30"
+                              aria-label={`Select ${l.name}`}
                             />
-                          ) : (
-                            <Building2
-                              size={20}
-                              className="text-emerald-600 dark:text-emerald-400"
-                            />
-                          )}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <h3
-                              className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#4C78F5] dark:text-white"
-                              title={l.name}
-                            >
-                              {l.name}
-                            </h3>
+                          </td>
+                          <td>
+                            <div className="flex items-center gap-3">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-brand-100 bg-brand-50 dark:border-brand-500/20 dark:bg-brand-500/10">
+                                {l.profileImage ? (
+                                  <img
+                                    src={`${API_BASE}/public${l.profileImage}`}
+                                    className="h-full w-full object-cover"
+                                    onError={(e: any) =>
+                                      (e.currentTarget.src = "/circle_logo.png")
+                                    }
+                                    alt={l.name}
+                                  />
+                                ) : (
+                                  <Building2
+                                    size={18}
+                                    className="text-brand-500"
+                                  />
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="ds-table-title max-w-[220px]" title={l.name}>
+                                  {l.name}
+                                </p>
+                                {l.email ? (
+                                  <p className="ds-table-meta max-w-[220px] md:hidden" title={l.email}>
+                                    {l.email}
+                                  </p>
+                                ) : null}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="hidden md:table-cell">
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2">
+                                <Mail size={13} className="shrink-0 text-brand-400" />
+                                {l.email ? (
+                                  <span className="max-w-[240px] truncate text-sm text-text-primary" title={l.email}>
+                                    {l.email}
+                                  </span>
+                                ) : (
+                                  <span className="text-xs italic text-text-secondary/70">No email</span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Phone size={13} className="shrink-0 text-brand-400" />
+                                {l.phone ? (
+                                  <span className="text-[13px] text-text-secondary">{l.phone}</span>
+                                ) : (
+                                  <span className="text-xs italic text-text-secondary/70">No phone added</span>
+                                )}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="hidden xl:table-cell">
+                            {l.brokerName ? (
+                              <span
+                                className="inline-flex max-w-[180px] items-center gap-1 rounded-md border border-brand-500/15 bg-brand-500/5 px-2 py-0.5 text-xs font-semibold text-brand-500"
+                                title={l.brokerName}
+                              >
+                                <Users size={12} className="shrink-0" />
+                                <span className="truncate">{l.brokerName}</span>
+                              </span>
+                            ) : (
+                              <span className="text-xs text-text-secondary">
+                                No broker assigned
+                              </span>
+                            )}
+                          </td>
+                          <td onClick={(e) => e.stopPropagation()}>
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (!rowLoadingId && !isDeletedView) {
-                                  changeStatusFor(l);
-                                }
+                              onClick={() => {
+                                if (!rowLoadingId && !isDeletedView) changeStatusFor(l);
                               }}
                               disabled={!!rowLoadingId || isDeletedView}
                               title={
@@ -1895,9 +1900,9 @@ export default function LenderAllLendersPage() {
                                   ? "Deleted — restore to change status"
                                   : "Toggle status"
                               }
-                              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide transition hover:opacity-80 disabled:opacity-50 ${
+                              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide transition hover:opacity-80 disabled:opacity-60 ${
                                 isDeletedView
-                                  ? "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-600/30 dark:text-slate-200 dark:border-slate-500"
+                                  ? "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-500 dark:bg-slate-600/30 dark:text-slate-200"
                                   : statusClass(l.status)
                               }`}
                             >
@@ -1915,167 +1920,109 @@ export default function LenderAllLendersPage() {
                                 </>
                               )}
                             </button>
-                          </div>
-
-                          <div className="mt-2">
-                            {l.brokerName ? (
-                              <span
-                                className="inline-flex max-w-full items-center gap-1 rounded-md border border-[#4C78F5]/15 bg-[#4C78F5]/5 px-2 py-0.5 text-[10px] font-semibold text-[#4C78F5] dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-300"
-                                title={l.brokerName}
+                          </td>
+                          <td className="hidden lg:table-cell">
+                            <span className="text-sm text-text-secondary">
+                              {(() => {
+                                const raw = isDeletedView ? l.deletedAt : l.createdAt;
+                                return raw
+                                  ? new Date(raw).toLocaleDateString("en-GB", {
+                                      day: "2-digit",
+                                      month: "short",
+                                      year: "numeric",
+                                    })
+                                  : "Not available";
+                              })()}
+                            </span>
+                            {isDeletedView && typeof l.daysUntilPurge === "number" ? (
+                              <p
+                                className={`mt-0.5 text-xs font-semibold ${
+                                  l.daysUntilPurge <= 7
+                                    ? "text-red-600 dark:text-red-400"
+                                    : "text-amber-700 dark:text-amber-400"
+                                }`}
                               >
-                                <Users size={11} className="shrink-0" />
-                                <span className="truncate">{l.brokerName}</span>
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500">
-                                <Users size={11} className="shrink-0" />
-                                No broker assigned
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 space-y-2 rounded-xl border border-slate-100 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-800/40">
-                        <div className="flex items-start gap-2.5 text-slate-600 dark:text-slate-300">
-                          <Mail
-                            size={13}
-                            className="mt-0.5 shrink-0 text-slate-400"
-                          />
-                          <span
-                            className="min-w-0 break-all text-[11px] leading-relaxed"
-                            title={l.email}
-                          >
-                            {l.email || "—"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300">
-                          <Phone
-                            size={13}
-                            className="shrink-0 text-slate-400"
-                          />
-                          <span className="text-[11px]">{l.phone || "—"}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/30">
-                      <div className="min-w-0">
-                        <p className="text-[9px] font-semibold uppercase tracking-wider text-slate-400">
-                          {isDeletedView ? "Deleted" : "Created"}
-                        </p>
-                        <p className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                          {isDeletedView
-                            ? l.deletedAt
-                              ? new Date(l.deletedAt).toLocaleDateString()
-                              : "—"
-                            : l.createdAt
-                              ? new Date(l.createdAt).toLocaleDateString()
-                              : "—"}
-                        </p>
-                        {isDeletedView && (
-                          <p
-                            className={`mt-0.5 truncate text-[10px] font-semibold ${
-                              (l.daysUntilPurge ?? 30) <= 7
-                                ? "text-red-600 dark:text-red-400"
-                                : "text-amber-700 dark:text-amber-400"
-                            }`}
-                          >
-                            {typeof l.daysUntilPurge === "number"
-                              ? l.daysUntilPurge <= 0
-                                ? "Removes today"
-                                : `Removes in ${l.daysUntilPurge} day${
-                                    l.daysUntilPurge === 1 ? "" : "s"
-                                  }`
-                              : "Removes in 30 days"}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1">
-                        {!isDeletedView && (
-                          <span className="mr-0.5 inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#4C78F5] opacity-0 transition-opacity group-hover:opacity-100 dark:text-blue-400">
-                            View
-                            <ChevronRight size={12} />
-                          </span>
-                        )}
-                        {isDeletedView ? (
-                          <button
-                            type="button"
-                            disabled={!!rowLoadingId}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleRestore(l);
-                            }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#4C78F5]/20 bg-[#4C78F5]/5 px-2.5 py-1.5 text-[11px] font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5]/10 disabled:opacity-50 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300"
-                            title="Restore Lender"
-                          >
-                            {rowLoadingId === l.id ? (
-                              <RefreshCcw size={14} className="animate-spin" />
-                            ) : (
-                              <RotateCcw size={14} />
-                            )}
-                            Restore
-                          </button>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              disabled={!!rowLoadingId}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setTransferringLender(l);
-                              }}
-                              className="rounded-lg border border-transparent p-1.5 text-slate-400 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 dark:hover:border-emerald-500/30 dark:hover:bg-emerald-500/10"
-                              title="Transfer Lender Portal"
-                            >
-                              <ArrowRightLeft size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={!!rowLoadingId}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigate(`/update-lender/${l.id}`);
-                              }}
-                              className="rounded-lg border border-transparent p-1.5 text-slate-400 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 dark:hover:border-blue-500/30 dark:hover:bg-blue-500/10"
-                              title="Edit Lender"
-                            >
-                              <MdModeEdit size={14} />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={!!rowLoadingId}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDelete(l);
-                              }}
-                              className="rounded-lg border border-transparent p-1.5 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 dark:hover:border-red-500/30 dark:hover:bg-red-500/10"
-                              title="Delete Lender"
-                            >
-                              {rowLoadingId === l.id ? (
-                                <RefreshCcw
-                                  size={14}
-                                  className="animate-spin"
-                                />
+                                {l.daysUntilPurge <= 0
+                                  ? "Removes today"
+                                  : `Removes in ${l.daysUntilPurge} day${l.daysUntilPurge === 1 ? "" : "s"}`}
+                              </p>
+                            ) : null}
+                          </td>
+                          <td onClick={(e) => e.stopPropagation()}>
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/lender-detail/${l.id}`)}
+                                className="rounded-lg border border-transparent p-2 text-slate-400 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600"
+                                title="View Lender Details"
+                                aria-label="View lender details"
+                              >
+                                <Eye size={15} />
+                              </button>
+                              {isDeletedView ? (
+                                <button
+                                  type="button"
+                                  disabled={!!rowLoadingId}
+                                  onClick={() => handleRestore(l)}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-brand-500/20 bg-brand-500/5 px-2.5 py-1.5 text-xs font-semibold text-brand-500 transition hover:bg-brand-500/10 disabled:opacity-50"
+                                  title="Restore Lender"
+                                >
+                                  {rowLoadingId === l.id ? (
+                                    <RefreshCcw size={14} className="animate-spin" />
+                                  ) : (
+                                    <RotateCcw size={14} />
+                                  )}
+                                  Restore
+                                </button>
                               ) : (
-                                <MdDelete size={14} />
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled={!!rowLoadingId}
+                                    onClick={() => setTransferringLender(l)}
+                                    className="rounded-lg border border-transparent p-2 text-slate-400 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                                    title="Transfer Lender Portal"
+                                  >
+                                    <ArrowRightLeft size={15} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={!!rowLoadingId}
+                                    onClick={() => navigate(`/update-lender/${l.id}`)}
+                                    className="rounded-lg border border-transparent p-2 text-slate-400 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                    title="Edit Lender"
+                                  >
+                                    <MdModeEdit size={15} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={!!rowLoadingId}
+                                    onClick={() => handleDelete(l)}
+                                    className="rounded-lg border border-transparent p-2 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                                    title="Delete Lender"
+                                  >
+                                    {rowLoadingId === l.id ? (
+                                      <RefreshCcw size={15} className="animate-spin" />
+                                    ) : (
+                                      <MdDelete size={15} />
+                                    )}
+                                  </button>
+                                </>
                               )}
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  );
-                })}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
               </>
             )}
 
             {/* Pagination */}
             {!loading && total > 0 && (
-              <div className="mt-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-border bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   Showing{" "}
                   <span className="font-semibold text-slate-800 dark:text-slate-100">
@@ -2094,7 +2041,7 @@ export default function LenderAllLendersPage() {
                       type="button"
                       disabled={currentPage === 1}
                       onClick={() => gotoPage(currentPage - 1)}
-                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
                     >
                       <ChevronLeft size={16} />
                       Prev
@@ -2115,7 +2062,7 @@ export default function LenderAllLendersPage() {
                           className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition ${
                             page === currentPage
                               ? "bg-[#4C78F5] text-white"
-                              : "border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                              : "border border-border text-slate-700 hover:bg-surface dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                           }`}
                         >
                           {page}
@@ -2126,7 +2073,7 @@ export default function LenderAllLendersPage() {
                       type="button"
                       disabled={currentPage >= totalPages}
                       onClick={() => gotoPage(currentPage + 1)}
-                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                      className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
                     >
                       Next
                       <ChevronRight size={16} />
@@ -2138,7 +2085,7 @@ export default function LenderAllLendersPage() {
             {/* Add Lender Modal */}
             {isAddOpen && (
               <div className="fixed inset-0 z-500000 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-lg dark:bg-slate-900 dark:border dark:border-slate-700">
+                <div className="bg-white rounded-xl p-6 w-full max-w-2xl dark:bg-slate-900 dark:border dark:border-slate-700">
                   {/* HEADER */}
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -2463,13 +2410,6 @@ dark:bg-slate-800 dark:border-slate-600 dark:text-gray-100`}
               </div>
             )}
 
-            {/* Lender Details Modal */}
-            <LenderDetailsModal
-              lender={viewingLender}
-              apiBase={API_BASE}
-              onClose={() => setViewingLender(null)}
-            />
-
             <TransferLenderPortalModal
               lender={transferringLender}
               apiBase={API_BASE}
@@ -2493,7 +2433,7 @@ dark:bg-slate-800 dark:border-slate-600 dark:text-gray-100`}
             {/* Admins Modal (with inline edit) */}
             {showAdminsFor && (
               <div className="fixed inset-0 z-600000 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-lg dark:bg-slate-900 dark:border dark:border-slate-700">
+                <div className="bg-white rounded-xl p-6 w-full max-w-2xl dark:bg-slate-900 dark:border dark:border-slate-700">
                   <div className="flex items-center justify-between mb-4">
                     <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                       Admins for {showAdminsFor.name}
@@ -2524,7 +2464,7 @@ dark:bg-slate-800 dark:border-slate-600 dark:text-gray-100`}
                         {admins.map((a, idx) => (
                           <div
                             key={a.id ?? idx}
-                            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-4 transition hover:shadow-sm"
+                            className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-4 transition"
                           >
                             {editingAdminId === a.id ? (
                               /* ===== EDIT MODE ===== */
@@ -2696,7 +2636,7 @@ dark:bg-slate-800 dark:border-slate-600 dark:text-gray-100`}
 
       {isInviteOpen && (
         <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
+          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
             {/* HEADER */}
             <div className="flex items-center justify-between bg-[#4C78F5] px-6 py-4 text-white">
               <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -2888,7 +2828,7 @@ dark:bg-slate-800 dark:border-slate-600 dark:text-gray-100`}
                 <button
                   onClick={handleInvite}
                   disabled={inviteLoading}
-                  className="rounded-lg bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#4C78F5]/20 transition hover:bg-[#0f4370] active:scale-95 disabled:opacity-60"
+                  className="rounded-lg bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f4370] active:scale-95 disabled:opacity-60"
                 >
                   {inviteLoading ? "Sending..." : "Send Invite"}
                 </button>

@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { Building2, Briefcase, Pencil, X } from "lucide-react";
+import {
+  Building2,
+  Briefcase,
+  Pencil,
+  X,
+  UserRound,
+  Eye,
+  EyeOff,
+  Loader2,
+} from "lucide-react";
 import {
   LO_US_STATES,
   formatLoPhone,
@@ -36,25 +45,67 @@ type Props = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 outline-none transition-colors focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
+  "h-10 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/60 focus:border-brand-500/60 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
 
 function Field({
   label,
   required,
+  error,
+  hint,
+  className = "",
   children,
 }: {
   label: string;
   required?: boolean;
+  error?: string;
+  hint?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <label className="block">
-      <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+    <label className={`block ${className}`}>
+      <span className="mb-1.5 block text-xs font-semibold text-text-primary dark:text-slate-200">
         {label}
         {required ? <span className="text-red-500"> *</span> : null}
       </span>
       {children}
+      {error ? (
+        <p className="mt-1 text-xs font-medium text-red-600">{error}</p>
+      ) : hint ? (
+        <p className="mt-1 text-xs text-text-secondary">{hint}</p>
+      ) : null}
     </label>
+  );
+}
+
+function Section({
+  icon,
+  title,
+  subtitle,
+  children,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
+          {icon}
+        </span>
+        <div>
+          <h3 className="text-sm font-semibold text-text-primary dark:text-white">
+            {title}
+          </h3>
+          {subtitle ? (
+            <p className="text-xs text-text-secondary">{subtitle}</p>
+          ) : null}
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">{children}</div>
+    </section>
   );
 }
 
@@ -91,6 +142,7 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (broker) {
@@ -116,6 +168,7 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
       });
       setErrors({});
       setError(null);
+      setShowPassword(false);
     }
   }, [broker]);
 
@@ -237,42 +290,53 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
   };
 
   const fieldErrorClass = (key: string) =>
-    errors[key] ? "border-red-500 focus:border-red-500" : "";
+    errors[key]
+      ? "!border-red-500 focus:!border-red-500 focus:!ring-red-500/15"
+      : "";
 
   return (
-    <div className="fixed inset-0 z-[99999999] flex items-center justify-center bg-black/40 p-4">
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80" />
-
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-[#4C78F5]">
-              <Pencil size={13} />
+    <div className="fixed inset-0 z-[99999999] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+      <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-surface dark:border-slate-700 dark:bg-slate-950">
+        <div className="flex items-center justify-between gap-4 border-b border-border bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 text-white">
+              <Pencil size={18} />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-slate-900 dark:text-white">Edit Broker</h2>
-              <p className="text-[10px] text-slate-500">
-                Organization, admin, and optional professional details
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-500">
+                Broker Database
+              </p>
+              <h2 className="text-lg font-semibold leading-tight text-text-primary dark:text-white">
+                Edit Broker
+              </h2>
+              <p className="text-[13px] text-text-secondary">
+                Update organization, primary admin and professional details.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+            aria-label="Close"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-text-secondary transition hover:bg-surface hover:text-text-primary dark:border-slate-700 dark:bg-slate-900"
           >
             <X size={16} />
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="overflow-y-auto px-4 py-3 space-y-4">
-          <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-800/30">
-            <div className="mb-2.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-              <Building2 size={12} className="text-[#4C78F5]" />
-              Organization
-            </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <Field label="Name" required>
+        <form onSubmit={handleSave} className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+            <Section
+              icon={<Building2 size={16} />}
+              title="Organization"
+              subtitle="Company contact information"
+            >
+              <Field
+                label="Organization name"
+                required
+                error={errors.name}
+                className="sm:col-span-2"
+              >
                 <input
                   value={form.name}
                   onChange={(e) => {
@@ -282,11 +346,8 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
                   className={`${inputClass} ${fieldErrorClass("name")}`}
                   autoFocus
                 />
-                {errors.name ? (
-                  <p className="mt-1 text-[10px] text-red-600">{errors.name}</p>
-                ) : null}
               </Field>
-              <Field label="Email" required>
+              <Field label="Email" required error={errors.email}>
                 <input
                   type="email"
                   value={form.email}
@@ -296,11 +357,8 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
                   }}
                   className={`${inputClass} ${fieldErrorClass("email")}`}
                 />
-                {errors.email ? (
-                  <p className="mt-1 text-[10px] text-red-600">{errors.email}</p>
-                ) : null}
               </Field>
-              <Field label="Phone" required>
+              <Field label="Phone" required error={errors.phone}>
                 <input
                   value={form.phone}
                   onChange={(e) => {
@@ -308,21 +366,17 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
                     clearError("phone");
                   }}
                   placeholder="(123) 456-7890"
-                  className={`${inputClass} sm:col-span-2 ${fieldErrorClass("phone")}`}
+                  className={`${inputClass} ${fieldErrorClass("phone")}`}
                 />
-                {errors.phone ? (
-                  <p className="mt-1 text-[10px] text-red-600 sm:col-span-2">{errors.phone}</p>
-                ) : null}
               </Field>
-            </div>
-          </div>
+            </Section>
 
-          <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-800/30">
-            <p className="mb-2.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-              Primary admin
-            </p>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <Field label="First name" required>
+            <Section
+              icon={<UserRound size={16} />}
+              title="Primary admin"
+              subtitle="Main login for this broker organization"
+            >
+              <Field label="First name" required error={errors.adminFirstName}>
                 <input
                   value={form.adminFirstName}
                   onChange={(e) => {
@@ -331,11 +385,8 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
                   }}
                   className={`${inputClass} ${fieldErrorClass("adminFirstName")}`}
                 />
-                {errors.adminFirstName ? (
-                  <p className="mt-1 text-[10px] text-red-600">{errors.adminFirstName}</p>
-                ) : null}
               </Field>
-              <Field label="Last name" required>
+              <Field label="Last name" required error={errors.adminLastName}>
                 <input
                   value={form.adminLastName}
                   onChange={(e) => {
@@ -344,11 +395,8 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
                   }}
                   className={`${inputClass} ${fieldErrorClass("adminLastName")}`}
                 />
-                {errors.adminLastName ? (
-                  <p className="mt-1 text-[10px] text-red-600">{errors.adminLastName}</p>
-                ) : null}
               </Field>
-              <Field label="Email" required>
+              <Field label="Email" required error={errors.adminEmail}>
                 <input
                   type="email"
                   value={form.adminEmail}
@@ -358,11 +406,8 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
                   }}
                   className={`${inputClass} ${fieldErrorClass("adminEmail")}`}
                 />
-                {errors.adminEmail ? (
-                  <p className="mt-1 text-[10px] text-red-600">{errors.adminEmail}</p>
-                ) : null}
               </Field>
-              <Field label="Phone">
+              <Field label="Phone" error={errors.adminPhone}>
                 <input
                   type="tel"
                   value={form.adminPhone}
@@ -373,39 +418,48 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
                   placeholder="123-456-7890"
                   className={`${inputClass} ${fieldErrorClass("adminPhone")}`}
                 />
-                {errors.adminPhone ? (
-                  <p className="mt-1 text-[10px] text-red-600">{errors.adminPhone}</p>
-                ) : null}
               </Field>
-              <Field label="Password (optional)">
+              <Field
+                label="Password (optional)"
+                hint="Leave blank to keep the current password."
+                className="sm:col-span-2"
+              >
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={form.adminPassword}
+                    onChange={(e) =>
+                      setForm({ ...form, adminPassword: e.target.value })
+                    }
+                    className={`${inputClass} pr-11`}
+                    placeholder="Enter a new password"
+                    autoComplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition hover:bg-surface hover:text-text-primary"
+                  >
+                    {showPassword ? <Eye size={16} /> : <EyeOff size={16} />}
+                  </button>
+                </div>
+              </Field>
+            </Section>
+
+            <Section
+              icon={<Briefcase size={16} />}
+              title="Professional information"
+              subtitle="Optional company and license details"
+            >
+              <Field label="Company" className="sm:col-span-2">
                 <input
-                  type="password"
-                  value={form.adminPassword}
-                  onChange={(e) => setForm({ ...form, adminPassword: e.target.value })}
+                  value={form.company}
+                  onChange={(e) => setForm({ ...form, company: e.target.value })}
                   className={inputClass}
-                  placeholder="Keep blank to retain"
                 />
               </Field>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-100 bg-slate-50/50 p-3 dark:border-slate-800 dark:bg-slate-800/30">
-            <div className="mb-2.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-              <Briefcase size={12} className="text-emerald-600" />
-              Professional information
-              <span className="font-normal normal-case text-slate-400">(optional)</span>
-            </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <Field label="Company">
-                  <input
-                    value={form.company}
-                    onChange={(e) => setForm({ ...form, company: e.target.value })}
-                    className={inputClass}
-                  />
-                </Field>
-              </div>
-              <Field label="License number">
+              <Field label="License number" error={errors.licenseNumber}>
                 <input
                   value={form.licenseNumber}
                   onChange={(e) => {
@@ -414,11 +468,8 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
                   }}
                   className={`${inputClass} ${fieldErrorClass("licenseNumber")}`}
                 />
-                {errors.licenseNumber ? (
-                  <p className="mt-1 text-[10px] text-red-600">{errors.licenseNumber}</p>
-                ) : null}
               </Field>
-              <Field label="Website">
+              <Field label="Website" error={errors.website}>
                 <input
                   value={form.website}
                   onChange={(e) => {
@@ -428,76 +479,71 @@ export default function EditBrokerModal({ isOpen, broker, onClose, onSave }: Pro
                   placeholder="example.com"
                   className={`${inputClass} ${fieldErrorClass("website")}`}
                 />
-                {errors.website ? (
-                  <p className="mt-1 text-[10px] text-red-600">{errors.website}</p>
-                ) : null}
               </Field>
-              <div className="sm:col-span-2">
-                <Field label="Address">
+              <Field label="Street address" className="sm:col-span-2">
+                <input
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+              <div className="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-3">
+                <Field label="City">
                   <input
-                    value={form.address}
-                    onChange={(e) => setForm({ ...form, address: e.target.value })}
+                    value={form.city}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
                     className={inputClass}
                   />
                 </Field>
+                <Field label="State">
+                  <select
+                    value={form.state}
+                    onChange={(e) => setForm({ ...form, state: e.target.value })}
+                    className={inputClass}
+                  >
+                    <option value="">Select state</option>
+                    {LO_US_STATES.map((state) => (
+                      <option key={state.code} value={state.code}>
+                        {state.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="ZIP code" error={errors.zipCode}>
+                  <input
+                    value={form.zipCode}
+                    onChange={(e) => {
+                      setForm({ ...form, zipCode: formatLoZip(e.target.value) });
+                      clearError("zipCode");
+                    }}
+                    placeholder="12345"
+                    className={`${inputClass} ${fieldErrorClass("zipCode")}`}
+                  />
+                </Field>
               </div>
-              <Field label="City">
-                <input
-                  value={form.city}
-                  onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="State">
-                <select
-                  value={form.state}
-                  onChange={(e) => setForm({ ...form, state: e.target.value })}
-                  className={inputClass}
-                >
-                  <option value="">Select state</option>
-                  {LO_US_STATES.map((state) => (
-                    <option key={state.code} value={state.code}>
-                      {state.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="ZIP code">
-                <input
-                  value={form.zipCode}
-                  onChange={(e) => {
-                    setForm({ ...form, zipCode: formatLoZip(e.target.value) });
-                    clearError("zipCode");
-                  }}
-                  placeholder="12345"
-                  className={`${inputClass} ${fieldErrorClass("zipCode")}`}
-                />
-                {errors.zipCode ? (
-                  <p className="mt-1 text-[10px] text-red-600">{errors.zipCode}</p>
-                ) : null}
-              </Field>
-            </div>
+            </Section>
+
+            {error && (
+              <p className="rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-sm text-red-600 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-400">
+                {error}
+              </p>
+            )}
           </div>
 
-          {error && (
-            <p className="rounded-lg border border-red-100 bg-red-50 px-2.5 py-2 text-[11px] text-red-600 dark:border-red-900/40 dark:bg-red-950/30 dark:text-red-400">
-              {error}
-            </p>
-          )}
-
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-2 border-t border-border bg-white px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+              className="inline-flex h-10 items-center rounded-xl border border-border bg-white px-4 text-sm font-semibold text-text-primary transition hover:bg-surface dark:border-slate-700 dark:bg-slate-900"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-[#4C78F5] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5] disabled:opacity-60"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-60"
             >
+              {saving ? <Loader2 size={15} className="animate-spin" /> : null}
               {saving ? "Saving..." : "Save changes"}
             </button>
           </div>

@@ -14,7 +14,10 @@ import {
   X,
 } from "lucide-react";
 import { ADMIN_API_BASE } from "../../lib/adminApi";
-import { getLoanPipelineApplicationId } from "../../lib/loanPipelineNavigation";
+import {
+  getLoanPipelineApplicationId,
+  getLoanPipelineBackTarget,
+} from "../../lib/loanPipelineNavigation";
 import {
   formatEntityTypeLabel,
   parseFieldValue,
@@ -850,6 +853,7 @@ export default function ApplicationDetail() {
       ),
     [location.state],
   );
+  const backTarget = useMemo(() => getLoanPipelineBackTarget(), []);
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<any>(null);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({
@@ -1102,11 +1106,12 @@ export default function ApplicationDetail() {
   return (
     <div className="w-full min-w-0 space-y-3 pb-10 text-slate-900 dark:text-slate-100">
       <Link
-        to="/loan-pipeline"
+        to={backTarget?.path || "/loan-pipeline"}
+        state={backTarget?.state}
         className="inline-flex w-fit items-center gap-2 rounded-lg border border-[#4C78F5]/25 bg-white px-3 py-1.5 text-sm font-semibold text-[#4C78F5] transition hover:border-[#4C78F5]/50 hover:bg-[#4C78F5]/5 dark:border-sky-500/30 dark:bg-slate-900 dark:text-sky-300"
       >
         <ArrowLeft size={16} className="shrink-0" />
-        Back to Loan Pipeline
+        {backTarget?.label || "Back to Loan Pipeline"}
       </Link>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">

@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
+  BROKER_DETAIL_PATH,
   getActiveBrokerId,
   setActiveBrokerId,
 } from "../../lib/brokerDetailNavigation";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { openBrokerAssignedApps } from "../../lib/brokerAssignedAppsNavigation";
 import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
 import {
@@ -11,6 +13,13 @@ import {
   ArrowLeft,
   Building2,
   Briefcase,
+  CalendarDays,
+  History as HistoryIcon,
+  Receipt,
+  CheckCircle,
+  Clock3,
+  DollarSign,
+  SearchX,
   ContactRound,
   Eye,
   ExternalLink,
@@ -18,6 +27,7 @@ import {
   Link2,
   Loader2,
   Mail,
+  MapPin,
   MoreVertical,
   Pencil,
   Phone,
@@ -37,14 +47,11 @@ import Swal from "sweetalert2";
 import PageMeta from "../../components/common/PageMeta";
 import ViewBrokerContactModal from "./ViewBrokerContactModal";
 import ViewBrokerClientModal from "./ViewBrokerClientModal";
-import ClientAppsModal from "./ClientAppsModal";
-import ApplicationDetailModal from "../../components/applications/ApplicationDetailModal";
+import { openLoanPipelineDetail } from "../../lib/loanPipelineNavigation";
 import ViewBrokerLoanOfficerModal from "./ViewBrokerLoanOfficerModal";
 import BrokerLoanOfficerModal from "./BrokerLoanOfficerModal";
 import BrokerSubBrokerModal from "./BrokerSubBrokerModal";
 import LoanOfficerActivityModal from "./LoanOfficerActivityModal";
-import LoanOfficerDealsModal from "./LoanOfficerDealsModal";
-import SubBrokerAppsModal from "./SubBrokerAppsModal";
 import ViewBrokerSubBrokerModal from "./ViewBrokerSubBrokerModal";
 import ViewBrokerLenderModal from "./ViewBrokerLenderModal";
 import AssignBrokerLenderModal from "./AssignBrokerLenderModal";
@@ -120,10 +127,10 @@ type TabKey =
 const initialContactForm = INITIAL_BROKER_CONTACT_FORM;
 
 function contactInputClass(hasError?: boolean) {
-  return `w-full rounded-lg border px-3 py-2 text-xs outline-none dark:bg-slate-900 ${
+  return `w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/60 focus:ring-2 dark:bg-slate-900 ${
     hasError
-      ? "border-red-400 focus:border-red-500 dark:border-red-500"
-      : "border-slate-200 focus:border-[#4C78F5] dark:border-slate-700"
+      ? "border-red-400 focus:border-red-500 focus:ring-red-500/15 dark:border-red-500"
+      : "border-border focus:border-brand-500/60 focus:ring-brand-500/15 dark:border-slate-700"
   }`;
 }
 
@@ -140,12 +147,12 @@ function ContactFormField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-semibold text-slate-500">
+      <span className="mb-1.5 block text-xs font-semibold text-text-primary dark:text-slate-200">
         {label}
         {required ? <span className="text-red-500"> *</span> : null}
       </span>
       {children}
-      {error ? <p className="mt-1 text-[10px] font-medium text-red-600">{error}</p> : null}
+      {error ? <p className="mt-1 text-xs font-medium text-red-600">{error}</p> : null}
     </label>
   );
 }
@@ -167,7 +174,8 @@ const TABS: { key: TabKey; label: string; icon: React.ReactNode }[] = [
 ];
 
 function statusBadge(status?: string) {
-  const base = "inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide border";
+  const base =
+    "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide border";
   switch (status) {
     case "ACTIVE":
       return `${base} bg-emerald-50 text-emerald-700 border-emerald-200`;
@@ -177,7 +185,7 @@ function statusBadge(status?: string) {
     case "SUSPENDED":
       return `${base} bg-red-50 text-red-700 border-red-200`;
     default:
-      return `${base} bg-slate-100 text-slate-600 border-slate-200`;
+      return `${base} bg-slate-100 text-slate-600 border-border`;
   }
 }
 
@@ -185,9 +193,9 @@ function formatDate(value?: string | null) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
     month: "short",
-    day: "numeric",
     year: "numeric",
   });
 }
@@ -226,6 +234,108 @@ function formatActivityRelative(value?: string | null) {
   });
 }
 
+const APP_STATUS_FILTERS = [
+  { value: "", label: "All" },
+  { value: "DRAFT", label: "Draft" },
+  { value: "CLIENT_PENDING", label: "Client Pending" },
+  { value: "SUBMITTED", label: "Submitted" },
+  { value: "IN_REVIEW", label: "In Review" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "DECLINED", label: "Rejected" },
+];
+
+function formatAppStatusLabel(status?: string | null) {
+  if (!status) return "Unknown";
+  if (["APPROVED", "LENDER_APPROVED", "AUTO_APPROVED"].includes(status)) return "Approved";
+  if (status === "FUNDED") return "Funded";
+  if (["DECLINED", "REJECTED", "LENDER_DECLINED", "AUTO_DECLINED"].includes(status)) return "Rejected";
+  return status.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function appStatusTone(status?: string | null) {
+  switch ((status || "").toLowerCase()) {
+    case "sent":
+    case "selected":
+    case "lender_selected":
+    case "in_review":
+    case "submitted":
+      return "bg-sky-100 text-sky-700 ring-sky-200";
+    case "pending":
+    case "conditional":
+      return "bg-amber-100 text-amber-700 ring-amber-200";
+    case "client_pending":
+    case "declined":
+    case "rejected":
+    case "auto_declined":
+    case "withdrawn":
+    case "lender_declined":
+      return "bg-rose-100 text-rose-700 ring-rose-200";
+    case "approved":
+    case "auto_approved":
+    case "lender_approved":
+    case "completed":
+    case "funded":
+      return "bg-emerald-100 text-emerald-700 ring-emerald-200";
+    case "incomplete":
+    case "superseded":
+    case "suspended":
+      return "bg-orange-100 text-orange-700 ring-orange-200";
+    default:
+      return "bg-slate-100 text-slate-600 ring-slate-200";
+  }
+}
+
+function formatCompactMoney(value?: number | null) {
+  const num = Number(value) || 0;
+  if (!Number.isFinite(num) || num <= 0) return "$0";
+  if (num >= 1e9) return `$${(num / 1e9).toFixed(1).replace(/\.0$/, "")}B`;
+  if (num >= 1e6) return `$${(num / 1e6).toFixed(1).replace(/\.0$/, "")}M`;
+  if (num >= 1e3) return `$${(num / 1e3).toFixed(1).replace(/\.0$/, "")}K`;
+  return `$${num.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+}
+
+function nameInitials(name?: string | null) {
+  const cleaned = name?.trim();
+  if (!cleaned || cleaned === "N/A" || cleaned === "Client") return "?";
+  return cleaned
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("");
+}
+
+function subscriptionTone(status?: string | null) {
+  switch (status) {
+    case "ACTIVE":
+    case "PAID":
+      return "bg-emerald-50 text-emerald-700 ring-emerald-200";
+    case "TRIAL":
+      return "bg-sky-50 text-sky-700 ring-sky-200";
+    case "PAST_DUE":
+    case "PENDING":
+      return "bg-amber-50 text-amber-700 ring-amber-200";
+    case "CANCELLED":
+    case "EXPIRED":
+    case "FAILED":
+      return "bg-rose-50 text-rose-700 ring-rose-200";
+    default:
+      return "bg-slate-100 text-slate-600 ring-slate-200";
+  }
+}
+
+function subscriptionLabel(status?: string | null) {
+  if (!status) return "Unknown";
+  return status.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function daysUntil(value?: string | null) {
+  if (!value) return null;
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return null;
+  return Math.ceil((time - Date.now()) / 86_400_000);
+}
+
 function personName(first?: string | null, last?: string | null, email?: string) {
   const name = [first, last].filter(Boolean).join(" ").trim();
   return name || email || "—";
@@ -244,7 +354,7 @@ function formatOverviewWebsite(url?: string | null) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-[#4C78F5] hover:underline break-all dark:text-indigo-400"
+      className="text-brand-500 hover:underline break-all dark:text-indigo-400"
     >
       {display}
     </a>
@@ -285,12 +395,22 @@ function DetailCell({
   value?: React.ReactNode;
   icon?: React.ReactNode;
 }) {
+  const empty =
+    value === undefined || value === null || value === "" || value === "—";
   return (
-    <div className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
-      <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">{label}</p>
-      <div className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-slate-800 dark:text-slate-100 break-words">
+    <div className="rounded-xl border border-border bg-surface px-3.5 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-text-secondary">
+        {label}
+      </p>
+      <div className="mt-1.5 flex items-center gap-2 break-words text-[13px] font-semibold text-text-primary dark:text-slate-100">
         {icon}
-        <span>{value ?? "—"}</span>
+        {empty ? (
+          <span className="text-xs font-medium italic text-text-secondary/70">
+            Not provided
+          </span>
+        ) : (
+          <span>{value}</span>
+        )}
       </div>
     </div>
   );
@@ -308,46 +428,157 @@ function OverviewSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-      <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80" />
-      <div className="p-4">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            {icon}
-            <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{title}</h2>
-          </div>
-          {action}
+    <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+        <div className="flex items-center gap-2.5">
+          {icon ? (
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
+              {icon}
+            </span>
+          ) : null}
+          <h2 className="text-sm font-semibold text-text-primary dark:text-white">
+            {title}
+          </h2>
         </div>
-        {children}
+        {action}
       </div>
-    </div>
-  );
-}
-
-function InfoRow({ label, value }: { label: string; value?: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
-      <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">{label}</span>
-      <span className="text-[11px] font-medium text-slate-800 dark:text-slate-100 sm:text-right max-w-xl break-words">
-        {value ?? "—"}
-      </span>
+      <div className="p-5">{children}</div>
     </div>
   );
 }
 
 function OverviewSubsection({ label, accent }: { label: string; accent: string }) {
   return (
-    <div className="col-span-full flex items-center gap-2 pt-1 first:pt-0">
+    <div className="col-span-full flex items-center gap-2 pb-0.5 pt-3 first:pt-0">
       <div className={`h-4 w-1 rounded-full ${accent}`} />
-      <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-500">{label}</h3>
+      <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary dark:text-slate-200">
+        {label}
+      </h3>
+      <div className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
+
+function buildPageList(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push("ellipsis");
+  for (let p = start; p <= end; p += 1) pages.push(p);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
+}
+
+const CONTACT_PAGE_SIZES = [5, 10, 20, 50];
+
+/** Keeps a fixed-position dropdown fully inside the viewport (slides up when near the bottom). */
+function useKeepMenuInViewport(
+  ref: React.RefObject<HTMLDivElement | null>,
+  activeId: string | null,
+  pos: { top: number; left: number },
+  setPos: (next: { top: number; left: number }) => void,
+) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !activeId) return;
+    const rect = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const vw = window.innerWidth;
+    let top = pos.top;
+    let left = pos.left;
+    if (rect.bottom > vh - 8) top = Math.max(8, vh - rect.height - 8);
+    if (rect.right > vw - 8) left = Math.max(8, vw - rect.width - 8);
+    if (rect.left < 8) left = 8;
+    if (top !== pos.top || left !== pos.left) setPos({ top, left });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId, pos.top, pos.left]);
+}
+
+function TablePagination({
+  page,
+  totalPages,
+  total,
+  limit,
+  loading,
+  noun,
+  onPage,
+}: {
+  page: number;
+  totalPages: number;
+  total: number;
+  limit: number;
+  loading: boolean;
+  noun: string;
+  onPage: (next: number) => void;
+}) {
+  const from = total === 0 ? 0 : (page - 1) * limit + 1;
+  const to = Math.min(page * limit, total);
+  return (
+    <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-sm text-text-secondary">
+        Showing{" "}
+        <span className="font-semibold text-text-primary">
+          {from}–{to}
+        </span>{" "}
+        of <span className="font-semibold text-text-primary">{total}</span> {noun}
+        {total === 1 ? "" : "s"}
+      </p>
+      {totalPages > 1 ? (
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={page <= 1 || loading}
+            onClick={() => onPage(Math.max(page - 1, 1))}
+            className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
+          >
+            <ChevronLeft size={16} />
+            Prev
+          </button>
+          {buildPageList(page, totalPages).map((p, index) =>
+            p === "ellipsis" ? (
+              <span key={`e-${index}`} className="px-1.5 text-sm text-text-secondary">
+                …
+              </span>
+            ) : (
+              <button
+                key={p}
+                type="button"
+                disabled={loading}
+                onClick={() => onPage(p)}
+                className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition ${
+                  p === page
+                    ? "bg-brand-500 text-white"
+                    : "border border-border bg-white text-text-primary hover:bg-surface dark:border-slate-700 dark:bg-slate-900"
+                }`}
+              >
+                {p}
+              </button>
+            ),
+          )}
+          <button
+            type="button"
+            disabled={page >= totalPages || loading}
+            onClick={() => onPage(Math.min(page + 1, totalPages))}
+            className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
+          >
+            Next
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
 
 function EmptyTab({ message }: { message: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-6 py-14 text-center text-xs text-slate-500">
-      {message}
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
+        <FileText size={22} />
+      </div>
+      <p className="max-w-sm text-sm text-text-secondary">{message}</p>
     </div>
   );
 }
@@ -362,7 +593,47 @@ export default function BrokerDetailPage() {
     }
     return getActiveBrokerId();
   }, [location.state]);
-  const [activeTab, setActiveTab] = useState<TabKey>("overview");
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<TabKey>(() => {
+    const tab = (location.state as { tab?: TabKey } | null)?.tab;
+    return tab ?? "overview";
+  });
+
+  const openLoanOfficerDeals = (row: BrokerTeamMember) => {
+    if (!brokerId) return;
+    openBrokerAssignedApps(navigate, {
+      brokerId,
+      kind: "loan-officer",
+      personId: row.id,
+      personName: personName(row.firstName, row.lastName, row.email),
+      personEmail: row.email,
+      returnTab: "loan-officers",
+    });
+  };
+
+  const openSubBrokerApps = (row: BrokerTeamMember) => {
+    if (!brokerId) return;
+    openBrokerAssignedApps(navigate, {
+      brokerId,
+      kind: "sub-broker",
+      personId: row.id,
+      personName: personName(row.firstName, row.lastName, row.email),
+      personEmail: row.email,
+      returnTab: "Co brokers",
+    });
+  };
+
+  const openClientApps = (row: BrokerClientRow) => {
+    if (!brokerId) return;
+    openBrokerAssignedApps(navigate, {
+      brokerId,
+      kind: "client",
+      personId: row.id,
+      personName: row.displayName || row.legalName || row.primaryContact?.email || "Client",
+      personEmail: row.primaryContact?.email,
+      returnTab: "clients",
+    });
+  };
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [broker, setBroker] = useState<BrokerDetail | null>(null);
@@ -373,7 +644,15 @@ export default function BrokerDetailPage() {
   const [appSearch, setAppSearch] = useState("");
   const [debouncedAppSearch, setDebouncedAppSearch] = useState("");
   const [appPage, setAppPage] = useState(1);
-  const [appLimit] = useState(10);
+  const [appLimit, setAppLimit] = useState(10);
+  const appLimitRef = useRef(appLimit);
+  appLimitRef.current = appLimit;
+  const appRequestRef = useRef(0);
+  const [appStatus, setAppStatus] = useState("");
+  const [appStatusCounts, setAppStatusCounts] = useState<Record<string, number>>({});
+  const [appCountsTotal, setAppCountsTotal] = useState(0);
+  const [appInReviewCount, setAppInReviewCount] = useState(0);
+  const [appApprovedCount, setAppApprovedCount] = useState(0);
   const [appTotal, setAppTotal] = useState(0);
   const [appTotalPages, setAppTotalPages] = useState(1);
   const [appTotalAmount, setAppTotalAmount] = useState(0);
@@ -384,7 +663,10 @@ export default function BrokerDetailPage() {
   const [contactSearch, setContactSearch] = useState("");
   const [debouncedContactSearch, setDebouncedContactSearch] = useState("");
   const [contactPage, setContactPage] = useState(1);
-  const [contactLimit] = useState(10);
+  const [contactLimit, setContactLimit] = useState(10);
+  const contactLimitRef = useRef(contactLimit);
+  contactLimitRef.current = contactLimit;
+  const contactRequestRef = useRef(0);
   const [contactTotal, setContactTotal] = useState(0);
   const [contactTotalPages, setContactTotalPages] = useState(1);
   const [contactsLoading, setContactsLoading] = useState(false);
@@ -405,7 +687,10 @@ export default function BrokerDetailPage() {
   const [loSearch, setLoSearch] = useState("");
   const [debouncedLoSearch, setDebouncedLoSearch] = useState("");
   const [loPage, setLoPage] = useState(1);
-  const [loLimit] = useState(10);
+  const [loLimit, setLoLimit] = useState(10);
+  const loLimitRef = useRef(loLimit);
+  loLimitRef.current = loLimit;
+  const loRequestRef = useRef(0);
   const [loTotal, setLoTotal] = useState(0);
   const [loTotalPages, setLoTotalPages] = useState(1);
   const [loLoading, setLoLoading] = useState(false);
@@ -413,7 +698,6 @@ export default function BrokerDetailPage() {
   const [loModalMode, setLoModalMode] = useState<"create" | "edit">("create");
   const [editingLoId, setEditingLoId] = useState<string | null>(null);
   const [viewLoanOfficer, setViewLoanOfficer] = useState<BrokerTeamMember | null>(null);
-  const [dealsOfficer, setDealsOfficer] = useState<BrokerTeamMember | null>(null);
   const [loActivityOpen, setLoActivityOpen] = useState(false);
   const [loActivityOfficer, setLoActivityOfficer] = useState<BrokerTeamMember | null>(null);
   const [activeLoMenuId, setActiveLoMenuId] = useState<string | null>(null);
@@ -424,7 +708,10 @@ export default function BrokerDetailPage() {
   const [sbSearch, setSbSearch] = useState("");
   const [debouncedSbSearch, setDebouncedSbSearch] = useState("");
   const [sbPage, setSbPage] = useState(1);
-  const [sbLimit] = useState(10);
+  const [sbLimit, setSbLimit] = useState(10);
+  const sbLimitRef = useRef(sbLimit);
+  sbLimitRef.current = sbLimit;
+  const sbRequestRef = useRef(0);
   const [sbTotal, setSbTotal] = useState(0);
   const [sbTotalPages, setSbTotalPages] = useState(1);
   const [sbLoading, setSbLoading] = useState(false);
@@ -432,7 +719,6 @@ export default function BrokerDetailPage() {
   const [sbModalMode, setSbModalMode] = useState<"create" | "edit">("create");
   const [editingSbId, setEditingSbId] = useState<string | null>(null);
   const [viewSubBroker, setViewSubBroker] = useState<BrokerTeamMember | null>(null);
-  const [appsSubBroker, setAppsSubBroker] = useState<BrokerTeamMember | null>(null);
   const [activeSbMenuId, setActiveSbMenuId] = useState<string | null>(null);
   const [sbMenuPos, setSbMenuPos] = useState({ top: 0, left: 0 });
   const sbMenuRef = useRef<HTMLDivElement | null>(null);
@@ -440,13 +726,21 @@ export default function BrokerDetailPage() {
   const [clientSearch, setClientSearch] = useState("");
   const [debouncedClientSearch, setDebouncedClientSearch] = useState("");
   const [clientPage, setClientPage] = useState(1);
-  const [clientLimit] = useState(10);
+  const [clientLimit, setClientLimit] = useState(10);
+  const clientLimitRef = useRef(clientLimit);
+  clientLimitRef.current = clientLimit;
+  const clientRequestRef = useRef(0);
   const [clientTotal, setClientTotal] = useState(0);
   const [clientTotalPages, setClientTotalPages] = useState(1);
   const [clientsLoading, setClientsLoading] = useState(false);
   const [viewClient, setViewClient] = useState<BrokerClientRow | null>(null);
-  const [appsClient, setAppsClient] = useState<BrokerClientRow | null>(null);
-  const [viewApplicationId, setViewApplicationId] = useState<string | null>(null);
+  const openApplicationDetail = (applicationId: string) => {
+    openLoanPipelineDetail(navigate, applicationId, {
+      path: BROKER_DETAIL_PATH,
+      label: "Back to Broker Applications",
+      state: { brokerId, tab: "applications" },
+    });
+  };
   const [activeClientMenuId, setActiveClientMenuId] = useState<string | null>(null);
   const [clientMenuPos, setClientMenuPos] = useState({ top: 0, left: 0 });
   const clientMenuRef = useRef<HTMLDivElement | null>(null);
@@ -464,6 +758,12 @@ export default function BrokerDetailPage() {
   const [activeLenderMenuId, setActiveLenderMenuId] = useState<string | null>(null);
   const [lenderMenuPos, setLenderMenuPos] = useState({ top: 0, left: 0 });
   const lenderMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useKeepMenuInViewport(contactMenuRef, activeContactMenuId, contactMenuPos, setContactMenuPos);
+  useKeepMenuInViewport(loMenuRef, activeLoMenuId, loMenuPos, setLoMenuPos);
+  useKeepMenuInViewport(sbMenuRef, activeSbMenuId, sbMenuPos, setSbMenuPos);
+  useKeepMenuInViewport(clientMenuRef, activeClientMenuId, clientMenuPos, setClientMenuPos);
+  useKeepMenuInViewport(lenderMenuRef, activeLenderMenuId, lenderMenuPos, setLenderMenuPos);
 
   const activeMenuLoanOfficer = useMemo(
     () => loanOfficers.find((row) => row.id === activeLoMenuId) || null,
@@ -644,80 +944,92 @@ export default function BrokerDetailPage() {
     async (page = 1, search = "") => {
       if (!brokerId) return;
 
+      const requestId = ++contactRequestRef.current;
       setContactsLoading(true);
       try {
-        const json = await fetchBrokerContacts(brokerId, page, search, contactLimit);
+        const json = await fetchBrokerContacts(brokerId, page, search, contactLimitRef.current);
+        if (requestId !== contactRequestRef.current) return;
         setContacts(json.data || []);
         setContactTotal(json.meta?.total ?? json.data?.length ?? 0);
         setContactTotalPages(json.meta?.totalPages ?? 1);
         setContactPage(json.meta?.page ?? page);
       } catch (err: any) {
+        if (requestId !== contactRequestRef.current) return;
         toast.error(err.message || "Failed to load contacts");
       } finally {
-        setContactsLoading(false);
+        if (requestId === contactRequestRef.current) setContactsLoading(false);
       }
     },
-    [brokerId, contactLimit],
+    [brokerId],
   );
 
   const loadLoanOfficers = useCallback(
     async (page = 1, search = "") => {
       if (!brokerId) return;
 
+      const requestId = ++loRequestRef.current;
       setLoLoading(true);
       try {
-        const json = await fetchBrokerLoanOfficers(brokerId, page, search, loLimit);
+        const json = await fetchBrokerLoanOfficers(brokerId, page, search, loLimitRef.current);
+        if (requestId !== loRequestRef.current) return;
         setLoanOfficers(json.data || []);
         setLoTotal(json.meta?.total ?? json.data?.length ?? 0);
         setLoTotalPages(json.meta?.totalPages ?? 1);
         setLoPage(json.meta?.page ?? page);
       } catch (err: any) {
+        if (requestId !== loRequestRef.current) return;
         toast.error(err.message || "Failed to load loan officers");
       } finally {
-        setLoLoading(false);
+        if (requestId === loRequestRef.current) setLoLoading(false);
       }
     },
-    [brokerId, loLimit],
+    [brokerId],
   );
 
   const loadSubBrokers = useCallback(
     async (page = 1, search = "") => {
       if (!brokerId) return;
 
+      const requestId = ++sbRequestRef.current;
       setSbLoading(true);
       try {
-        const json = await fetchBrokerSubBrokers(brokerId, page, search, sbLimit);
+        const json = await fetchBrokerSubBrokers(brokerId, page, search, sbLimitRef.current);
+        if (requestId !== sbRequestRef.current) return;
         setSubBrokers(json.data || []);
         setSbTotal(json.meta?.total ?? json.data?.length ?? 0);
         setSbTotalPages(json.meta?.totalPages ?? 1);
         setSbPage(json.meta?.page ?? page);
       } catch (err: any) {
+        if (requestId !== sbRequestRef.current) return;
         toast.error(err.message || "Failed to load Co brokers");
       } finally {
-        setSbLoading(false);
+        if (requestId === sbRequestRef.current) setSbLoading(false);
       }
     },
-    [brokerId, sbLimit],
+    [brokerId],
   );
 
   const loadClients = useCallback(
     async (page = 1, search = "") => {
       if (!brokerId) return;
 
+      const requestId = ++clientRequestRef.current;
       setClientsLoading(true);
       try {
-        const json = await fetchBrokerClients(brokerId, page, search, clientLimit);
+        const json = await fetchBrokerClients(brokerId, page, search, clientLimitRef.current);
+        if (requestId !== clientRequestRef.current) return;
         setClients(json.data || []);
         setClientTotal(json.meta?.total ?? json.data?.length ?? 0);
         setClientTotalPages(json.meta?.totalPages ?? 1);
         setClientPage(json.meta?.page ?? page);
       } catch (err: any) {
+        if (requestId !== clientRequestRef.current) return;
         toast.error(err.message || "Failed to load clients");
       } finally {
-        setClientsLoading(false);
+        if (requestId === clientRequestRef.current) setClientsLoading(false);
       }
     },
-    [brokerId, clientLimit],
+    [brokerId],
   );
 
   const loadLenders = useCallback(
@@ -741,28 +1053,37 @@ export default function BrokerDetailPage() {
   );
 
   const loadApplications = useCallback(
-    async (page = 1, search = "") => {
+    async (page = 1, search = "", status = "") => {
       if (!brokerId) return;
 
+      const requestId = ++appRequestRef.current;
       setApplicationsLoading(true);
       try {
         const json = await fetchBrokerApplications(brokerId, {
           page,
-          limit: appLimit,
+          limit: appLimitRef.current,
           search,
+          status,
         });
+        if (requestId !== appRequestRef.current) return;
+        const pagination = json.pagination ?? json.meta;
         setApplications(json.data || []);
-        setAppTotal(json.meta?.total ?? json.total ?? json.data?.length ?? 0);
-        setAppTotalPages(json.meta?.totalPages ?? 1);
-        setAppPage(json.meta?.page ?? page);
+        setAppTotal(pagination?.total ?? json.total ?? json.data?.length ?? 0);
+        setAppTotalPages(pagination?.totalPages ?? 1);
+        setAppPage(pagination?.page ?? page);
         setAppTotalAmount(json.summary?.totalAmount ?? 0);
+        setAppStatusCounts(json.summary?.statusCounts || {});
+        setAppCountsTotal(json.summary?.countsTotal ?? pagination?.total ?? json.data?.length ?? 0);
+        setAppInReviewCount(json.summary?.inReviewCount ?? 0);
+        setAppApprovedCount(json.summary?.approvedCount ?? 0);
       } catch (err: any) {
+        if (requestId !== appRequestRef.current) return;
         toast.error(err.message || "Failed to load applications");
       } finally {
-        setApplicationsLoading(false);
+        if (requestId === appRequestRef.current) setApplicationsLoading(false);
       }
     },
-    [brokerId, appLimit],
+    [brokerId],
   );
 
   const loadCore = useCallback(async () => {
@@ -835,12 +1156,12 @@ export default function BrokerDetailPage() {
   useEffect(() => {
     if (loading || activeTab !== "contacts" || !brokerId) return;
     loadContacts(contactPage, debouncedContactSearch);
-  }, [activeTab, loading, brokerId, contactPage, debouncedContactSearch, loadContacts]);
+  }, [activeTab, loading, brokerId, contactPage, contactLimit, debouncedContactSearch, loadContacts]);
 
   useEffect(() => {
     if (loading || activeTab !== "loan-officers" || !brokerId) return;
     loadLoanOfficers(loPage, debouncedLoSearch);
-  }, [activeTab, loading, brokerId, loPage, debouncedLoSearch, loadLoanOfficers]);
+  }, [activeTab, loading, brokerId, loPage, loLimit, debouncedLoSearch, loadLoanOfficers]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -853,7 +1174,7 @@ export default function BrokerDetailPage() {
   useEffect(() => {
     if (loading || activeTab !== "Co brokers" || !brokerId) return;
     loadSubBrokers(sbPage, debouncedSbSearch);
-  }, [activeTab, loading, brokerId, sbPage, debouncedSbSearch, loadSubBrokers]);
+  }, [activeTab, loading, brokerId, sbPage, sbLimit, debouncedSbSearch, loadSubBrokers]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -866,7 +1187,7 @@ export default function BrokerDetailPage() {
   useEffect(() => {
     if (loading || activeTab !== "clients" || !brokerId) return;
     loadClients(clientPage, debouncedClientSearch);
-  }, [activeTab, loading, brokerId, clientPage, debouncedClientSearch, loadClients]);
+  }, [activeTab, loading, brokerId, clientPage, clientLimit, debouncedClientSearch, loadClients]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -891,8 +1212,8 @@ export default function BrokerDetailPage() {
 
   useEffect(() => {
     if (loading || activeTab !== "applications" || !brokerId) return;
-    loadApplications(appPage, debouncedAppSearch);
-  }, [activeTab, loading, brokerId, appPage, debouncedAppSearch, loadApplications]);
+    loadApplications(appPage, debouncedAppSearch, appStatus);
+  }, [activeTab, loading, brokerId, appPage, appLimit, appStatus, debouncedAppSearch, loadApplications]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -1518,7 +1839,7 @@ export default function BrokerDetailPage() {
     return (
       <div className="px-6 py-20 text-center">
         <p className="text-slate-500 mb-4">Broker not found</p>
-        <Link to="/all-brokers-database" className="text-[#4C78F5] font-semibold">
+        <Link to="/all-brokers-database" className="text-brand-500 font-semibold">
           Back to brokers
         </Link>
       </div>
@@ -1545,52 +1866,36 @@ export default function BrokerDetailPage() {
             key={stat.label}
             type="button"
             onClick={() => setActiveTab(stat.tab)}
-            className="rounded-xl border border-slate-200 bg-white p-3 text-left transition-colors hover:border-[#4C78F5]/40 hover:bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 dark:hover:bg-slate-800/50"
+            className="group flex items-center gap-3 rounded-2xl border border-border bg-white p-4 text-left transition hover:border-brand-500/40 hover:bg-brand-25 dark:border-slate-800 dark:bg-slate-900"
           >
-            <div className="mb-2 flex items-center justify-between text-slate-400">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 transition group-hover:bg-white">
               {stat.icon}
-              <span className="text-lg font-bold leading-none text-[#4C78F5] dark:text-indigo-400">
+            </span>
+            <span className="min-w-0">
+              <span className="block text-2xl font-bold leading-none tabular-nums text-text-primary dark:text-white">
                 {stat.value}
               </span>
-            </div>
-            <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">{stat.label}</p>
+              <span className="mt-1.5 block truncate text-xs font-semibold text-text-secondary">
+                {stat.label}
+              </span>
+            </span>
           </button>
         ))}
       </div>
 
       <OverviewSection
         title="Broker Details"
-        icon={<Building2 size={14} className="text-[#4C78F5]" />}
-        action={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={openEditBroker}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
-            >
-              <Pencil size={12} />
-              Edit
-            </button>
-            <button
-              type="button"
-              onClick={handleChangeBrokerStatus}
-              disabled={statusUpdating}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#4C78F5] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#4C78F5] disabled:opacity-60"
-            >
-              {statusUpdating ? "Updating..." : "Change status"}
-            </button>
-          </div>
-        }
+        icon={<Building2 size={14} className="text-brand-500" />}
       >
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className={statusBadge(broker.status)}>{broker.status}</span>
-          <span className="text-[10px] text-slate-400">
+          <span className="text-xs text-text-secondary">
             Updated {formatDate(broker.updatedAt)}
           </span>
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          <OverviewSubsection label="Organization" accent="bg-[#4C78F5]" />
+          <OverviewSubsection label="Organization" accent="bg-brand-500" />
           <DetailCell label="Organization name" value={resolveBrokerOrganizationName(broker)} />
           <DetailCell
             label="Organization email"
@@ -1718,7 +2023,7 @@ export default function BrokerDetailPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <OverviewSection
           title="White Label"
-          icon={<Building2 size={14} className="text-[#4C78F5]" />}
+          icon={<Building2 size={14} className="text-brand-500" />}
         >
           {!whiteLabel ? (
             <p className="text-xs text-slate-500">White-label branding is not configured.</p>
@@ -1749,7 +2054,7 @@ export default function BrokerDetailPage() {
 
         <OverviewSection
           title="Affiliate Links"
-          icon={<ExternalLink size={14} className="text-[#4C78F5]" />}
+          icon={<ExternalLink size={14} className="text-brand-500" />}
         >
           {affiliateLinks.length === 0 ? (
             <p className="text-xs text-slate-500">No affiliate links created for this broker.</p>
@@ -1761,10 +2066,10 @@ export default function BrokerDetailPage() {
                   className="flex flex-col gap-1 rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
-                    <p className="text-[11px] font-semibold text-slate-800 dark:text-slate-100">
+                    <p className="text-[13px] font-semibold text-slate-800 dark:text-slate-100">
                       {link.code}
                     </p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       {link.targetType?.replace(/_/g, " ") || "—"}
                     </p>
                   </div>
@@ -1781,43 +2086,113 @@ export default function BrokerDetailPage() {
     );
   };
 
-  const renderContacts = () => (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-slate-500">
-          Manage broker organization contacts
-        </p>
+  const renderContacts = () => {
+    const from = contactTotal === 0 ? 0 : (contactPage - 1) * contactLimit + 1;
+    const to = Math.min(contactPage * contactLimit, contactTotal);
+
+    const typeBadge = (type?: string | null) => {
+      const label = formatContactType(type);
+      if (label === "—") {
+        return <span className="text-xs italic text-text-secondary/70">Not set</span>;
+      }
+      return (
+        <span className="inline-flex items-center rounded-full border border-brand-100 bg-brand-25 px-2.5 py-0.5 text-[11px] font-semibold text-brand-700">
+          {label}
+        </span>
+      );
+    };
+
+    return (
+      <div className="space-y-4">
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="group relative w-full sm:w-80">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500"
+              />
+              <input
+                type="text"
+                value={contactSearch}
+                onChange={(e) => setContactSearch(e.target.value)}
+                placeholder="Search by name, email or company…"
+                className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950"
+              />
+              {contactSearch ? (
+                <button
+                  type="button"
+                  onClick={() => setContactSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition hover:bg-surface hover:text-text-primary"
+                >
+                  <X size={14} />
+                </button>
+              ) : null}
+            </div>
+            <p className="flex items-center gap-2 text-[13px] text-text-secondary">
+              {contactsLoading ? (
+                <Loader2 size={14} className="animate-spin text-brand-500" />
+              ) : null}
+              <span>
+                <span className="font-semibold text-text-primary">{contactTotal}</span>{" "}
+                contact{contactTotal === 1 ? "" : "s"}
+                {debouncedContactSearch ? (
+                  <>
+                    {" "}matching{" "}
+                    <span className="font-semibold text-text-primary">
+                      “{debouncedContactSearch}”
+                    </span>
+                  </>
+                ) : null}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+              Rows per page
+              <select
+                value={contactLimit}
+                onChange={(e) => {
+                  setContactLimit(Number(e.target.value));
+                  setContactPage(1);
+                }}
+                className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950"
+              >
+                {CONTACT_PAGE_SIZES.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </label>
         <button
           type="button"
           onClick={openCreateContactModal}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5]"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
         >
-          <Plus size={13} />
+              <Plus size={15} />
           Add Contact
         </button>
+          </div>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={contactSearch}
-            onChange={(e) => setContactSearch(e.target.value)}
-            placeholder="Search name, email, company..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
-          />
+        {contactsLoading && !contacts.length ? (
+          <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+            {Array.from({ length: Math.min(contactLimit, 5) }).map((_, i) => (
+              <div
+                key={i}
+                className="flex animate-pulse items-center gap-4 border-b border-border px-5 py-4 last:border-b-0"
+              >
+                <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-800" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-1/4 rounded bg-slate-100 dark:bg-slate-800" />
+                  <div className="h-3 w-1/6 rounded bg-slate-100 dark:bg-slate-800" />
         </div>
-        <p className="text-[10px] text-slate-400">
-          {contactTotal} contact{contactTotal === 1 ? "" : "s"}
-          {debouncedContactSearch ? ` matching "${debouncedContactSearch}"` : ""}
-        </p>
+                <div className="hidden h-3.5 w-1/5 rounded bg-slate-100 dark:bg-slate-800 md:block" />
+                <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
       </div>
-
-      {contactsLoading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 py-16 text-xs text-slate-500 dark:border-slate-800">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Loading contacts...
+            ))}
         </div>
       ) : !contacts.length ? (
         <EmptyTab
@@ -1828,150 +2203,296 @@ export default function BrokerDetailPage() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-left text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+          <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+            <div
+              className={`overflow-x-auto transition-opacity ${contactsLoading ? "opacity-60" : "opacity-100"}`}
+            >
+            <table className="ds-table [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700! [&_th]:whitespace-nowrap">
+              <thead>
                 <tr>
-                  {["Name", "Company", "Email", "Phone", "Type", "Location", "Added", "Actions"].map((header) => (
-                    <th key={header} className="px-3 py-2.5 whitespace-nowrap">
-                      {header}
-                    </th>
-                  ))}
+                    <th>Contact</th>
+                    <th className="hidden md:table-cell">Email &amp; Phone</th>
+                    <th>Type</th>
+                    <th className="hidden lg:table-cell">Location</th>
+                    <th className="hidden lg:table-cell">Added</th>
+                    <th className="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {contacts.map((contact) => (
+              <tbody>
+                  {contacts.map((contact) => {
+                    const name = personName(
+                      contact.firstName,
+                      contact.lastName,
+                      contact.email || undefined,
+                    );
+                    const phone = contact.phone || contact.cellNumber;
+                    const location = [contact.city, contact.state]
+                      .filter(Boolean)
+                      .join(", ");
+                    return (
                   <tr
                     key={contact.id}
-                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
-                  >
-                    <td className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-100">
-                      {personName(contact.firstName, contact.lastName, contact.email || undefined)}
+                        onClick={() => setViewContact(contact)}
+                        className="cursor-pointer"
+                      >
+                        <td>
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold uppercase text-brand-600">
+                              {name.charAt(0)}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="ds-table-title max-w-[220px]" title={name}>
+                                {name}
+                              </p>
+                              <p className="ds-table-meta max-w-[220px]">
+                                {contact.companyName || "No company"}
+                              </p>
+                            </div>
+                          </div>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {contact.companyName || "—"}
+                        <td className="hidden md:table-cell">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <Mail size={13} className="shrink-0 text-brand-400" />
+                              {contact.email ? (
+                                <span
+                                  className="max-w-[240px] truncate text-sm text-text-primary"
+                                  title={contact.email}
+                                >
+                                  {contact.email}
+                                </span>
+                              ) : (
+                                <span className="text-xs italic text-text-secondary/70">
+                                  No email
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Phone size={13} className="shrink-0 text-brand-400" />
+                              {phone ? (
+                                <span className="text-[13px] text-text-secondary">
+                                  {phone}
+                                </span>
+                              ) : (
+                                <span className="text-xs italic text-text-secondary/70">
+                                  No phone added
+                                </span>
+                              )}
+                            </div>
+                          </div>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {contact.email || "—"}
+                        <td>{typeBadge(contact.contactType)}</td>
+                        <td className="hidden lg:table-cell">
+                          {location ? (
+                            <span className="text-sm text-text-secondary">{location}</span>
+                          ) : (
+                            <span className="text-xs italic text-text-secondary/70">
+                              Not provided
+                            </span>
+                          )}
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {contact.phone || contact.cellNumber || "—"}
-                    </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {formatContactType(contact.contactType)}
-                    </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {[contact.city, contact.state].filter(Boolean).join(", ") || "—"}
-                    </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
+                        <td className="hidden lg:table-cell">
+                          <span className="text-sm text-text-secondary">
                       {formatDate(contact.createdAt)}
+                          </span>
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <div className="flex items-center justify-end">
                       <button
                         type="button"
                         data-contact-menu-trigger
                         data-id={contact.id}
                         title="More actions"
+                              aria-label="More actions"
                         onClick={(e) => {
                           e.stopPropagation();
                           const rect = e.currentTarget.getBoundingClientRect();
                           setContactMenuPos({
                             top: rect.bottom + 4,
-                            left: rect.right - 168,
+                                  left: rect.right - 192,
                           });
                           setActiveContactMenuId(
                             activeContactMenuId === contact.id ? null : contact.id,
                           );
                         }}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
-                      >
-                        <MoreVertical size={14} />
+                              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                                activeContactMenuId === contact.id
+                                  ? "border-brand-200 bg-brand-25 text-brand-600"
+                                  : "border-transparent text-slate-400 hover:bg-surface hover:text-text-primary"
+                              }`}
+                            >
+                              <MoreVertical size={16} />
                       </button>
+                          </div>
                     </td>
                   </tr>
-                ))}
+                    );
+                  })}
               </tbody>
             </table>
           </div>
 
-          {contactTotalPages > 1 && (
-            <div className="flex flex-col gap-2 border-t border-slate-100 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-              <p className="text-[10px] text-slate-500">
-                Page {contactPage} of {contactTotalPages}
+            <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-text-secondary">
+                Showing{" "}
+                <span className="font-semibold text-text-primary">
+                  {from}–{to}
+                </span>{" "}
+                of{" "}
+                <span className="font-semibold text-text-primary">{contactTotal}</span>{" "}
+                contact{contactTotal === 1 ? "" : "s"}
               </p>
-              <div className="flex items-center gap-2">
+
+              {contactTotalPages > 1 ? (
+                <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={contactPage <= 1 || contactsLoading}
                   onClick={() => setContactPage((p) => Math.max(p - 1, 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
                 >
-                  <ChevronLeft size={13} />
+                    <ChevronLeft size={16} />
                   Prev
                 </button>
+                  {buildPageList(contactPage, contactTotalPages).map((p, index) =>
+                    p === "ellipsis" ? (
+                      <span
+                        key={`e-${index}`}
+                        className="px-1.5 text-sm text-text-secondary"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={p}
+                        type="button"
+                        disabled={contactsLoading}
+                        onClick={() => setContactPage(p)}
+                        className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition ${
+                          p === contactPage
+                            ? "bg-brand-500 text-white"
+                            : "border border-border bg-white text-text-primary hover:bg-surface dark:border-slate-700 dark:bg-slate-900"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ),
+                  )}
                 <button
                   type="button"
                   disabled={contactPage >= contactTotalPages || contactsLoading}
-                  onClick={() => setContactPage((p) => Math.min(p + 1, contactTotalPages))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
+                    onClick={() =>
+                      setContactPage((p) => Math.min(p + 1, contactTotalPages))
+                    }
+                    className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
                 >
                   Next
-                  <ChevronRight size={13} />
+                    <ChevronRight size={16} />
                 </button>
               </div>
+              ) : null}
             </div>
-          )}
         </div>
       )}
     </div>
   );
+  };
 
   const renderLoanOfficers = () => (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-slate-500">Manage loan officers for this broker organization.</p>
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-3 dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="group relative w-full sm:w-80">
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500"
+            />
+            <input
+              type="text"
+              value={loSearch}
+              onChange={(e) => setLoSearch(e.target.value)}
+              placeholder="Search by name or email…"
+              className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950"
+            />
+            {loSearch ? (
+              <button
+                type="button"
+                onClick={() => setLoSearch("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition hover:bg-surface hover:text-text-primary"
+              >
+                <X size={14} />
+              </button>
+            ) : null}
+          </div>
+          <p className="flex items-center gap-2 text-[13px] text-text-secondary">
+            {loLoading ? <Loader2 size={14} className="animate-spin text-brand-500" /> : null}
+            <span>
+              <span className="font-semibold text-text-primary">{loTotal}</span> loan officer
+              {loTotal === 1 ? "" : "s"}
+              {debouncedLoSearch ? (
+                <>
+                  {" "}matching{" "}
+                  <span className="font-semibold text-text-primary">“{debouncedLoSearch}”</span>
+                </>
+              ) : null}
+            </span>
+          </p>
+        </div>
+
         <div className="flex flex-wrap items-center gap-2">
+          <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+            Rows per page
+            <select
+              value={loLimit}
+              onChange={(e) => {
+                setLoLimit(Number(e.target.value));
+                setLoPage(1);
+              }}
+              className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950"
+            >
+              {CONTACT_PAGE_SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             type="button"
             onClick={() => openLoActivity()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#4C78F5]/30 bg-[#4C78F5]/5 px-3 py-1.5 text-[11px] font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5]/10"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-border bg-white px-3.5 text-sm font-semibold text-text-primary transition hover:border-brand-500/40 hover:bg-brand-25 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-950"
           >
-            <Activity size={13} />
+            <Activity size={15} />
             LO Activity
           </button>
           <button
             type="button"
             onClick={openCreateLoModal}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5]"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
           >
-            <Plus size={13} />
+            <Plus size={15} />
             Add Loan Officer
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={loSearch}
-            onChange={(e) => setLoSearch(e.target.value)}
-            placeholder="Search name or email..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
-          />
+      {loLoading && !loanOfficers.length ? (
+        <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+          {Array.from({ length: Math.min(loLimit, 5) }).map((_, i) => (
+            <div
+              key={i}
+              className="flex animate-pulse items-center gap-4 border-b border-border px-5 py-4 last:border-b-0"
+            >
+              <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-800" />
+              <div className="flex-1 space-y-2">
+                <div className="h-3.5 w-1/4 rounded bg-slate-100 dark:bg-slate-800" />
+                <div className="h-3 w-1/5 rounded bg-slate-100 dark:bg-slate-800" />
         </div>
-        <p className="text-[10px] text-slate-400">
-          {loTotal} loan officer{loTotal === 1 ? "" : "s"}
-          {debouncedLoSearch ? ` matching "${debouncedLoSearch}"` : ""}
-        </p>
+              <div className="hidden h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800 md:block" />
+              <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
       </div>
-
-      {loLoading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 py-16 text-xs text-slate-500 dark:border-slate-800">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Loading loan officers...
+          ))}
         </div>
       ) : !loanOfficers.length ? (
         <EmptyTab
@@ -1982,176 +2503,231 @@ export default function BrokerDetailPage() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-left text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+        <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className={`overflow-x-auto transition-opacity ${loLoading ? "opacity-60" : "opacity-100"}`}>
+            <table className="ds-table [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700! [&_th]:whitespace-nowrap">
+              <thead>
                 <tr>
-                  {["Name", "Email", "Phone"].map((header) => (
-                    <th key={header} className="px-3 py-2.5 whitespace-nowrap">
-                      {header}
-                    </th>
-                  ))}
-                  <th
-                    className="px-3 py-2.5 whitespace-nowrap"
-                    title="Click a deal count to view applications"
-                  >
-                    <span className="inline-flex items-center gap-1 text-[#4C78F5]">
-                      Deals
-                      <ExternalLink size={10} className="opacity-80" />
-                    </span>
-                  </th>
-                  <th
-                    className="px-3 py-2.5 whitespace-nowrap"
-                    title="Click to view loan officer activity"
-                  >
-                    <span className="inline-flex items-center gap-1 text-violet-700 dark:text-violet-400">
+                  <th>Loan officer</th>
+                  <th className="hidden lg:table-cell">Phone</th>
+                  <th title="Click a deal count to view applications">Deals</th>
+                  <th className="hidden md:table-cell" title="Click to view loan officer activity">
                       Activity
-                      <ExternalLink size={10} className="opacity-80" />
-                    </span>
                   </th>
-                  {["Status", "Last login", "Actions"].map((header) => (
-                    <th key={header} className="px-3 py-2.5 whitespace-nowrap">
-                      {header}
-                    </th>
-                  ))}
+                  <th>Status</th>
+                  <th className="hidden xl:table-cell">Last login</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {loanOfficers.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                    <td className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-100">
-                      {personName(row.firstName, row.lastName, row.email)}
+              <tbody>
+                {loanOfficers.map((row) => {
+                  const name = personName(row.firstName, row.lastName, row.email);
+                  return (
+                    <tr key={row.id} onClick={() => setViewLoanOfficer(row)} className="cursor-pointer">
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold uppercase text-brand-600">
+                            {name.charAt(0)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="ds-table-title max-w-[220px]" title={name}>
+                              {name}
+                            </p>
+                            <p className="ds-table-meta max-w-[240px]" title={row.email}>
+                              {row.email || "No email"}
+                            </p>
+                          </div>
+                        </div>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{row.email || "—"}</td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{row.phone || "—"}</td>
-                    <td className="px-3 py-2.5">
+                      <td className="hidden lg:table-cell">
+                        <div className="flex items-center gap-2">
+                          <Phone size={13} className="shrink-0 text-brand-400" />
+                          {row.phone ? (
+                            <span className="text-[13px] text-text-secondary">{row.phone}</span>
+                          ) : (
+                            <span className="text-xs italic text-text-secondary/70">No phone added</span>
+                          )}
+                        </div>
+                      </td>
+                      <td onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
-                        onClick={() => setDealsOfficer(row)}
+                        onClick={() => openLoanOfficerDeals(row)}
                         title="View assigned applications"
-                        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition hover:shadow-sm ${
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] font-semibold transition ${
                           (row.assignedDeals ?? 0) > 0
-                            ? "border-[#4C78F5]/30 bg-[#4C78F5]/8 text-[#4C78F5] hover:border-[#4C78F5]/50 hover:bg-[#4C78F5]/12"
-                            : "border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700"
+                              ? "border-brand-100 bg-brand-25 text-brand-700 hover:border-brand-300 hover:bg-brand-50"
+                              : "border-border bg-surface text-text-secondary hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800"
                         }`}
                       >
-                        <Briefcase size={11} className="shrink-0 opacity-80" />
+                          <Briefcase size={13} className="shrink-0" />
                         {row.assignedDeals ?? 0}
-                        <ExternalLink size={10} className="shrink-0 opacity-70" />
+                          <ExternalLink size={11} className="shrink-0 opacity-60" />
                       </button>
                     </td>
-                    <td className="px-3 py-2.5">
+                      <td className="hidden md:table-cell" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         onClick={() => openLoActivity(row)}
                         title="View loan officer activity"
-                        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition hover:shadow-sm ${
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] font-semibold transition ${
                           row.lastActivityAt
-                            ? "border-violet-300/50 bg-violet-50 text-violet-700 hover:border-violet-400/60 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-300 dark:hover:bg-violet-950/60"
-                            : "border-slate-200 bg-slate-50 text-slate-500 hover:border-violet-300/40 hover:bg-violet-50/60 hover:text-violet-600 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-violet-950/30"
+                              ? "border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100 dark:border-violet-800 dark:bg-violet-950/40 dark:text-violet-300"
+                              : "border-border bg-surface text-text-secondary hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800"
                         }`}
                       >
-                        <Activity size={11} className="shrink-0 opacity-80" />
+                          <Activity size={13} className="shrink-0" />
                         {formatActivityRelative(row.lastActivityAt)}
-                        <ExternalLink size={10} className="shrink-0 opacity-70" />
+                          <ExternalLink size={11} className="shrink-0 opacity-60" />
                       </button>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <span className={statusBadge(row.status)}>{row.status}</span>
+                      <td>
+                        <span className={statusBadge(row.status)}>
+                          {row.status === "ACTIVE" ? (
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          ) : null}
+                          {row.status}
+                        </span>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {formatLastLogin(row.lastLoginAt)}
+                      <td className="hidden xl:table-cell">
+                        {row.lastLoginAt ? (
+                          <span className="text-sm text-text-secondary">{formatLastLogin(row.lastLoginAt)}</span>
+                        ) : (
+                          <span className="text-xs italic text-text-secondary/70">Never logged in</span>
+                        )}
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end">
                       <button
                         type="button"
                         data-lo-menu-trigger
+                            data-id={row.id}
                         title="More actions"
+                            aria-label="More actions"
                         onClick={(e) => {
                           e.stopPropagation();
                           const rect = e.currentTarget.getBoundingClientRect();
-                          setLoMenuPos({ top: rect.bottom + 4, left: rect.right - 168 });
+                              setLoMenuPos({ top: rect.bottom + 4, left: rect.right - 192 });
                           setActiveLoMenuId(activeLoMenuId === row.id ? null : row.id);
                         }}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
-                      >
-                        <MoreVertical size={14} />
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                              activeLoMenuId === row.id
+                                ? "border-brand-200 bg-brand-25 text-brand-600"
+                                : "border-transparent text-slate-400 hover:bg-surface hover:text-text-primary"
+                            }`}
+                          >
+                            <MoreVertical size={16} />
                       </button>
+                        </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
-          {loTotalPages > 1 && (
-            <div className="flex flex-col gap-2 border-t border-slate-100 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-              <p className="text-[10px] text-slate-500">
-                Page {loPage} of {loTotalPages}
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={loPage <= 1 || loLoading}
-                  onClick={() => setLoPage((p) => Math.max(p - 1, 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
-                >
-                  <ChevronLeft size={13} />
-                  Prev
-                </button>
-                <button
-                  type="button"
-                  disabled={loPage >= loTotalPages || loLoading}
-                  onClick={() => setLoPage((p) => Math.min(p + 1, loTotalPages))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
-                >
-                  Next
-                  <ChevronRight size={13} />
-                </button>
-              </div>
-            </div>
-          )}
+          <TablePagination
+            page={loPage}
+            totalPages={loTotalPages}
+            total={loTotal}
+            limit={loLimit}
+            loading={loLoading}
+            noun="loan officer"
+            onPage={setLoPage}
+          />
         </div>
       )}
     </div>
   );
 
   const renderSubBrokers = () => (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-slate-500">Manage Co-brokers for this broker organization.</p>
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-3 dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="group relative w-full sm:w-80">
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500"
+            />
+            <input
+              type="text"
+              value={sbSearch}
+              onChange={(e) => setSbSearch(e.target.value)}
+              placeholder="Search by name or email…"
+              className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950"
+            />
+            {sbSearch ? (
+                <button
+                  type="button"
+                onClick={() => setSbSearch("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition hover:bg-surface hover:text-text-primary"
+              >
+                <X size={14} />
+                </button>
+            ) : null}
+              </div>
+          <p className="flex items-center gap-2 text-[13px] text-text-secondary">
+            {sbLoading ? <Loader2 size={14} className="animate-spin text-brand-500" /> : null}
+            <span>
+              <span className="font-semibold text-text-primary">{sbTotal}</span> co-broker
+              {sbTotal === 1 ? "" : "s"}
+              {debouncedSbSearch ? (
+                <>
+                  {" "}matching{" "}
+                  <span className="font-semibold text-text-primary">“{debouncedSbSearch}”</span>
+                </>
+              ) : null}
+            </span>
+          </p>
+            </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+            Rows per page
+            <select
+              value={sbLimit}
+              onChange={(e) => {
+                setSbLimit(Number(e.target.value));
+                setSbPage(1);
+              }}
+              className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950"
+            >
+              {CONTACT_PAGE_SIZES.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
         <button
           type="button"
           onClick={openCreateSbModal}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5]"
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
         >
-          <Plus size={13} />
+            <Plus size={15} />
           Add Co broker
         </button>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={sbSearch}
-            onChange={(e) => setSbSearch(e.target.value)}
-            placeholder="Search name or email..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
-          />
         </div>
-        <p className="text-[10px] text-slate-400">
-          {sbTotal} Co broker{sbTotal === 1 ? "" : "s"}
-          {debouncedSbSearch ? ` matching "${debouncedSbSearch}"` : ""}
-        </p>
       </div>
 
-      {sbLoading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 py-16 text-xs text-slate-500 dark:border-slate-800">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Loading Co brokers...
+      {sbLoading && !subBrokers.length ? (
+        <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+          {Array.from({ length: Math.min(sbLimit, 5) }).map((_, i) => (
+            <div
+              key={i}
+              className="flex animate-pulse items-center gap-4 border-b border-border px-5 py-4 last:border-b-0"
+            >
+              <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-800" />
+              <div className="flex-1 space-y-2">
+                <div className="h-3.5 w-1/4 rounded bg-slate-100 dark:bg-slate-800" />
+                <div className="h-3 w-1/5 rounded bg-slate-100 dark:bg-slate-800" />
+        </div>
+              <div className="hidden h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800 md:block" />
+              <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
+      </div>
+          ))}
         </div>
       ) : !subBrokers.length ? (
         <EmptyTab
@@ -2162,145 +2738,198 @@ export default function BrokerDetailPage() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-left text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+        <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className={`overflow-x-auto transition-opacity ${sbLoading ? "opacity-60" : "opacity-100"}`}>
+            <table className="ds-table [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700! [&_th]:whitespace-nowrap">
+              <thead>
                 <tr>
-                  {["Name", "Email", "Phone"].map((header) => (
-                    <th key={header} className="px-3 py-2.5 whitespace-nowrap">
-                      {header}
-                    </th>
-                  ))}
-                  <th
-                    className="px-3 py-2.5 whitespace-nowrap"
-                    title="Click a count to view assigned applications"
-                  >
-                    <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
-                      Assigned apps
-                      <ExternalLink size={10} className="opacity-80" />
-                    </span>
-                  </th>
-                  {["Status", "Joined", "Actions"].map((header) => (
-                    <th key={header} className="px-3 py-2.5 whitespace-nowrap">
-                      {header}
-                    </th>
-                  ))}
+                  <th>Co broker</th>
+                  <th className="hidden lg:table-cell">Phone</th>
+                  <th title="Click a count to view assigned applications">Assigned apps</th>
+                  <th>Status</th>
+                  <th className="hidden md:table-cell">Joined</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {subBrokers.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                    <td className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-100">
-                      {personName(row.firstName, row.lastName, row.email)}
+              <tbody>
+                {subBrokers.map((row) => {
+                  const name = personName(row.firstName, row.lastName, row.email);
+                  return (
+                    <tr key={row.id} onClick={() => setViewSubBroker(row)} className="cursor-pointer">
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold uppercase text-brand-600">
+                            {name.charAt(0)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="ds-table-title max-w-[220px]" title={name}>
+                              {name}
+                            </p>
+                            <p className="ds-table-meta max-w-[240px]" title={row.email}>
+                              {row.email || "No email"}
+                            </p>
+                          </div>
+                        </div>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{row.email || "—"}</td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">{row.phone || "—"}</td>
-                    <td className="px-3 py-2.5">
+                      <td className="hidden lg:table-cell">
+                        <div className="flex items-center gap-2">
+                          <Phone size={13} className="shrink-0 text-brand-400" />
+                          {row.phone ? (
+                            <span className="text-[13px] text-text-secondary">{row.phone}</span>
+                          ) : (
+                            <span className="text-xs italic text-text-secondary/70">No phone added</span>
+                          )}
+                        </div>
+                      </td>
+                      <td onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
-                        onClick={() => setAppsSubBroker(row)}
+                        onClick={() => openSubBrokerApps(row)}
                         title="View assigned applications"
-                        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition hover:shadow-sm ${
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] font-semibold transition ${
                           (row.assignedApplications ?? 0) > 0
-                            ? "border-emerald-300/50 bg-emerald-50 text-emerald-700 hover:border-emerald-400/60 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60"
-                            : "border-slate-200 bg-slate-50 text-slate-500 hover:border-emerald-300/40 hover:bg-emerald-50/60 hover:text-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-emerald-950/30"
+                              ? "border-brand-100 bg-brand-25 text-brand-700 hover:border-brand-300 hover:bg-brand-50"
+                              : "border-border bg-surface text-text-secondary hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800"
                         }`}
                       >
-                        <FileText size={11} className="shrink-0 opacity-80" />
+                          <FileText size={13} className="shrink-0" />
                         {row.assignedApplications ?? 0}
-                        <ExternalLink size={10} className="shrink-0 opacity-70" />
+                          <ExternalLink size={11} className="shrink-0 opacity-60" />
                       </button>
                     </td>
-                    <td className="px-3 py-2.5">
-                      <span className={statusBadge(row.status)}>{row.status}</span>
+                      <td>
+                        <span className={statusBadge(row.status)}>
+                          {row.status === "ACTIVE" ? (
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          ) : null}
+                          {row.status}
+                        </span>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {formatDate(row.createdAt)}
+                      <td className="hidden md:table-cell">
+                        <span className="text-sm text-text-secondary">{formatDate(row.createdAt)}</span>
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end">
                       <button
                         type="button"
                         data-sb-menu-trigger
+                            data-id={row.id}
                         title="More actions"
+                            aria-label="More actions"
                         onClick={(e) => {
                           e.stopPropagation();
                           const rect = e.currentTarget.getBoundingClientRect();
-                          setSbMenuPos({ top: rect.bottom + 4, left: rect.right - 168 });
+                              setSbMenuPos({ top: rect.bottom + 4, left: rect.right - 192 });
                           setActiveSbMenuId(activeSbMenuId === row.id ? null : row.id);
                         }}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
-                      >
-                        <MoreVertical size={14} />
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                              activeSbMenuId === row.id
+                                ? "border-brand-200 bg-brand-25 text-brand-600"
+                                : "border-transparent text-slate-400 hover:bg-surface hover:text-text-primary"
+                            }`}
+                          >
+                            <MoreVertical size={16} />
                       </button>
+                        </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
-          {sbTotalPages > 1 && (
-            <div className="flex flex-col gap-2 border-t border-slate-100 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-              <p className="text-[10px] text-slate-500">
-                Page {sbPage} of {sbTotalPages}
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={sbPage <= 1 || sbLoading}
-                  onClick={() => setSbPage((p) => Math.max(p - 1, 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
-                >
-                  <ChevronLeft size={13} />
-                  Prev
-                </button>
-                <button
-                  type="button"
-                  disabled={sbPage >= sbTotalPages || sbLoading}
-                  onClick={() => setSbPage((p) => Math.min(p + 1, sbTotalPages))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
-                >
-                  Next
-                  <ChevronRight size={13} />
-                </button>
-              </div>
-            </div>
-          )}
+          <TablePagination
+            page={sbPage}
+            totalPages={sbTotalPages}
+            total={sbTotal}
+            limit={sbLimit}
+            loading={sbLoading}
+            noun="co-broker"
+            onPage={setSbPage}
+          />
         </div>
       )}
     </div>
   );
 
   const renderClients = () => (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-slate-500">
-          View and manage clients for this broker organization.
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-white p-3 dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="group relative w-full sm:w-80">
+            <Search
+              size={15}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500"
+            />
           <input
-            type="search"
+              type="text"
             value={clientSearch}
             onChange={(e) => setClientSearch(e.target.value)}
-            placeholder="Search name or email..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
-          />
+              placeholder="Search by name or email…"
+              className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950"
+            />
+            {clientSearch ? (
+              <button
+                type="button"
+                onClick={() => setClientSearch("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition hover:bg-surface hover:text-text-primary"
+              >
+                <X size={14} />
+              </button>
+            ) : null}
         </div>
-        <p className="text-[10px] text-slate-400">
-          {clientTotal} client{clientTotal === 1 ? "" : "s"}
-          {debouncedClientSearch ? ` matching "${debouncedClientSearch}"` : ""}
+          <p className="flex items-center gap-2 text-[13px] text-text-secondary">
+            {clientsLoading ? <Loader2 size={14} className="animate-spin text-brand-500" /> : null}
+            <span>
+              <span className="font-semibold text-text-primary">{clientTotal}</span> client
+              {clientTotal === 1 ? "" : "s"}
+              {debouncedClientSearch ? (
+                <>
+                  {" "}matching{" "}
+                  <span className="font-semibold text-text-primary">“{debouncedClientSearch}”</span>
+                </>
+              ) : null}
+            </span>
         </p>
       </div>
 
-      {clientsLoading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 py-16 text-xs text-slate-500 dark:border-slate-800">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Loading clients...
+        <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+          Rows per page
+          <select
+            value={clientLimit}
+            onChange={(e) => {
+              setClientLimit(Number(e.target.value));
+              setClientPage(1);
+            }}
+            className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950"
+          >
+            {CONTACT_PAGE_SIZES.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {clientsLoading && !clients.length ? (
+        <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+          {Array.from({ length: Math.min(clientLimit, 5) }).map((_, i) => (
+            <div
+              key={i}
+              className="flex animate-pulse items-center gap-4 border-b border-border px-5 py-4 last:border-b-0"
+            >
+              <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-800" />
+              <div className="flex-1 space-y-2">
+                <div className="h-3.5 w-1/4 rounded bg-slate-100 dark:bg-slate-800" />
+                <div className="h-3 w-1/5 rounded bg-slate-100 dark:bg-slate-800" />
+              </div>
+              <div className="hidden h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800 md:block" />
+              <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
+            </div>
+          ))}
         </div>
       ) : !clients.length ? (
         <EmptyTab
@@ -2311,117 +2940,116 @@ export default function BrokerDetailPage() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-left text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+        <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className={`overflow-x-auto transition-opacity ${clientsLoading ? "opacity-60" : "opacity-100"}`}>
+            <table className="ds-table [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700! [&_th]:whitespace-nowrap">
+              <thead>
                 <tr>
-                  {["Client", "Entity", "Contact"].map((header) => (
-                    <th key={header} className="px-3 py-2.5 whitespace-nowrap">
-                      {header}
-                    </th>
-                  ))}
-                  <th
-                    className="px-3 py-2.5 whitespace-nowrap"
-                    title="Click a count to view applications"
-                  >
-                    <span className="inline-flex items-center gap-1 text-cyan-700 dark:text-cyan-400">
-                      Apps
-                      <ExternalLink size={10} className="opacity-80" />
-                    </span>
-                  </th>
-                  {["Status", "Created", "Actions"].map((header) => (
-                    <th key={header} className="px-3 py-2.5 whitespace-nowrap">
-                      {header}
-                    </th>
-                  ))}
+                  <th>Client</th>
+                  <th className="hidden md:table-cell">Entity</th>
+                  <th title="Click a count to view applications">Applications</th>
+                  <th>Status</th>
+                  <th className="hidden lg:table-cell">Created</th>
+                  <th className="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {clients.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
-                    <td className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-100">
-                      {clientName(row)}
+              <tbody>
+                {clients.map((row) => {
+                  const name = clientName(row);
+                  const email = row.primaryContact?.email;
+                  const phone = row.primaryContact?.phone;
+                  return (
+                    <tr key={row.id} onClick={() => setViewClient(row)} className="cursor-pointer">
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold uppercase text-brand-600">
+                            {name.charAt(0)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="ds-table-title max-w-[220px]" title={name}>
+                              {name}
+                            </p>
+                            <p className="ds-table-meta max-w-[260px]" title={email || phone || ""}>
+                              {email || phone || "No contact added"}
+                            </p>
+                          </div>
+                        </div>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {row.entityLabel || "—"}
+                      <td className="hidden md:table-cell">
+                        {row.entityLabel ? (
+                          <span className="inline-flex items-center gap-1.5 text-[13px] text-text-secondary">
+                            <Building2 size={13} className="shrink-0 text-brand-400" />
+                            {row.entityLabel}
+                          </span>
+                        ) : (
+                          <span className="text-xs italic text-text-secondary/70">No entity added</span>
+                        )}
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {row.primaryContact?.email || row.primaryContact?.phone || "—"}
-                    </td>
-                    <td className="px-3 py-2.5">
+                      <td onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
-                        onClick={() => setAppsClient(row)}
+                        onClick={() => openClientApps(row)}
                         title="View client applications"
-                        className={`inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition hover:shadow-sm ${
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[13px] font-semibold transition ${
                           (row.applicationsCount ?? 0) > 0
-                            ? "border-cyan-300/50 bg-cyan-50 text-cyan-700 hover:border-cyan-400/60 hover:bg-cyan-100 dark:border-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-300 dark:hover:bg-cyan-950/60"
-                            : "border-slate-200 bg-slate-50 text-slate-500 hover:border-cyan-300/40 hover:bg-cyan-50/60 hover:text-cyan-600 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-cyan-950/30"
+                              ? "border-brand-100 bg-brand-25 text-brand-700 hover:border-brand-300 hover:bg-brand-50"
+                              : "border-border bg-surface text-text-secondary hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800"
                         }`}
                       >
-                        <FileText size={11} className="shrink-0 opacity-80" />
+                          <FileText size={13} className="shrink-0" />
                         {row.applicationsCount ?? 0}
-                        <ExternalLink size={10} className="shrink-0 opacity-70" />
+                          <ExternalLink size={11} className="shrink-0 opacity-60" />
                       </button>
                     </td>
-                    <td className="px-3 py-2.5">
+                      <td>
                       <span className={statusBadge(row.isActive ? "ACTIVE" : "INACTIVE")}>
+                          {row.isActive ? <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> : null}
                         {row.isActive ? "ACTIVE" : "INACTIVE"}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {formatDate(row.createdAt)}
+                      <td className="hidden lg:table-cell">
+                        <span className="text-sm text-text-secondary">{formatDate(row.createdAt)}</span>
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end">
                       <button
                         type="button"
                         data-client-menu-trigger
+                            data-id={row.id}
                         title="More actions"
+                            aria-label="More actions"
                         onClick={(e) => {
                           e.stopPropagation();
                           const rect = e.currentTarget.getBoundingClientRect();
-                          setClientMenuPos({ top: rect.bottom + 4, left: rect.right - 168 });
+                              setClientMenuPos({ top: rect.bottom + 4, left: rect.right - 192 });
                           setActiveClientMenuId(activeClientMenuId === row.id ? null : row.id);
                         }}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
-                      >
-                        <MoreVertical size={14} />
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                              activeClientMenuId === row.id
+                                ? "border-brand-200 bg-brand-25 text-brand-600"
+                                : "border-transparent text-slate-400 hover:bg-surface hover:text-text-primary"
+                            }`}
+                          >
+                            <MoreVertical size={16} />
                       </button>
+                        </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
-          {clientTotalPages > 1 && (
-            <div className="flex flex-col gap-2 border-t border-slate-100 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-              <p className="text-[10px] text-slate-500">
-                Page {clientPage} of {clientTotalPages}
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={clientPage <= 1 || clientsLoading}
-                  onClick={() => setClientPage((p) => Math.max(p - 1, 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
-                >
-                  <ChevronLeft size={13} />
-                  Prev
-                </button>
-                <button
-                  type="button"
-                  disabled={clientPage >= clientTotalPages || clientsLoading}
-                  onClick={() => setClientPage((p) => Math.min(p + 1, clientTotalPages))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
-                >
-                  Next
-                  <ChevronRight size={13} />
-                </button>
-              </div>
-            </div>
-          )}
+          <TablePagination
+            page={clientPage}
+            totalPages={clientTotalPages}
+            total={clientTotal}
+            limit={clientLimit}
+            loading={clientsLoading}
+            noun="client"
+            onPage={setClientPage}
+          />
         </div>
       )}
     </div>
@@ -2436,7 +3064,7 @@ export default function BrokerDetailPage() {
         <button
           type="button"
           onClick={() => setAssignLenderOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#4C78F5]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-brand-600"
         >
           <Plus size={13} />
           Assign Lender
@@ -2451,17 +3079,17 @@ export default function BrokerDetailPage() {
             value={lenderSearch}
             onChange={(e) => setLenderSearch(e.target.value)}
             placeholder="Search lender name or email..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
+            className="w-full rounded-lg border border-border bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-900"
           />
         </div>
-        <p className="text-[10px] text-slate-400">
+        <p className="text-xs text-slate-400">
           {lenderTotal} lender{lenderTotal === 1 ? "" : "s"}
           {debouncedLenderSearch ? ` matching "${debouncedLenderSearch}"` : ""}
         </p>
       </div>
 
       {lendersLoading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 py-16 text-xs text-slate-500 dark:border-slate-800">
+        <div className="flex items-center justify-center rounded-2xl border border-border py-16 text-xs text-slate-500 dark:border-slate-800">
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Loading lenders...
         </div>
@@ -2474,10 +3102,10 @@ export default function BrokerDetailPage() {
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="overflow-hidden rounded-2xl border border-border dark:border-slate-800 bg-white dark:bg-slate-900">
           <div className="overflow-x-auto">
-            <table className="min-w-full text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-left text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+            <table className="ds-table [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700! [&_th]:whitespace-nowrap">
+              <thead>
                 <tr>
                   {["Lender", "Email", "Source", "Lender Status", "Connected", "Linked", "Actions"].map((header) => (
                     <th key={header} className="px-3 py-2.5 whitespace-nowrap">
@@ -2486,7 +3114,7 @@ export default function BrokerDetailPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody>
                 {lenders.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
                     <td className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-100">
@@ -2519,7 +3147,7 @@ export default function BrokerDetailPage() {
                         onClick={(e) => {
                           e.stopPropagation();
                           const rect = e.currentTarget.getBoundingClientRect();
-                          setLenderMenuPos({ top: rect.bottom + 4, left: rect.right - 168 });
+                          setLenderMenuPos({ top: rect.bottom + 4, left: rect.right - 192 });
                           setActiveLenderMenuId(activeLenderMenuId === row.id ? null : row.id);
                         }}
                         className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
@@ -2535,7 +3163,7 @@ export default function BrokerDetailPage() {
 
           {lenderTotalPages > 1 && (
             <div className="flex flex-col gap-2 border-t border-slate-100 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-              <p className="text-[10px] text-slate-500">
+              <p className="text-xs text-slate-500">
                 Page {lenderPage} of {lenderTotalPages}
               </p>
               <div className="flex items-center gap-2">
@@ -2543,7 +3171,7 @@ export default function BrokerDetailPage() {
                   type="button"
                   disabled={lenderPage <= 1 || lendersLoading}
                   onClick={() => setLenderPage((p) => Math.max(p - 1, 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-[13px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
                 >
                   <ChevronLeft size={13} />
                   Prev
@@ -2552,7 +3180,7 @@ export default function BrokerDetailPage() {
                   type="button"
                   disabled={lenderPage >= lenderTotalPages || lendersLoading}
                   onClick={() => setLenderPage((p) => Math.min(p + 1, lenderTotalPages))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
+                  className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-[13px] font-semibold text-slate-600 disabled:opacity-40 dark:border-slate-700"
                 >
                   Next
                   <ChevronRight size={13} />
@@ -2565,157 +3193,321 @@ export default function BrokerDetailPage() {
     </div>
   );
 
-  const renderApplications = () => (
-    <div className="space-y-3">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs text-slate-500">
-          View all loan applications submitted for this broker organization.
-        </p>
-        {appTotalAmount > 0 ? (
-          <div className="rounded-lg border border-[#4C78F5]/20 bg-[#4C78F5]/5 px-3 py-1.5">
-            <p className="text-[9px] font-semibold uppercase tracking-wide text-[#4C78F5]/70">
-              Total requested amount
-            </p>
-            <p className="text-sm font-bold text-[#4C78F5]">${appTotalAmount.toLocaleString()}</p>
+  const renderApplications = () => {
+    const hasAppFilters = Boolean(debouncedAppSearch || appStatus);
+    const clearAppFilters = () => {
+      setAppSearch("");
+      setAppStatus("");
+      setAppPage(1);
+    };
+
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+          {[
+            {
+              label: "Total Volume",
+              value: formatCompactMoney(appTotalAmount),
+              icon: DollarSign,
+              tone: "bg-emerald-50 text-emerald-600",
+            },
+            {
+              label: "Needs Review",
+              value: appInReviewCount,
+              icon: Clock3,
+              tone: "bg-amber-50 text-amber-600",
+            },
+            {
+              label: "Approved",
+              value: appApprovedCount,
+              icon: CheckCircle,
+              tone: "bg-brand-50 text-brand-600",
+            },
+            {
+              label: "All Applications",
+              value: appCountsTotal,
+              icon: FileText,
+              tone: "bg-sky-50 text-sky-600",
+            },
+          ].map((card) => (
+            <div
+              key={card.label}
+              className="rounded-xl border border-border bg-white px-3.5 py-3 dark:border-slate-700 dark:bg-slate-900"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                    {card.label}
+                  </p>
+                  <p className="mt-1 truncate text-xl font-bold tabular-nums leading-none text-text-primary dark:text-white">
+                    {card.value}
+                  </p>
           </div>
-        ) : null}
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-sm">
-          <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={appSearch}
-            onChange={(e) => setAppSearch(e.target.value)}
-            placeholder="Search application #, borrower, product, status..."
-            className="w-full rounded-lg border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#4C78F5] dark:border-slate-700 dark:bg-slate-900"
-          />
-        </div>
-        <p className="text-[10px] text-slate-400">
-          {appTotal} application{appTotal === 1 ? "" : "s"}
-          {debouncedAppSearch ? ` matching "${debouncedAppSearch}"` : ""}
-        </p>
-      </div>
-
-      {applicationsLoading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-slate-200 py-16 text-xs text-slate-500 dark:border-slate-800">
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Loading applications...
-        </div>
-      ) : !applications.length ? (
-        <EmptyTab
-          message={
-            debouncedAppSearch
-              ? `No applications found for "${debouncedAppSearch}".`
-              : "No applications yet for this broker."
-          }
-        />
-      ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-          <div className="max-h-[58vh] overflow-auto">
-            <table className="min-w-full text-xs">
-              <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-slate-800/95 text-left text-[10px] font-semibold uppercase tracking-wide text-slate-500">
-                <tr>
-                  {["Application", "Borrower", "Product", "Loan Amount Requested", "Status", "Created"].map((header) => (
-                    <th key={header} className="px-3 py-2.5 whitespace-nowrap">
-                      {header}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {applications.map((row) => (
-                  <tr
-                    key={row.applicationId}
-                    className="cursor-pointer transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
-                    onClick={() => setViewApplicationId(row.applicationId)}
-                  >
-                    <td className="px-3 py-2.5">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setViewApplicationId(row.applicationId);
-                        }}
-                        className="group text-left"
-                        title="View application details"
-                      >
-                        <p className="inline-flex items-center gap-1 font-semibold text-[#4C78F5] group-hover:underline">
-                          {row.applicationNumber || row.applicationId}
-                          <ExternalLink size={11} className="opacity-70" />
-                        </p>
-                        {row.purpose ? (
-                          <p className="mt-0.5 line-clamp-1 text-[10px] text-slate-400">{row.purpose}</p>
-                        ) : null}
-                      </button>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-2">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[10px] font-bold text-slate-500 dark:bg-slate-800">
-                          <User size={12} />
-                        </div>
-                        <span className="font-medium text-slate-800 dark:text-slate-100">
-                          {row.borrowerName || "—"}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="max-w-[200px] px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      <span className="line-clamp-2" title={row.loanProductCode || undefined}>
-                        {formatProductCode(row.loanProductCode)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
-                      {row.amountRequested != null
-                        ? `$${Number(row.amountRequested).toLocaleString()}`
-                        : "—"}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <span className={statusBadge(row.status)}>{row.status?.replace(/_/g, " ")}</span>
-                    </td>
-                    <td className="px-3 py-2.5 text-slate-600 dark:text-slate-300">
-                      {formatDate(row.createdAt)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {appTotalPages > 1 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-3 py-2.5 dark:border-slate-800">
-              <p className="text-[10px] text-slate-500">
-                Showing {(appPage - 1) * appLimit + 1}–{Math.min(appPage * appLimit, appTotal)} of {appTotal}
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAppPage((current) => Math.max(current - 1, 1))}
-                  disabled={appPage <= 1 || applicationsLoading}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                >
-                  <ChevronLeft size={13} />
-                  Prev
-                </button>
-                <span className="text-[10px] font-medium text-slate-500">
-                  Page {appPage} of {appTotalPages}
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${card.tone}`}>
+                  <card.icon className="h-3.5 w-3.5" />
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setAppPage((current) => Math.min(current + 1, appTotalPages))}
-                  disabled={appPage >= appTotalPages || applicationsLoading}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                >
-                  Next
-                  <ChevronRight size={13} />
-                </button>
               </div>
             </div>
+          ))}
+      </div>
+
+        <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex flex-col gap-2.5 border-b border-border px-4 py-3.5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center lg:min-w-0 lg:flex-1">
+              <div className="group relative w-full sm:max-w-sm">
+                <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500" />
+          <input
+                  placeholder="Search application #, borrower, product…"
+            value={appSearch}
+            onChange={(e) => setAppSearch(e.target.value)}
+                  className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-10 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                />
+                {appSearch ? (
+                  <button
+                    type="button"
+                    onClick={() => setAppSearch("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-text-secondary hover:bg-surface hover:text-text-primary"
+                    aria-label="Clear search"
+                  >
+                    <X size={14} />
+                  </button>
+                ) : null}
+        </div>
+
+              <button
+                type="button"
+                onClick={() => loadApplications(appPage, debouncedAppSearch, appStatus)}
+                disabled={applicationsLoading}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-white px-3 text-sm font-medium text-text-secondary transition hover:bg-surface disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950"
+                title="Refresh"
+              >
+                <RefreshCw size={14} className={applicationsLoading ? "animate-spin" : ""} />
+                Refresh
+              </button>
+      </div>
+
+            <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+              Rows per page
+              <select
+                value={appLimit}
+                onChange={(e) => {
+                  setAppLimit(Number(e.target.value));
+                  setAppPage(1);
+                }}
+                className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              >
+                {CONTACT_PAGE_SIZES.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </label>
+        </div>
+
+          <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border px-4 py-2.5 sm:px-5 dark:border-slate-800">
+            <span className="mr-1 shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+              Status
+            </span>
+            {APP_STATUS_FILTERS.map(({ value, label }) => {
+              const count = value ? appStatusCounts[value] || 0 : appCountsTotal;
+              const active = appStatus === value;
+              return (
+                <button
+                  key={value || "all"}
+                  type="button"
+                  onClick={() => {
+                    setAppStatus(value);
+                    setAppPage(1);
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                    active
+                      ? "bg-brand-500 text-white"
+                      : "border border-border bg-white text-text-secondary hover:border-brand-500/40 hover:text-brand-500 dark:border-slate-700 dark:bg-slate-950"
+                  }`}
+                >
+                  {label}
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                      active ? "bg-white/20" : "bg-slate-100 text-text-secondary dark:bg-slate-800"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+            {hasAppFilters ? (
+              <button
+                type="button"
+                onClick={clearAppFilters}
+                className="ml-1 shrink-0 text-xs font-semibold text-brand-500 hover:underline"
+              >
+                Clear
+              </button>
+            ) : null}
+          </div>
+
+          <div className={`overflow-x-auto transition-opacity ${applicationsLoading && applications.length ? "opacity-60" : "opacity-100"}`}>
+            <table className="ds-table w-full">
+              <thead>
+                <tr>
+                  <th>Deal</th>
+                  <th className="hidden lg:table-cell">Program</th>
+                  <th>Amount</th>
+                  <th>Stage</th>
+                  <th>Lenders</th>
+                  <th className="hidden lg:table-cell">Received</th>
+                  <th className="!text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {applicationsLoading && applications.length === 0 ? (
+                  Array.from({ length: Math.min(appLimit, 6) }).map((_, i) => (
+                    <tr key={i}>
+                      {Array.from({ length: 7 }).map((__, cell) => (
+                        <td key={cell} className={cell === 1 || cell === 5 ? "hidden lg:table-cell" : undefined}>
+                          <div className="h-4 animate-pulse rounded bg-surface dark:bg-slate-800" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                ) : applications.length > 0 ? (
+                  applications.map((row) => {
+                    const programLabel = formatProductCode(row.loanProductCode);
+                    const programMissing = !row.loanProductCode;
+                    const lenderList = row.lenders || [];
+                    const borrower = row.borrowerName || "";
+                    return (
+                  <tr
+                    key={row.applicationId}
+                        className="cursor-pointer"
+                    onClick={() => openApplicationDetail(row.applicationId)}
+                  >
+                        <td>
+                          <div className="flex items-center gap-3">
+                            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px] font-bold tracking-wide text-white">
+                              {nameInitials(borrower)}
+                            </span>
+                            <div className="min-w-0 max-w-[220px]">
+                              <p className="ds-table-title">{borrower || "Untitled"}</p>
+                              <p className="ds-table-meta">{row.applicationNumber || row.applicationId}</p>
+                              {!programMissing ? (
+                                <p className="mt-0.5 truncate text-[11px] text-text-secondary lg:hidden">
+                                  {programLabel}
+                                </p>
+                        ) : null}
+                        </div>
+                      </div>
+                    </td>
+                        <td className="hidden lg:table-cell" title={programMissing ? undefined : programLabel}>
+                          {programMissing ? (
+                            <span className="text-[12px] font-medium italic text-text-secondary/70">Not set</span>
+                          ) : (
+                            <span className="inline-flex max-w-[200px] truncate rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                              {programLabel}
+                      </span>
+                          )}
+                    </td>
+                        <td>
+                          {row.amountRequested != null && Number(row.amountRequested) > 0 ? (
+                            <span className="ds-table-amount">{formatCompactMoney(Number(row.amountRequested))}</span>
+                          ) : (
+                            <span className="text-[12px] font-medium italic text-text-secondary/70">Not set</span>
+                          )}
+                    </td>
+                        <td>
+                          <span
+                            className={`inline-flex max-w-full items-center truncate rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${appStatusTone(row.status)}`}
+                            title={formatAppStatusLabel(row.status)}
+                          >
+                            {formatAppStatusLabel(row.status)}
+                          </span>
+                    </td>
+                        <td>
+                          {lenderList.length === 0 ? (
+                            <span className="text-[12px] font-medium italic text-text-secondary/70">Not sent</span>
+                          ) : (
+                            <div
+                              className="flex min-w-0 items-center gap-1.5"
+                              title={lenderList.map((l) => l.lenderName).filter(Boolean).join(", ")}
+                            >
+                              <Building2 className="h-3.5 w-3.5 shrink-0 text-brand-500" />
+                              <span className="max-w-[140px] truncate text-[13px] font-medium text-text-primary">
+                                {lenderList[0].lenderName || "Lender"}
+                              </span>
+                              {lenderList.length > 1 ? (
+                                <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-brand-500/10 px-1.5 text-[10px] font-semibold text-brand-500">
+                                  +{lenderList.length - 1}
+                                </span>
+                              ) : null}
+                            </div>
+                          )}
+                        </td>
+                        <td className="ds-table-muted hidden whitespace-nowrap lg:table-cell">
+                      {formatDate(row.createdAt)}
+                    </td>
+                        <td className="text-right" onClick={(e) => e.stopPropagation()}>
+                <button
+                  type="button"
+                            title="Open application"
+                            aria-label="Open application"
+                            onClick={() => openApplicationDetail(row.applicationId)}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary transition hover:border-brand-500/40 hover:bg-brand-25 hover:text-brand-600"
+                          >
+                            <Eye size={15} />
+                </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan={7} className="px-6 py-14 text-center">
+                      <div className="mx-auto flex max-w-sm flex-col items-center">
+                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800">
+                          {hasAppFilters ? <SearchX className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
+                        </div>
+                        <h3 className="text-sm font-semibold text-text-primary dark:text-slate-100">
+                          {hasAppFilters ? "No matches for this filter" : "No applications yet"}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                          {hasAppFilters
+                            ? "Try another search term or clear the active filter."
+                            : "Applications will appear here once this broker creates them."}
+                        </p>
+                        {hasAppFilters ? (
+                <button
+                  type="button"
+                            onClick={clearAppFilters}
+                            className="ds-btn-primary mt-4 h-9 rounded-lg px-4 text-sm"
+                >
+                            Clear filters
+                </button>
+                        ) : null}
+              </div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+            </div>
+
+          {appTotal > 0 ? (
+            <TablePagination
+              page={appPage}
+              totalPages={appTotalPages}
+              total={appTotal}
+              limit={appLimit}
+              loading={applicationsLoading}
+              noun="application"
+              onPage={setAppPage}
+            />
           ) : null}
         </div>
-      )}
     </div>
   );
+  };
 
   const renderSubscription = () => {
     if (!subscription?.subscription) {
@@ -2725,57 +3517,298 @@ export default function BrokerDetailPage() {
     }
 
     const sub = subscription.subscription;
-    const price =
-      sub.billingCycle === "YEARLY"
-        ? sub.package.priceYearly
-        : sub.package.priceMonthly;
+    const yearly = sub.billingCycle === "YEARLY";
+    const price = yearly ? sub.package.priceYearly : sub.package.priceMonthly;
+    const daysLeft = daysUntil(sub.currentPeriodEnd);
+    const trialDaysLeft = sub.status === "TRIAL" ? daysUntil(sub.trialEndsAt) : null;
+    const periodStart = new Date(sub.currentPeriodStart).getTime();
+    const periodEnd = new Date(sub.currentPeriodEnd).getTime();
+    const periodPct =
+      Number.isFinite(periodStart) && Number.isFinite(periodEnd) && periodEnd > periodStart
+        ? Math.min(100, Math.max(0, ((Date.now() - periodStart) / (periodEnd - periodStart)) * 100))
+        : 0;
+    const usageMetrics = subscription.orgUsageLimits?.metrics || [];
+    const invoices = sub.invoices || [];
+    const history = subscription.history || [];
+    const enabledCount = subscription.orgFeatures?.enabledFeatures?.length ?? sub.enabledFeatures?.length ?? 0;
+
+    const stats = [
+      {
+        label: "Billing cycle",
+        value: yearly ? "Yearly" : "Monthly",
+        icon: Wallet,
+        tone: "bg-brand-50 text-brand-600",
+      },
+      {
+        label: "Started",
+        value: formatDate(sub.currentPeriodStart),
+        icon: CalendarDays,
+        tone: "bg-sky-50 text-sky-600",
+      },
+      {
+        label: sub.cancelAtPeriodEnd ? "Ends on" : "Renews on",
+        value: formatDate(sub.currentPeriodEnd),
+        icon: CalendarDays,
+        tone: sub.cancelAtPeriodEnd ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-600",
+      },
+      {
+        label: "Trial ends",
+        value: sub.trialEndsAt ? formatDate(sub.trialEndsAt) : "No trial",
+        icon: Clock3,
+        tone: "bg-amber-50 text-amber-600",
+      },
+    ];
 
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-3">
-            Current Plan
-          </h2>
-          <p className="text-lg font-bold">{sub.package.name}</p>
-          <p className="text-xs text-slate-500 mt-1">{sub.package.code}</p>
-          <p className="mt-3 text-2xl font-extrabold text-[#4C78F5]">
-            {formatPrice(price)}
-            <span className="text-xs font-normal text-slate-500 ml-1">
-              / {sub.billingCycle === "YEARLY" ? "year" : "month"}
+      <div className="space-y-4">
+        <div className="rounded-2xl border border-border bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3.5">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+                <Wallet size={22} />
             </span>
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className={statusBadge(sub.status)}>{sub.status}</span>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-600">
-              {sub.billingCycle}
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                  Current plan
+                </p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                  <h2 className="text-xl font-bold text-text-primary dark:text-white">{sub.package.name}</h2>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${subscriptionTone(sub.status)}`}
+                  >
+                    {sub.status === "ACTIVE" ? <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> : null}
+                    {subscriptionLabel(sub.status)}
             </span>
+                  {sub.cancelAtPeriodEnd ? (
+                    <span className="inline-flex rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-200">
+                      Cancels at period end
+                    </span>
+                  ) : null}
           </div>
-          <InfoRow label="Started" value={formatDate(sub.currentPeriodStart)} />
-          <InfoRow label="Renews" value={formatDate(sub.currentPeriodEnd)} />
-          <InfoRow label="Trial ends" value={formatDate(sub.trialEndsAt)} />
+                <p className="mt-1 text-xs text-text-secondary">
+                  Plan code <span className="font-semibold text-text-primary">{sub.package.code}</span>
+                  {enabledCount > 0 ? (
+                    <>
+                      {" "}· <span className="font-semibold text-text-primary">{enabledCount}</span> features enabled
+                    </>
+                  ) : null}
+                </p>
+                {sub.package.description ? (
+                  <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-text-secondary">
+                    {sub.package.description}
+                  </p>
+                ) : null}
+              </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-3">
-            Recent History
-          </h2>
-          {(subscription.history || []).length === 0 ? (
-            <p className="text-xs text-slate-500">No subscription history yet.</p>
-          ) : (
-            <div className="space-y-3">
-              {subscription.history.slice(0, 8).map((item) => (
-                <div
-                  key={item.id}
-                  className="rounded-xl border border-slate-100 dark:border-slate-800 px-4 py-3"
-                >
-                  <p className="text-xs font-medium text-slate-800 dark:text-slate-100">
-                    {item.package.name} · {item.status}
+            <div className="shrink-0 sm:text-right">
+              <p className="text-3xl font-extrabold leading-none tabular-nums text-brand-500">
+                {formatPrice(price)}
+              </p>
+              <p className="mt-1 text-xs font-medium text-text-secondary">per {yearly ? "year" : "month"}</p>
+            </div>
+          </div>
+
+          <div className="mt-5 rounded-xl border border-border bg-surface px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="font-semibold text-text-primary dark:text-slate-100">Current billing period</span>
+              <span className="text-text-secondary">
+                {daysLeft == null
+                  ? "—"
+                  : daysLeft > 0
+                    ? `${daysLeft} day${daysLeft === 1 ? "" : "s"} left`
+                    : daysLeft === 0
+                      ? "Ends today"
+                      : `Ended ${Math.abs(daysLeft)} day${Math.abs(daysLeft) === 1 ? "" : "s"} ago`}
+              </span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+              <div
+                className={`h-full rounded-full ${daysLeft != null && daysLeft <= 3 ? "bg-amber-500" : "bg-brand-500"}`}
+                style={{ width: `${periodPct}%` }}
+              />
+            </div>
+            <div className="mt-1.5 flex items-center justify-between text-[11px] text-text-secondary">
+              <span>{formatDate(sub.currentPeriodStart)}</span>
+              <span>{formatDate(sub.currentPeriodEnd)}</span>
+            </div>
+            {trialDaysLeft != null ? (
+              <p className="mt-2 text-xs font-medium text-sky-700">
+                Trial {trialDaysLeft > 0 ? `ends in ${trialDaysLeft} day${trialDaysLeft === 1 ? "" : "s"}` : "has ended"}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          {stats.map((card) => (
+            <div
+              key={card.label}
+              className="rounded-xl border border-border bg-white px-3.5 py-3 dark:border-slate-700 dark:bg-slate-900"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                    {card.label}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">{formatDate(item.createdAt)}</p>
+                  <p className="mt-1 truncate text-sm font-bold leading-none text-text-primary dark:text-white">
+                    {card.value}
+                  </p>
+                </div>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${card.tone}`}>
+                  <card.icon className="h-3.5 w-3.5" />
+                </span>
+              </div>
                 </div>
               ))}
             </div>
-          )}
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+          <div className="space-y-4 lg:col-span-3">
+            {usageMetrics.length > 0 ? (
+              <div className="rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+                <div className="flex items-center gap-2 border-b border-border px-5 py-3.5 dark:border-slate-800">
+                  <Activity size={15} className="text-brand-500" />
+                  <h3 className="text-sm font-semibold text-text-primary dark:text-white">Plan usage</h3>
+                </div>
+                <div className="divide-y divide-border dark:divide-slate-800">
+                  {usageMetrics.map((metric) => {
+                    const limit = metric.limitValue;
+                    const pct = limit && limit > 0 ? Math.min(100, (metric.usedValue / limit) * 100) : 0;
+                    const over = limit != null && limit > 0 && metric.usedValue >= limit;
+                    return (
+                      <div key={metric.metric} className="px-5 py-3.5">
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-[13px] font-medium text-text-primary dark:text-slate-100">
+                            {metric.label}
+                            {metric.isCustom ? (
+                              <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-semibold text-brand-600">
+                                Custom limit
+                              </span>
+                            ) : null}
+                          </p>
+                          <p className="text-[13px] tabular-nums text-text-secondary">
+                            <span className="font-semibold text-text-primary dark:text-white">{metric.usedValue}</span>
+                            {" / "}
+                            {limit == null ? "Unlimited" : limit}
+                          </p>
+                        </div>
+                        {limit != null ? (
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                            <div
+                              className={`h-full rounded-full ${over ? "bg-rose-500" : pct >= 80 ? "bg-amber-500" : "bg-brand-500"}`}
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+
+            <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+              <div className="flex items-center gap-2 border-b border-border px-5 py-3.5 dark:border-slate-800">
+                <Receipt size={15} className="text-brand-500" />
+                <h3 className="text-sm font-semibold text-text-primary dark:text-white">Invoices</h3>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-text-secondary dark:bg-slate-800">
+                  {invoices.length}
+                </span>
+              </div>
+              {invoices.length === 0 ? (
+                <p className="px-5 py-8 text-center text-[13px] text-text-secondary">No invoices generated yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="ds-table w-full [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700! [&_th]:whitespace-nowrap">
+                    <thead>
+                      <tr>
+                        <th>Invoice</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th className="hidden md:table-cell">Due</th>
+                        <th className="hidden md:table-cell">Paid</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {invoices.slice(0, 10).map((invoice) => (
+                        <tr key={invoice.id}>
+                          <td>
+                            <p className="ds-table-title">{invoice.invoiceNumber}</p>
+                            <p className="ds-table-meta">
+                              {formatDate(invoice.periodStart)} – {formatDate(invoice.periodEnd)}
+                            </p>
+                          </td>
+                          <td>
+                            <span className="ds-table-amount">{formatPrice(invoice.amount)}</span>
+                          </td>
+                          <td>
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${subscriptionTone(invoice.status)}`}
+                            >
+                              {subscriptionLabel(invoice.status)}
+                            </span>
+                          </td>
+                          <td className="ds-table-muted hidden whitespace-nowrap md:table-cell">
+                            {formatDate(invoice.dueDate)}
+                          </td>
+                          <td className="ds-table-muted hidden whitespace-nowrap md:table-cell">
+                            {invoice.paidAt ? (
+                              formatDate(invoice.paidAt)
+                            ) : (
+                              <span className="text-xs italic text-text-secondary/70">Not paid</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-2">
+            <div className="rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+              <div className="flex items-center gap-2 border-b border-border px-5 py-3.5 dark:border-slate-800">
+                <HistoryIcon size={15} className="text-brand-500" />
+                <h3 className="text-sm font-semibold text-text-primary dark:text-white">Plan history</h3>
+              </div>
+              {history.length === 0 ? (
+                <p className="px-5 py-8 text-center text-[13px] text-text-secondary">No subscription history yet.</p>
+              ) : (
+                <ol className="space-y-0 px-5 py-4">
+                  {history.slice(0, 8).map((item, index, list) => (
+                    <li key={item.id} className="relative flex gap-3 pb-4 last:pb-0">
+                      {index < list.length - 1 ? (
+                        <span className="absolute left-[5px] top-4 h-full w-px bg-border dark:bg-slate-700" />
+                      ) : null}
+                      <span
+                        className={`relative mt-1 h-[11px] w-[11px] shrink-0 rounded-full border-2 border-white ring-1 ${
+                          index === 0 ? "bg-brand-500 ring-brand-500" : "bg-slate-300 ring-slate-300"
+                        }`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-[13px] font-semibold text-text-primary dark:text-slate-100">
+                            {item.package.name}
+                          </p>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${subscriptionTone(item.status)}`}
+                          >
+                            {subscriptionLabel(item.status)}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-xs text-text-secondary">
+                          {formatDate(item.createdAt)} · {item.billingCycle === "YEARLY" ? "Yearly" : "Monthly"}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -2820,88 +3853,145 @@ export default function BrokerDetailPage() {
         description="Broker organization details"
       />
 
-      <div className="px-4 sm:px-6 py-6 bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+      <div className="w-full space-y-4 pb-6 text-slate-900 dark:text-slate-100">
         <Link
           to="/all-brokers-database"
-          className="inline-flex items-center gap-2 text-xs text-slate-500 hover:text-[#4C78F5] mb-4"
+          className="inline-flex h-9 w-fit items-center gap-2 rounded-xl border border-border bg-white px-3 text-[13px] font-semibold text-text-primary transition hover:bg-surface hover:text-brand-500 dark:border-slate-700 dark:bg-slate-900"
         >
-          <ArrowLeft size={13} />
+          <ArrowLeft size={14} />
           Back to brokers
         </Link>
 
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-5">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
-              <Building2 size={22} />
-            </div>
-            <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[#18B6B4] mb-0.5">
-                Broker Organization
-              </p>
-              <h1 className="text-xl font-bold text-[#4C78F5] dark:text-indigo-400">
-                {resolveBrokerOrganizationName(broker)}
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                {broker.email || "—"} ·{" "}
-                {broker.phone ? formatContactPhoneValue(broker.phone) : "—"}
-              </p>
-              {adminProfile?.company ? (
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5">
-                  {adminProfile.company}
-                  {adminProfile.licenseNumber ? ` · License ${adminProfile.licenseNumber}` : ""}
-                </p>
-              ) : null}
-              {primaryAdmin ? (
-                <p className="text-[10px] text-slate-400 mt-1">
-                  Primary admin: {personName(primaryAdmin.firstName, primaryAdmin.lastName)} ·{" "}
-                  {primaryAdmin.email || "—"}
-                  {primaryAdmin.phone
-                    ? ` · ${formatContactPhoneValue(primaryAdmin.phone)}`
-                    : ""}
-                </p>
-              ) : null}
-              <div className="mt-3">
-                <span className={statusBadge(broker.status)}>{broker.status}</span>
+        <div className="rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-col gap-4 p-5 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex min-w-0 items-start gap-4">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-500 text-white">
+                <Building2 size={26} />
               </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-500">
+                  Broker Organization
+                </p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2.5">
+                  <h1 className="text-2xl font-semibold leading-tight tracking-tight text-text-primary dark:text-white">
+                    {resolveBrokerOrganizationName(broker)}
+                  </h1>
+                  <span className={statusBadge(broker.status)}>
+                    {broker.status === "ACTIVE" ? (
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    ) : null}
+                    {broker.status}
+                  </span>
+                </div>
+                {adminProfile?.company ? (
+                  <p className="mt-1 text-[13px] font-medium text-text-secondary">
+                    {adminProfile.company}
+                    {adminProfile.licenseNumber
+                      ? ` · License ${adminProfile.licenseNumber}`
+                      : ""}
+                  </p>
+                ) : null}
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-[13px] text-text-secondary">
+                    <Mail size={13} className="text-brand-400" />
+                    {broker.email || "No email"}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-[13px] text-text-secondary">
+                    <Phone size={13} className="text-brand-400" />
+                    {broker.phone
+                      ? formatContactPhoneValue(broker.phone)
+                      : "No phone added"}
+                  </span>
+                  {primaryAdmin ? (
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 py-1 text-[13px] text-text-secondary"
+                      title={`Primary admin${primaryAdmin.email ? ` · ${primaryAdmin.email}` : ""}`}
+                    >
+                      <User size={13} className="text-brand-400" />
+                      Admin:{" "}
+                      <span className="font-semibold text-text-primary">
+                        {personName(
+                          primaryAdmin.firstName,
+                          primaryAdmin.lastName,
+                          primaryAdmin.email,
+                        )}
+                      </span>
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={loadAll}
+                disabled={refreshing}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-white px-3 text-[13px] font-semibold text-text-primary transition hover:bg-surface disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900"
+              >
+                <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
+                Refresh
+              </button>
+              <button
+                type="button"
+                onClick={openEditBroker}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-white px-3 text-[13px] font-semibold text-text-primary transition hover:bg-surface dark:border-slate-700 dark:bg-slate-900"
+              >
+                <Pencil size={14} />
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={handleChangeBrokerStatus}
+                disabled={statusUpdating}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 text-[13px] font-semibold text-white transition hover:bg-brand-600 disabled:opacity-60"
+              >
+                {statusUpdating ? "Updating..." : "Change status"}
+              </button>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={loadAll}
-            disabled={refreshing}
-            className="inline-flex items-center gap-2 rounded-xl border bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold"
-          >
-            <RefreshCw size={13} className={refreshing ? "animate-spin" : ""} />
-            Refresh
-          </button>
-        </div>
-
-        <div className="mb-5 rounded-2xl border border-slate-200/80 bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-wrap gap-1">
+          <div className="scrollbar-hide flex gap-1 overflow-x-auto border-t border-border p-2">
             {TABS.map((tab) => {
               const isActive = activeTab === tab.key;
+              const count =
+                tab.key === "contacts"
+                  ? contactTotal
+                  : tab.key === "loan-officers"
+                    ? loTotal
+                    : tab.key === "Co brokers"
+                      ? sbTotal
+                      : tab.key === "clients"
+                        ? clientTotal
+                        : tab.key === "lenders"
+                          ? lenderTotal
+                          : tab.key === "applications"
+                            ? appTotal
+                            : null;
               return (
                 <button
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all ${
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition ${
                     isActive
-                      ? "bg-[#4C78F5] text-white ring-1 ring-[#4C78F5]/20"
-                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                      ? "bg-brand-500 text-white"
+                      : "text-text-secondary hover:bg-surface hover:text-text-primary dark:text-slate-400 dark:hover:bg-slate-800"
                   }`}
                 >
-                  <span
-                    className={`flex h-5 w-5 items-center justify-center rounded-md ${
-                      isActive
-                        ? "bg-white/15 text-white"
-                        : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                    }`}
-                  >
-                    {tab.icon}
-                  </span>
+                  {tab.icon}
                   <span>{tab.label}</span>
+                  {count !== null ? (
+                    <span
+                      className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-100 text-text-secondary dark:bg-slate-800"
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -2926,17 +4016,17 @@ export default function BrokerDetailPage() {
           <div
             ref={contactMenuRef}
             style={{ position: "fixed", top: contactMenuPos.top, left: contactMenuPos.left }}
-            className="z-[1250] w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900"
+            className="z-[1250] w-48 overflow-hidden rounded-xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-              <p className="truncate text-[11px] font-semibold text-slate-900 dark:text-white">
+              <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-white">
                 {personName(
                   activeMenuContact.firstName,
                   activeMenuContact.lastName,
                   activeMenuContact.email || undefined,
                 )}
               </p>
-              <p className="truncate text-[10px] text-slate-500">
+              <p className="truncate text-xs text-slate-500">
                 {activeMenuContact.email || activeMenuContact.companyName || "—"}
               </p>
             </div>
@@ -2948,9 +4038,9 @@ export default function BrokerDetailPage() {
                   closeContactMenu();
                   setViewContact(activeMenuContact);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#4C78F5]" />
+                <Eye size={13} className="text-brand-500" />
                 View details
               </button>
               <button
@@ -2959,7 +4049,7 @@ export default function BrokerDetailPage() {
                   closeContactMenu();
                   openEditContactModal(activeMenuContact);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Pencil size={13} className="text-amber-600" />
                 Edit
@@ -2973,7 +4063,7 @@ export default function BrokerDetailPage() {
                   closeContactMenu();
                   handleDeleteContact(activeMenuContact);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
               >
                 <Trash2 size={13} />
                 Delete
@@ -2998,17 +4088,17 @@ export default function BrokerDetailPage() {
           <div
             ref={loMenuRef}
             style={{ position: "fixed", top: loMenuPos.top, left: loMenuPos.left }}
-            className="z-[1250] w-48 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="z-[1250] w-48 overflow-hidden rounded-xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-              <p className="truncate text-[11px] font-semibold text-slate-900 dark:text-white">
+              <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-white">
                 {personName(
                   activeMenuLoanOfficer.firstName,
                   activeMenuLoanOfficer.lastName,
                   activeMenuLoanOfficer.email,
                 )}
               </p>
-              <p className="truncate text-[10px] text-slate-500">{activeMenuLoanOfficer.email || "—"}</p>
+              <p className="truncate text-xs text-slate-500">{activeMenuLoanOfficer.email || "—"}</p>
             </div>
             <div className="py-0.5">
               <button
@@ -3020,7 +4110,7 @@ export default function BrokerDetailPage() {
                 onClick={() => {
                   void handleAccessLoanOfficerPortal(activeMenuLoanOfficer);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <ExternalLink size={13} className="text-cyan-600" />
                 {impersonatingId === activeMenuLoanOfficer.id
@@ -3033,9 +4123,9 @@ export default function BrokerDetailPage() {
                   closeLoMenu();
                   setViewLoanOfficer(activeMenuLoanOfficer);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#4C78F5]" />
+                <Eye size={13} className="text-brand-500" />
                 View details
               </button>
               <button
@@ -3044,7 +4134,7 @@ export default function BrokerDetailPage() {
                   closeLoMenu();
                   openEditLoModal(activeMenuLoanOfficer);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Pencil size={13} className="text-amber-600" />
                 Edit
@@ -3055,7 +4145,7 @@ export default function BrokerDetailPage() {
                   closeLoMenu();
                   openLoActivity(activeMenuLoanOfficer);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Activity size={13} className="text-violet-600" />
                 View activity
@@ -3066,7 +4156,7 @@ export default function BrokerDetailPage() {
                   closeLoMenu();
                   handleToggleLoStatus(activeMenuLoanOfficer);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Briefcase size={13} className="text-emerald-600" />
                 {activeMenuLoanOfficer.status === "ACTIVE" ? "Disable" : "Activate"}
@@ -3079,7 +4169,7 @@ export default function BrokerDetailPage() {
                   closeLoMenu();
                   handleDeleteLoanOfficer(activeMenuLoanOfficer);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
               >
                 <Trash2 size={13} />
                 Delete
@@ -3095,17 +4185,17 @@ export default function BrokerDetailPage() {
           <div
             ref={sbMenuRef}
             style={{ position: "fixed", top: sbMenuPos.top, left: sbMenuPos.left }}
-            className="z-[1250] w-48 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="z-[1250] w-48 overflow-hidden rounded-xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-              <p className="truncate text-[11px] font-semibold text-slate-900 dark:text-white">
+              <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-white">
                 {personName(
                   activeMenuSubBroker.firstName,
                   activeMenuSubBroker.lastName,
                   activeMenuSubBroker.email,
                 )}
               </p>
-              <p className="truncate text-[10px] text-slate-500">{activeMenuSubBroker.email || "—"}</p>
+              <p className="truncate text-xs text-slate-500">{activeMenuSubBroker.email || "—"}</p>
             </div>
             <div className="py-0.5">
               <button
@@ -3117,7 +4207,7 @@ export default function BrokerDetailPage() {
                 onClick={() => {
                   void handleAccessSubBrokerPortal(activeMenuSubBroker);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <ExternalLink size={13} className="text-cyan-600" />
                 {impersonatingId === activeMenuSubBroker.id
@@ -3130,9 +4220,9 @@ export default function BrokerDetailPage() {
                   closeSbMenu();
                   setViewSubBroker(activeMenuSubBroker);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#4C78F5]" />
+                <Eye size={13} className="text-brand-500" />
                 View details
               </button>
               <button
@@ -3141,7 +4231,7 @@ export default function BrokerDetailPage() {
                   closeSbMenu();
                   openEditSbModal(activeMenuSubBroker);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Pencil size={13} className="text-amber-600" />
                 Edit
@@ -3152,7 +4242,7 @@ export default function BrokerDetailPage() {
                   closeSbMenu();
                   handleToggleSbStatus(activeMenuSubBroker);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <UsersRound size={13} className="text-emerald-600" />
                 {activeMenuSubBroker.status === "ACTIVE" ? "Disable" : "Activate"}
@@ -3165,7 +4255,7 @@ export default function BrokerDetailPage() {
                   closeSbMenu();
                   handleDeleteSubBroker(activeMenuSubBroker);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
               >
                 <Trash2 size={13} />
                 Delete
@@ -3181,14 +4271,14 @@ export default function BrokerDetailPage() {
           <div
             ref={clientMenuRef}
             style={{ position: "fixed", top: clientMenuPos.top, left: clientMenuPos.left }}
-            className="z-[1250] w-48 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="z-[1250] w-48 overflow-hidden rounded-xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-              <p className="truncate text-[11px] font-semibold text-slate-900 dark:text-white">
+              <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-white">
                 {clientName(activeMenuClient)}
               </p>
-              <p className="truncate text-[10px] text-slate-500">
-                {activeMenuClient.primaryContact?.email || "—"}
+              <p className="truncate text-xs text-slate-500">
+                {activeMenuClient.primaryContact?.email || "No email"}
               </p>
             </div>
             <div className="py-0.5">
@@ -3201,7 +4291,7 @@ export default function BrokerDetailPage() {
                 onClick={() => {
                   void handleAccessClientPortal(activeMenuClient);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <ExternalLink size={13} className="text-cyan-600" />
                 {impersonatingId === activeMenuClient.id
@@ -3214,18 +4304,18 @@ export default function BrokerDetailPage() {
                   closeClientMenu();
                   setViewClient(activeMenuClient);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#4C78F5]" />
+                <Eye size={13} className="text-brand-500" />
                 View details
               </button>
               <button
                 type="button"
                 onClick={() => {
                   closeClientMenu();
-                  setAppsClient(activeMenuClient);
+                  openClientApps(activeMenuClient);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <FileText size={13} className="text-cyan-600" />
                 View applications
@@ -3236,7 +4326,7 @@ export default function BrokerDetailPage() {
                   closeClientMenu();
                   handleToggleClientStatus(activeMenuClient);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Users size={13} className="text-emerald-600" />
                 {activeMenuClient.isActive ? "Suspend" : "Activate"}
@@ -3249,7 +4339,7 @@ export default function BrokerDetailPage() {
                   closeClientMenu();
                   handleDeleteClient(activeMenuClient);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
               >
                 <Trash2 size={13} />
                 Delete
@@ -3265,13 +4355,13 @@ export default function BrokerDetailPage() {
           <div
             ref={lenderMenuRef}
             style={{ position: "fixed", top: lenderMenuPos.top, left: lenderMenuPos.left }}
-            className="z-[1250] w-44 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+            className="z-[1250] w-48 overflow-hidden rounded-xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-              <p className="truncate text-[11px] font-semibold text-slate-900 dark:text-white">
+              <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-white">
                 {activeMenuLender.lender?.name || "Lender"}
               </p>
-              <p className="truncate text-[10px] text-slate-500">
+              <p className="truncate text-xs text-slate-500">
                 {activeMenuLender.lender?.email || "—"}
               </p>
             </div>
@@ -3282,9 +4372,9 @@ export default function BrokerDetailPage() {
                   closeLenderMenu();
                   setViewLender(activeMenuLender);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
-                <Eye size={13} className="text-[#4C78F5]" />
+                <Eye size={13} className="text-brand-500" />
                 View details
               </button>
               <button
@@ -3293,7 +4383,7 @@ export default function BrokerDetailPage() {
                   closeLenderMenu();
                   handleToggleLenderStatus(activeMenuLender);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-slate-700 transition hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <Link2 size={13} className="text-emerald-600" />
                 {activeMenuLender.isActive ? "Disconnect" : "Reconnect"}
@@ -3306,7 +4396,7 @@ export default function BrokerDetailPage() {
                   closeLenderMenu();
                   handleRemoveLender(activeMenuLender);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2 text-[11px] text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
+                className="flex w-full items-center gap-2 px-3.5 py-2.5 text-[13px] font-medium text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950/30"
               >
                 <Trash2 size={13} />
                 Remove
@@ -3330,33 +4420,6 @@ export default function BrokerDetailPage() {
               : undefined
           }
           onClose={closeLoActivity}
-        />
-      )}
-
-      {appsSubBroker && brokerId && (
-        <SubBrokerAppsModal
-          brokerId={brokerId}
-          subBroker={appsSubBroker}
-          onClose={() => setAppsSubBroker(null)}
-          formatDate={formatDate}
-          statusBadge={statusBadge}
-        />
-      )}
-
-      {viewApplicationId && (
-        <ApplicationDetailModal
-          applicationId={viewApplicationId}
-          onClose={() => setViewApplicationId(null)}
-        />
-      )}
-
-      {appsClient && brokerId && (
-        <ClientAppsModal
-          brokerId={brokerId}
-          client={appsClient}
-          onClose={() => setAppsClient(null)}
-          formatDate={formatDate}
-          statusBadge={statusBadge}
         />
       )}
 
@@ -3387,16 +4450,6 @@ export default function BrokerDetailPage() {
             await loadLenders(lenderPage, debouncedLenderSearch);
             await loadCore();
           }}
-        />
-      )}
-
-      {dealsOfficer && brokerId && (
-        <LoanOfficerDealsModal
-          brokerId={brokerId}
-          officer={dealsOfficer}
-          onClose={() => setDealsOfficer(null)}
-          formatDate={formatDate}
-          statusBadge={statusBadge}
         />
       )}
 
@@ -3443,34 +4496,54 @@ export default function BrokerDetailPage() {
       ) : null}
 
       {contactModalOpen && (
-        <div className="fixed inset-0 z-[999999999] flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-3xl rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 dark:border-slate-800">
+        <div className="fixed inset-0 z-[999999999] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <div className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border bg-surface dark:border-slate-700 dark:bg-slate-950">
+            <div className="flex items-center justify-between gap-4 border-b border-border bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500 text-white">
+                  {contactModalMode === "create" ? <Plus size={18} /> : <Pencil size={18} />}
+                </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-500">
+                    Broker Contacts
+                  </p>
+                  <h3 className="text-lg font-semibold leading-tight text-text-primary dark:text-white">
                   {contactModalMode === "create" ? "Add Contact" : "Edit Contact"}
                 </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
+                  <p className="text-[13px] text-text-secondary">
                   Broker organization contact record.
                 </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={closeContactModal}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                aria-label="Close"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-text-secondary transition hover:bg-surface hover:text-text-primary dark:border-slate-700 dark:bg-slate-900"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveContact} className="px-5 py-4">
+            <form onSubmit={handleSaveContact} className="flex min-h-0 flex-1 flex-col">
+              <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
               {contactFormError ? (
-                <div className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-medium text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400">
                   {contactFormError}
                 </div>
               ) : null}
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <section className="rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
+                    <ContactRound size={16} />
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-semibold text-text-primary dark:text-white">Contact information</h4>
+                    <p className="text-xs text-text-secondary">Who this contact is</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
                 <ContactFormField label="Contact type" required error={contactFormErrors.contactType}>
                   <select
                     value={contactForm.contactType}
@@ -3486,7 +4559,6 @@ export default function BrokerDetailPage() {
                     ))}
                   </select>
                 </ContactFormField>
-
                 <ContactFormField label="First name" required error={contactFormErrors.firstName}>
                   <input
                     value={contactForm.firstName || ""}
@@ -3495,7 +4567,6 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.firstName))}
                   />
                 </ContactFormField>
-
                 <ContactFormField label="Last name" required error={contactFormErrors.lastName}>
                   <input
                     value={contactForm.lastName || ""}
@@ -3504,7 +4575,6 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.lastName))}
                   />
                 </ContactFormField>
-
                 <ContactFormField label="Email" required error={contactFormErrors.email}>
                   <input
                     type="email"
@@ -3514,7 +4584,6 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.email))}
                   />
                 </ContactFormField>
-
                 <ContactFormField label="Company name" required error={contactFormErrors.companyName}>
                   <input
                     value={contactForm.companyName || ""}
@@ -3523,7 +4592,6 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.companyName))}
                   />
                 </ContactFormField>
-
                 <ContactFormField label="Website" required error={contactFormErrors.website}>
                   <input
                     value={contactForm.website || ""}
@@ -3532,7 +4600,20 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.website))}
                   />
                 </ContactFormField>
+                </div>
+              </section>
 
+              <section className="rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
+                    <Phone size={16} />
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-semibold text-text-primary dark:text-white">Phone numbers</h4>
+                    <p className="text-xs text-text-secondary">How to reach them</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
                 <ContactFormField label="Phone" required error={contactFormErrors.phone}>
                   <input
                     type="tel"
@@ -3543,7 +4624,6 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.phone))}
                   />
                 </ContactFormField>
-
                 <ContactFormField label="Cell number" required error={contactFormErrors.cellNumber}>
                   <input
                     type="tel"
@@ -3554,7 +4634,6 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.cellNumber))}
                   />
                 </ContactFormField>
-
                 <ContactFormField label="Toll free" required error={contactFormErrors.tollFree}>
                   <input
                     type="tel"
@@ -3565,7 +4644,6 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.tollFree))}
                   />
                 </ContactFormField>
-
                 <ContactFormField label="Fax number" required error={contactFormErrors.faxNumber}>
                   <input
                     type="tel"
@@ -3576,7 +4654,20 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.faxNumber))}
                   />
                 </ContactFormField>
+                </div>
+              </section>
 
+              <section className="rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
+                    <MapPin size={16} />
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-semibold text-text-primary dark:text-white">Location</h4>
+                    <p className="text-xs text-text-secondary">Mailing address</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
                 <ContactFormField label="Address" required error={contactFormErrors.address}>
                   <input
                     value={contactForm.address || ""}
@@ -3585,7 +4676,6 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.address))}
                   />
                 </ContactFormField>
-
                 <ContactFormField label="City" required error={contactFormErrors.city}>
                   <input
                     value={contactForm.city || ""}
@@ -3594,7 +4684,6 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.city))}
                   />
                 </ContactFormField>
-
                 <ContactFormField label="State" required error={contactFormErrors.state}>
                   <select
                     value={contactForm.state || ""}
@@ -3609,7 +4698,6 @@ export default function BrokerDetailPage() {
                     ))}
                   </select>
                 </ContactFormField>
-
                 <ContactFormField label="Zip code" required error={contactFormErrors.zipCode}>
                   <input
                     inputMode="numeric"
@@ -3619,7 +4707,20 @@ export default function BrokerDetailPage() {
                     className={contactInputClass(Boolean(contactFormErrors.zipCode))}
                   />
                 </ContactFormField>
+                </div>
+              </section>
 
+              <section className="rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
+                    <Building2 size={16} />
+                  </span>
+                  <div>
+                    <h4 className="text-sm font-semibold text-text-primary dark:text-white">Business details</h4>
+                    <p className="text-xs text-text-secondary">Entity information</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
                 <ContactFormField label="State of formation" required error={contactFormErrors.stateOfFormation}>
                   <select
                     value={contactForm.stateOfFormation || ""}
@@ -3634,7 +4735,6 @@ export default function BrokerDetailPage() {
                     ))}
                   </select>
                 </ContactFormField>
-
                 <ContactFormField label="Entity type" required error={contactFormErrors.entityType}>
                   <select
                     value={contactForm.entityType || ""}
@@ -3649,33 +4749,46 @@ export default function BrokerDetailPage() {
                     ))}
                   </select>
                 </ContactFormField>
-
-                <div className="sm:col-span-2">
+                </div>
+              </section>
+                <section className="rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+                  <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-500">
+                      <FileText size={16} />
+                    </span>
+                    <div>
+                      <h4 className="text-sm font-semibold text-text-primary dark:text-white">Notes</h4>
+                      <p className="text-xs text-text-secondary">Optional description</p>
+                    </div>
+                  </div>
+                  <div className="p-4">
                   <ContactFormField label="Description" error={contactFormErrors.description}>
                     <textarea
                       value={contactForm.description || ""}
                       onChange={(e) => updateContactField("description", e.target.value)}
-                      rows={5}
+                      rows={4}
                       placeholder="Enter description"
                       className={contactInputClass(Boolean(contactFormErrors.description))}
                     />
                   </ContactFormField>
                 </div>
+                </section>
               </div>
 
-              <div className="mt-4 flex items-center justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <div className="flex items-center justify-end gap-2 border-t border-border bg-white px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900">
                 <button
                   type="button"
                   onClick={closeContactModal}
-                  className="rounded-lg border px-3 py-1.5 text-xs font-semibold text-slate-600"
+                  className="inline-flex h-10 items-center rounded-xl border border-border bg-white px-4 text-sm font-semibold text-text-primary transition hover:bg-surface dark:border-slate-700 dark:bg-slate-900"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={contactSaving}
-                  className="rounded-lg bg-[#4C78F5] px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-60"
+                  className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-60"
                 >
+                  {contactSaving ? <Loader2 size={15} className="animate-spin" /> : null}
                   {contactSaving
                     ? "Saving..."
                     : contactModalMode === "create"

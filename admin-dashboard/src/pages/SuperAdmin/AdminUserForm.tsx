@@ -132,26 +132,26 @@ const AdminUserForm: React.FC<Props> = ({
   const initials = getInitials(form.firstName, form.lastName);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
-        <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 dark:border-slate-800">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-sm font-bold text-[#4C78F5] dark:bg-sky-500/15 dark:text-sky-300">
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <section className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex items-center gap-3 border-b border-border px-5 py-4 dark:border-slate-800">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-sm font-bold text-brand-600">
             1
           </span>
           <div>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white">
+            <h2 className="text-sm font-semibold text-text-primary dark:text-white">
               Admin details
             </h2>
-            <p className="text-sm text-gray-500 dark:text-slate-400">
+            <p className="text-xs text-text-secondary">
               Profile information used for login and display across the portal.
             </p>
           </div>
         </div>
 
-        <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                 First name *
               </label>
               <input
@@ -168,7 +168,7 @@ const AdminUserForm: React.FC<Props> = ({
               )}
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                 Last name *
               </label>
               <input
@@ -185,11 +185,11 @@ const AdminUserForm: React.FC<Props> = ({
               )}
             </div>
             <div className={mode === "edit" ? "sm:col-span-2" : undefined}>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                 Email *
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
                 <input
                   type="email"
                   className={`${inputClass} pl-9`}
@@ -208,7 +208,7 @@ const AdminUserForm: React.FC<Props> = ({
 
             {mode === "create" && (
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-200">
+                <label className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                   Password *
                 </label>
                 <div className="relative">
@@ -226,7 +226,7 @@ const AdminUserForm: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-slate-700"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-text-secondary hover:bg-surface hover:text-text-primary"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? (
@@ -246,7 +246,7 @@ const AdminUserForm: React.FC<Props> = ({
 
             {mode === "create" && (
               <div className="sm:col-span-2 space-y-2">
-                <div className="flex h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-slate-800">
+                <div className="flex h-1.5 overflow-hidden rounded-full bg-surface dark:bg-slate-800">
                   <div
                     className={`h-full transition-all ${
                       strengthScore <= 2
@@ -265,32 +265,32 @@ const AdminUserForm: React.FC<Props> = ({
                       className={`rounded-md px-2 py-0.5 text-[11px] font-medium ${
                         rule.ok
                           ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
-                          : "bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400"
+                          : "bg-surface text-text-secondary dark:bg-slate-800"
                       }`}
                     >
                       {rule.label}
                     </span>
                   ))}
                 </div>
-                <p className="text-xs text-gray-500 dark:text-slate-400">
+                <p className="text-xs text-text-secondary">
                   Login credentials will be emailed to this admin after creation.
                 </p>
               </div>
             )}
           </div>
 
-          <aside className="rounded-xl border border-dashed border-gray-200 bg-gray-50/80 p-4 dark:border-slate-700 dark:bg-slate-800/50">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+          <aside className="rounded-xl border border-dashed border-border bg-surface/60 p-4 dark:border-slate-700 dark:bg-slate-800/40">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
               Preview
             </p>
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4C78F5] text-lg font-semibold text-white shadow-sm">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-500 text-lg font-semibold text-white">
                 {initials}
               </div>
-              <p className="mt-3 truncate text-sm font-semibold text-gray-900 dark:text-white">
+              <p className="mt-3 truncate text-sm font-semibold text-text-primary dark:text-white">
                 {displayName}
               </p>
-              <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-slate-400">
+              <p className="mt-0.5 truncate text-xs text-text-secondary">
                 {form.email.trim() || "email@company.com"}
               </p>
               <span
@@ -308,7 +308,7 @@ const AdminUserForm: React.FC<Props> = ({
                 {form.accessLevel === "FULL" ? "Full access" : "Custom access"}
               </span>
               {form.accessLevel === "CUSTOM" && (
-                <p className="mt-2 text-[11px] text-gray-500 dark:text-slate-400">
+                <p className="mt-2 text-[11px] text-text-secondary">
                   {form.permissions.length} permission
                   {form.permissions.length === 1 ? "" : "s"} selected
                 </p>
@@ -320,17 +320,17 @@ const AdminUserForm: React.FC<Props> = ({
 
       <section
         id="admin-permissions-section"
-        className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
+        className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900"
       >
-        <div className="flex items-center gap-3 border-b border-gray-100 px-5 py-4 dark:border-slate-800">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-sm font-bold text-[#4C78F5] dark:bg-sky-500/15 dark:text-sky-300">
+        <div className="flex items-center gap-3 border-b border-border px-5 py-4 dark:border-slate-800">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-sm font-bold text-brand-600">
             2
           </span>
           <div>
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white">
+            <h2 className="text-sm font-semibold text-text-primary dark:text-white">
               Access configuration
             </h2>
-            <p className="text-sm text-gray-500 dark:text-slate-400">
+            <p className="text-xs text-text-secondary">
               Choose full platform access or a custom permission set.
             </p>
           </div>
@@ -341,8 +341,8 @@ const AdminUserForm: React.FC<Props> = ({
             <label
               className={`relative flex cursor-pointer gap-3 rounded-xl border p-4 transition ${
                 form.accessLevel === "FULL"
-                  ? "border-[#4C78F5] bg-[#4C78F5]/[0.04] shadow-sm ring-1 ring-[#4C78F5]/25 dark:border-sky-500 dark:bg-sky-500/10 dark:ring-sky-500/30"
-                  : "border-gray-200 hover:border-gray-300 dark:border-slate-700 dark:hover:border-slate-600"
+                  ? "border-brand-500 bg-brand-25 ring-1 ring-brand-500/20"
+                  : "border-border hover:border-brand-500/40"
               } ${!hasFullAccess ? "opacity-60" : ""}`}
             >
               <input
@@ -360,13 +360,13 @@ const AdminUserForm: React.FC<Props> = ({
                 }
               />
               <span className="min-w-0">
-                <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
+                <span className="flex items-center gap-2 text-sm font-semibold text-text-primary dark:text-white">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
                     <ShieldCheck className="h-4 w-4" />
                   </span>
                   Full Access
                 </span>
-                <span className="mt-2 block text-xs leading-relaxed text-gray-500 dark:text-slate-400">
+                <span className="mt-2 block text-xs leading-relaxed text-text-secondary">
                   All platform modules. New permissions apply automatically under
                   the full-access policy.
                 </span>
@@ -381,8 +381,8 @@ const AdminUserForm: React.FC<Props> = ({
             <label
               className={`relative flex cursor-pointer gap-3 rounded-xl border p-4 transition ${
                 form.accessLevel === "CUSTOM"
-                  ? "border-[#4C78F5] bg-[#4C78F5]/[0.04] shadow-sm ring-1 ring-[#4C78F5]/25 dark:border-sky-500 dark:bg-sky-500/10 dark:ring-sky-500/30"
-                  : "border-gray-200 hover:border-gray-300 dark:border-slate-700 dark:hover:border-slate-600"
+                  ? "border-brand-500 bg-brand-25 ring-1 ring-brand-500/20"
+                  : "border-border hover:border-brand-500/40"
               }`}
             >
               <input
@@ -396,13 +396,13 @@ const AdminUserForm: React.FC<Props> = ({
                 }
               />
               <span className="min-w-0">
-                <span className="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-white">
+                <span className="flex items-center gap-2 text-sm font-semibold text-text-primary dark:text-white">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
                     <Shield className="h-4 w-4" />
                   </span>
                   Custom Access
                 </span>
-                <span className="mt-2 block text-xs leading-relaxed text-gray-500 dark:text-slate-400">
+                <span className="mt-2 block text-xs leading-relaxed text-text-secondary">
                   Only the modules and actions you select below. New permissions
                   are not granted automatically.
                 </span>
@@ -417,11 +417,11 @@ const AdminUserForm: React.FC<Props> = ({
             <div>
               <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-slate-100">
-                    <UserRound className="h-4 w-4 text-[#4C78F5]" />
+                  <h3 className="flex items-center gap-2 text-sm font-semibold text-text-primary dark:text-slate-100">
+                    <UserRound className="h-4 w-4 text-brand-500" />
                     Module permissions
                   </h3>
-                  <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-text-secondary">
                     Each group matches a sidebar area. Loan Pipeline is view-only.
                   </p>
                 </div>
@@ -450,9 +450,9 @@ const AdminUserForm: React.FC<Props> = ({
         </div>
       </section>
 
-      <div className="sticky bottom-3 z-10 overflow-hidden rounded-2xl border border-gray-200 bg-white/95 shadow-lg shadow-slate-900/5 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
+      <div className="sticky bottom-3 z-10 overflow-hidden rounded-2xl border border-border bg-white/95 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-          <p className="text-xs text-gray-500 dark:text-slate-400">
+          <p className="text-xs text-text-secondary">
             {mode === "create"
               ? "Credentials are emailed after a successful create."
               : "Permission changes apply after the admin refreshes or re-logs in."}
@@ -462,14 +462,14 @@ const AdminUserForm: React.FC<Props> = ({
               type="button"
               onClick={onCancel}
               disabled={submitting}
-              className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+              className="h-10 rounded-xl border border-border bg-white px-4 text-sm font-semibold text-text-secondary transition hover:bg-surface disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-w-[140px] items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0f4470] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-10 min-w-[140px] items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? (
                 <>

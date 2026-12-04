@@ -18,9 +18,12 @@ import SubscriptionNav from "../../components/subscriptions/SubscriptionNav";
 import {
   EmptyState,
   PaginationBar,
+  SearchField,
+  StatCard,
+  StatGrid,
   SubscriptionPageHeader,
   SubscriptionPageShell,
-  filterControlClass,
+  toolbarSelectClass,
 } from "../../components/subscriptions/SubscriptionUi";
 import {
   deletePackage,
@@ -45,25 +48,25 @@ const TIER_STYLES: Record<
   { border: string; badge: string; price: string; accent: string; icon: string }
 > = {
   BASIC: {
-    border: "border-slate-200 dark:border-slate-700",
+    border: "border-border dark:border-slate-700",
     badge: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
     price: "text-slate-900 dark:text-white",
-    accent: "border-t-[#4C78F5]",
-    icon: "bg-slate-100 text-[#4C78F5] dark:bg-slate-800 dark:text-indigo-300",
+    accent: "border-t-brand-500",
+    icon: "bg-slate-100 text-brand-600 dark:bg-slate-800 dark:text-indigo-300",
   },
   STARTER: {
-    border: "border-slate-200 dark:border-slate-700",
+    border: "border-border dark:border-slate-700",
     badge: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200",
     price: "text-slate-900 dark:text-white",
-    accent: "border-t-[#4C78F5]",
-    icon: "bg-slate-100 text-[#4C78F5] dark:bg-slate-800 dark:text-indigo-300",
+    accent: "border-t-brand-500",
+    icon: "bg-slate-100 text-brand-600 dark:bg-slate-800 dark:text-indigo-300",
   },
   PRO: {
-    border: "border-[#4C78F5]/35 dark:border-indigo-500/40",
-    badge: "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300",
-    price: "text-[#4C78F5] dark:text-indigo-300",
-    accent: "border-t-[#4C78F5]",
-    icon: "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300",
+    border: "border-brand-200 dark:border-indigo-500/40",
+    badge: "bg-brand-50 text-brand-600 dark:bg-indigo-500/15 dark:text-indigo-300",
+    price: "text-brand-600 dark:text-indigo-300",
+    accent: "border-t-brand-500",
+    icon: "bg-brand-50 text-brand-600 dark:bg-indigo-500/15 dark:text-indigo-300",
   },
   ELITE: {
     border: "border-amber-300/60 dark:border-amber-500/35",
@@ -116,14 +119,14 @@ function BillingCycleToggle({
   if (!hasYearly) return null;
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-900">
+    <div className="inline-flex h-10 items-center gap-1 rounded-xl border border-border bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
       <button
         type="button"
         onClick={() => onChange("MONTHLY")}
-        className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
+        className={`rounded-lg px-4 py-1.5 text-[13px] font-semibold transition ${
           value === "MONTHLY"
-            ? "bg-white text-slate-900 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-white dark:ring-slate-600"
-            : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+            ? "bg-brand-500 text-white"
+            : "text-text-secondary hover:text-brand-600"
         }`}
       >
         Monthly
@@ -131,10 +134,10 @@ function BillingCycleToggle({
       <button
         type="button"
         onClick={() => onChange("YEARLY")}
-        className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
+        className={`inline-flex items-center gap-2 rounded-lg px-4 py-1.5 text-[13px] font-semibold transition ${
           value === "YEARLY"
-            ? "bg-[#4C78F5] text-white dark:bg-indigo-600"
-            : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+            ? "bg-brand-500 text-white"
+            : "text-text-secondary hover:text-brand-600"
         }`}
       >
         Yearly
@@ -176,26 +179,25 @@ function UsageLimitsBadges({ limits }: { limits?: UsageLimits | null }) {
   if (entries.length === 0) return null;
 
   return (
-    <div className="mb-5 rounded-xl border border-dashed border-slate-200 p-3 dark:border-slate-700">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+    <div className="mb-4">
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
         Usage limits
       </p>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border">
         {entries.map((key) => {
           const value =
             key === "CO_BROKERS" && limits.CO_BROKERS == null
               ? limits.ACTIVE_USERS!
               : limits[key]!;
           return (
-            <span
-              key={key}
-              className="inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-            >
-              <span className="font-bold text-slate-800 dark:text-slate-100">
+            <div key={key} className="bg-white px-3 py-2.5 dark:bg-slate-900">
+              <p className="text-base font-bold tabular-nums leading-none text-text-primary dark:text-white">
                 {formatUsageLimitValue(value)}
-              </span>
-              <span className="text-slate-500">{USAGE_METRIC_LABELS[key]}</span>
-            </span>
+              </p>
+              <p className="mt-1 truncate text-[11px] text-text-secondary">
+                {USAGE_METRIC_LABELS[key]}
+              </p>
+            </div>
           );
         })}
       </div>
@@ -203,7 +205,7 @@ function UsageLimitsBadges({ limits }: { limits?: UsageLimits | null }) {
   );
 }
 
-const FEATURE_PREVIEW = 6;
+const FEATURE_PREVIEW = 5;
 
 function FeatureList({
   features,
@@ -219,8 +221,11 @@ function FeatureList({
   const hiddenCount = features.length - FEATURE_PREVIEW;
 
   return (
-    <div className="mb-6 flex-1">
-      <ul className="space-y-2.5">
+    <div className="mb-5 flex-1">
+      <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+        What&apos;s included
+      </p>
+      <ul className="space-y-2">
         {visible.map((feature, index) => {
           const isHeading = feature.startsWith("▸ ");
           const isChild = feature.startsWith("· ");
@@ -228,7 +233,7 @@ function FeatureList({
             return (
               <li
                 key={`heading-${index}-${feature}`}
-                className="pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500"
+                className="pt-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-600/80"
               >
                 {feature.replace(/^▸\s*/, "")}
               </li>
@@ -237,14 +242,14 @@ function FeatureList({
           return (
             <li
               key={`feature-${index}-${feature}`}
-              className={`flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300 ${
+              className={`flex items-start gap-2.5 text-[13px] leading-snug text-text-primary/85 dark:text-slate-300 ${
                 isChild ? "ml-4" : ""
               }`}
             >
               <span
-                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${iconClass}`}
+                className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${iconClass}`}
               >
-                <FiCheck size={11} strokeWidth={2.5} />
+                <FiCheck size={10} strokeWidth={3} />
               </span>
               <span>{isChild ? feature.replace(/^·\s*/, "") : feature}</span>
             </li>
@@ -255,7 +260,7 @@ function FeatureList({
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
-          className="mt-3 text-xs font-semibold text-[#4C78F5] hover:underline dark:text-indigo-400"
+          className="mt-3 text-xs font-semibold text-brand-500 hover:underline"
         >
           {expanded ? "Show less" : `Show ${hiddenCount} more features`}
         </button>
@@ -446,9 +451,9 @@ const AllSubscriptions = () => {
           canCreate ? (
             <Link
               to="/all-subscriptions/new"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f4470]"
+              className="ds-btn-primary h-9 px-3 text-xs"
             >
-              <FiPlus size={16} />
+              <FiPlus size={14} />
               Add Package
             </Link>
           ) : null
@@ -457,74 +462,49 @@ const AllSubscriptions = () => {
 
       <SubscriptionNav />
 
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          {
-            label: "Total plans",
-            value: total,
-            icon: <FiLayers size={18} />,
-            tone: "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300",
-          },
-          {
-            label: "Active plans",
-            value: stats.active,
-            icon: <FiCheck size={18} />,
-            tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
-          },
-          {
-            label: "Price range / mo",
-            value:
-              total > 0
-                ? `${formatPrice(stats.min)} – ${formatPrice(stats.max)}`
-                : "—",
-            hint: billingCycle === "YEARLY" ? "yearly display" : "monthly",
-            icon: <FiDollarSign size={18} />,
-            tone: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300",
-          },
-        ].map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div className="flex items-center gap-3">
-              <div
-                className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.tone}`}
-              >
-                {stat.icon}
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {stat.label}
-                </p>
-                <p className="truncate text-xl font-bold text-slate-900 dark:text-white">
-                  {stat.value}
-                </p>
-                {stat.hint ? (
-                  <p className="text-[11px] text-slate-400">{stat.hint}</p>
-                ) : null}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <StatGrid>
+        <StatCard
+          label="Total plans"
+          value={total}
+          icon={<FiLayers size={14} />}
+          tone="brand"
+        />
+        <StatCard
+          label="Active plans"
+          value={stats.active}
+          icon={<FiCheck size={14} />}
+          tone="success"
+        />
+        <StatCard
+          label="Price range / mo"
+          value={
+            total > 0 ? (
+              `${formatPrice(stats.min)} – ${formatPrice(stats.max)}`
+            ) : (
+              <span className="text-sm font-medium italic text-text-secondary/70">
+                No plans yet
+              </span>
+            )
+          }
+          hint={billingCycle === "YEARLY" ? "yearly display" : "monthly"}
+          icon={<FiDollarSign size={14} />}
+          tone="warning"
+        />
+      </StatGrid>
 
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-1">
-          <div className="relative flex-1">
-            <FiSearch className="absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name, code, or description..."
-              className={`w-full py-2.5 pr-3 pl-10 ${filterControlClass}`}
-            />
-          </div>
+      <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-border bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center lg:min-w-0 lg:flex-1">
+          <SearchField
+            value={search}
+            onChange={setSearch}
+            placeholder="Search by name, code, or description…"
+          />
           <select
             value={statusFilter}
             onChange={(e) =>
               setStatusFilter(e.target.value as "all" | "active" | "inactive")
             }
-            className={filterControlClass}
+            className={toolbarSelectClass}
           >
             <option value="all">All statuses</option>
             <option value="active">Active only</option>
@@ -532,7 +512,7 @@ const AllSubscriptions = () => {
           </select>
         </div>
 
-        <div className="flex justify-center lg:justify-end">
+        <div className="flex justify-start lg:justify-end">
           <BillingCycleToggle
             value={billingCycle}
             onChange={setBillingCycle}
@@ -542,11 +522,11 @@ const AllSubscriptions = () => {
       </div>
 
       {loadingList ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-stretch gap-4">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+              className="h-[28rem] animate-pulse rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900"
             />
           ))}
         </div>
@@ -559,7 +539,7 @@ const AllSubscriptions = () => {
             canCreate ? (
               <Link
                 to="/all-subscriptions/new"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0f4470]"
+                className="ds-btn-primary h-9 px-4 text-sm"
               >
                 <FiPlus size={16} />
                 Create first package
@@ -579,14 +559,14 @@ const AllSubscriptions = () => {
                 setSearch("");
                 setStatusFilter("all");
               }}
-              className="text-sm font-semibold text-[#4C78F5] hover:underline dark:text-indigo-400"
+              className="text-sm font-semibold text-brand-500 hover:underline"
             >
               Clear filters
             </button>
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-stretch gap-4">
           {filteredPackages.map((pkg) => {
             const style = getTierStyle(pkg.code);
             const features = parseFeatures(pkg.features);
@@ -594,24 +574,47 @@ const AllSubscriptions = () => {
             const display = getPackageDisplayPrice(pkg, billingCycle);
             const badgeLabel =
               featureMeta?.badge || (pkg.isPopular ? "Most Popular" : null);
+            const bar =
+              pkg.code.toUpperCase() === "ELITE"
+                ? "bg-amber-500"
+                : pkg.code.toUpperCase() === "PRO"
+                  ? "bg-brand-500"
+                  : "bg-slate-300";
+            const seatCells = [
+              { label: "Included", value: featureMeta?.includedUsers ?? null },
+              { label: "Max", value: featureMeta?.maxUsers ?? null },
+              {
+                label: "Extra user",
+                value:
+                  featureMeta?.extraUserPrice != null
+                    ? `${formatPrice(featureMeta.extraUserPrice)}/m`
+                    : null,
+              },
+            ];
+            const showSeats =
+              featureMeta?.includedUsers != null ||
+              featureMeta?.maxUsers != null ||
+              featureMeta?.extraUserPrice != null;
 
             return (
               <article
                 key={pkg.id}
-                className={`flex flex-col overflow-hidden rounded-2xl border border-t-4 bg-white transition-colors hover:border-slate-300 dark:bg-slate-900 dark:hover:border-slate-600 ${style.border} ${style.accent} ${
-                  !pkg.isActive ? "opacity-65" : ""
-                }`}
+                className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-colors hover:border-brand-300 dark:bg-slate-900 ${style.border} ${
+                  pkg.isPopular ? "ring-1 ring-brand-500/25" : ""
+                } ${!pkg.isActive ? "opacity-70" : ""}`}
               >
+                <div className={`h-1 w-full ${bar}`} />
+
                 <div className="flex flex-1 flex-col p-5">
-                  <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <div className="mb-3 flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                       <span
                         className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${style.badge}`}
                       >
                         {getPackageCodeLabel(pkg.code)}
                       </span>
                       {badgeLabel ? (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-[#4C78F5] px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-indigo-600">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-brand-500 px-2 py-0.5 text-[11px] font-semibold text-white">
                           <HiSparkles size={11} />
                           {badgeLabel}
                         </span>
@@ -623,18 +626,21 @@ const AllSubscriptions = () => {
                       onClick={() => handleToggleStatus(pkg)}
                       disabled={togglingId === pkg.id || !canUpdate}
                       title={
-                        pkg.isActive
-                          ? "Click to deactivate"
-                          : "Click to activate"
+                        pkg.isActive ? "Click to deactivate" : "Click to activate"
                       }
-                      className={`shrink-0 rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset transition disabled:cursor-not-allowed disabled:opacity-60 ${
                         pkg.isActive
-                          ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30"
-                          : "bg-rose-50 text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30"
+                          ? "bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"
+                          : "bg-rose-50 text-rose-700 ring-rose-200 hover:bg-rose-100"
                       }`}
                     >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          pkg.isActive ? "bg-emerald-500" : "bg-rose-500"
+                        }`}
+                      />
                       {togglingId === pkg.id
-                        ? "…"
+                        ? "Saving…"
                         : pkg.isActive
                           ? "Active"
                           : "Inactive"}
@@ -642,112 +648,94 @@ const AllSubscriptions = () => {
                   </div>
 
                   <div className="mb-4 min-w-0">
-                    <h3 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+                    <h3 className="text-xl font-bold tracking-tight text-text-primary dark:text-white">
                       {pkg.name}
                     </h3>
-                    {pkg.description ? (
-                      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-                        {pkg.description}
-                      </p>
-                    ) : null}
+                    <p className="mt-1 line-clamp-2 min-h-[2.5rem] text-[13px] leading-relaxed text-text-secondary">
+                      {pkg.description || (
+                        <span className="italic text-text-secondary/70">
+                          No description added
+                        </span>
+                      )}
+                    </p>
                   </div>
 
-                  <div className="mb-4 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/50">
+                  <div className="mb-4 border-y border-border py-4">
                     <div className="flex flex-wrap items-baseline gap-x-1.5">
                       <span
-                        className={`text-3xl font-extrabold tracking-tight ${style.price}`}
+                        className={`text-3xl font-extrabold tabular-nums tracking-tight ${style.price}`}
                       >
                         {formatPrice(display.amount)}
                       </span>
-                      <span className="text-sm text-slate-500 dark:text-slate-400">
-                        /mo
-                      </span>
+                      <span className="text-sm text-text-secondary">/mo</span>
+                      {display.savings != null && display.savings > 0 ? (
+                        <span className="ml-auto inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                          Save {display.savings}%
+                        </span>
+                      ) : null}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-1 text-xs text-text-secondary">
                       {display.billingLabel}
                       {display.billedToday != null
                         ? ` · ${formatPrice(display.billedToday)}/yr`
                         : ""}
+                      {billingCycle === "MONTHLY" && pkg.priceYearly != null
+                        ? ` · ${formatPrice(pkg.priceYearly)}/yr if yearly`
+                        : ""}
                     </p>
-                    {display.savings != null && display.savings > 0 ? (
-                      <p className="mt-1.5 inline-flex rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                        Save {display.savings}% vs monthly
-                      </p>
-                    ) : null}
-                    {billingCycle === "MONTHLY" && pkg.priceYearly != null ? (
-                      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                        Yearly: {formatPrice(pkg.priceYearly)}/yr
-                      </p>
-                    ) : null}
                   </div>
 
-                  {(featureMeta?.includedUsers != null ||
-                    featureMeta?.maxUsers != null ||
-                    featureMeta?.extraUserPrice != null) && (
-                    <div className="mb-4 grid grid-cols-3 gap-2">
-                      {[
-                        {
-                          label: "Included",
-                          value: featureMeta.includedUsers ?? "—",
-                        },
-                        {
-                          label: "Max",
-                          value: featureMeta.maxUsers ?? "—",
-                        },
-                        {
-                          label: "Extra",
-                          value:
-                            featureMeta.extraUserPrice != null
-                              ? `${formatPrice(featureMeta.extraUserPrice)}/m`
-                              : "—",
-                        },
-                      ].map((cell) => (
-                        <div
-                          key={cell.label}
-                          className="rounded-lg border border-slate-100 px-2 py-2 text-center dark:border-slate-800"
-                        >
-                          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                            {cell.label}
-                          </p>
-                          <p className="mt-0.5 text-sm font-bold text-slate-800 dark:text-slate-100">
-                            {cell.value}
-                          </p>
-                        </div>
-                      ))}
+                  {showSeats ? (
+                    <div className="mb-4">
+                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                        Team seats
+                      </p>
+                      <div className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border">
+                        {seatCells.map((cell) => (
+                          <div key={cell.label} className="px-2 py-2.5 text-center">
+                            <p className="text-sm font-bold tabular-nums text-text-primary dark:text-white">
+                              {cell.value ?? (
+                                <span className="text-[11px] font-medium italic text-text-secondary/70">
+                                  Not set
+                                </span>
+                              )}
+                            </p>
+                            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-text-secondary">
+                              {cell.label}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  )}
+                  ) : null}
 
                   <UsageLimitsBadges limits={pkg.usageLimits} />
 
                   <FeatureList features={features} iconClass={style.icon} />
 
-                  <div className="mt-auto grid grid-cols-[1fr_auto] gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+                  <div className="mt-auto flex items-center gap-2 border-t border-border pt-4">
                     {canUpdate ? (
                       <button
                         type="button"
                         onClick={() =>
                           navigate(`/all-subscriptions/edit?id=${pkg.id}`)
                         }
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#4C78F5]/25 bg-[#4C78F5]/[0.04] px-3 text-sm font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5] hover:text-white dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white"
+                        className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-brand-200 bg-brand-25 px-3 text-sm font-semibold text-brand-600 transition hover:bg-brand-500 hover:text-white"
                       >
                         <FiEdit2 size={15} />
                         Edit package
                       </button>
-                    ) : (
-                      <div />
-                    )}
+                    ) : null}
                     {canDelete ? (
                       <button
                         type="button"
                         onClick={() => handleDelete(pkg)}
                         disabled={deletingId === pkg.id}
-                        className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 text-sm font-semibold text-rose-700 transition hover:border-rose-500 hover:bg-rose-600 hover:text-white disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-700 transition hover:bg-rose-600 hover:text-white disabled:opacity-50"
                         title="Delete package"
+                        aria-label="Delete package"
                       >
                         <FiTrash2 size={15} />
-                        <span className="hidden sm:inline">
-                          {deletingId === pkg.id ? "…" : "Delete"}
-                        </span>
                       </button>
                     ) : null}
                   </div>

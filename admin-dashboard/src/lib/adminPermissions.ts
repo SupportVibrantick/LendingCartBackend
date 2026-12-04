@@ -15,6 +15,7 @@ export const ROUTE_PERMISSIONS: Record<string, PermissionKey | PermissionKey[] |
   "/platform-reports": "VIEW_REPORTS",
   "/all-brokers-database": "VIEW_ORGANIZATIONS",
   "/broker-detail": "VIEW_ORGANIZATIONS",
+  "/broker-detail/applications": "VIEW_ORGANIZATIONS",
   "/all-brokers-lenders": "VIEW_ORGANIZATIONS",
   "/all-loan-products": "VIEW_LOAN_PRODUCTS",
   "/lender-assigned-products": "UPDATE_LOAN_PRODUCT",
@@ -64,6 +65,7 @@ export const ROUTE_PERMISSIONS: Record<string, PermissionKey | PermissionKey[] |
 
 const DYNAMIC_ROUTE_RULES: { pattern: RegExp; permission: PermissionKey | PermissionKey[] | null }[] = [
   { pattern: /^\/update-lender\/.+/, permission: "UPDATE_LENDER" },
+  { pattern: /^\/lender-detail\/.+/, permission: "VIEW_LENDERS" },
   { pattern: /^\/brokers\/.+/, permission: "VIEW_ORGANIZATIONS" },
   {
     pattern: /^\/all-super-admins\/[^/]+\/edit$/,

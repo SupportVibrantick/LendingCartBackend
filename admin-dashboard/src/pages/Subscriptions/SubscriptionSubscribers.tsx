@@ -11,7 +11,6 @@ import {
   FiPlus,
   FiRefreshCw,
   FiRepeat,
-  FiSearch,
   FiShield,
   FiUserCheck,
   FiUsers,
@@ -22,11 +21,18 @@ import SubscriptionNav from "../../components/subscriptions/SubscriptionNav";
 import {
   FilterBar,
   PaginationBar,
+  SearchField,
+  StatCard,
+  StatGrid,
   StatusBadge,
   SubscriptionPageHeader,
   SubscriptionPageShell,
+  SUBSCRIPTION_TABLE_TH,
+  TableCard,
+  TableEmptyRow,
   TableSkeleton,
   filterControlClass,
+  toolbarSelectClass,
 } from "../../components/subscriptions/SubscriptionUi";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import {
@@ -49,10 +55,20 @@ import { getPackageCodeLabel } from "../../lib/packageDisplay";
 
 const MENU_WIDTH = 176;
 
+const COLUMNS = [
+  { label: "Broker", width: "28%" },
+  { label: "Plan", width: "16%" },
+  { label: "Cycle", width: "10%" },
+  { label: "Status", width: "14%" },
+  { label: "Period end", width: "13%" },
+  { label: "Price", width: "11%" },
+  { label: "Actions", width: "8%" },
+];
+
 const flatPrimaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-4 text-sm font-semibold text-white transition hover:bg-[#0f4470] disabled:opacity-60";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:opacity-60";
 const flatSecondaryBtn =
-  "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
+  "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-semibold text-text-secondary transition hover:bg-surface disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
 
 function packageTierTone(code?: string | null) {
   const c = String(code || "").toUpperCase();
@@ -298,10 +314,10 @@ export default function SubscriptionSubscribers() {
               type="button"
               onClick={() => void fetchRows()}
               disabled={loading}
-              className={flatSecondaryBtn}
+              className="ds-btn-secondary h-9 px-3 text-xs disabled:opacity-60"
             >
               <FiRefreshCw
-                size={15}
+                size={14}
                 className={loading ? "animate-spin" : undefined}
               />
               Refresh
@@ -310,9 +326,9 @@ export default function SubscriptionSubscribers() {
               <button
                 type="button"
                 onClick={() => openAssign()}
-                className={flatPrimaryBtn}
+                className="ds-btn-primary h-9 px-3 text-xs"
               >
-                <FiPlus size={16} />
+                <FiPlus size={14} />
                 Assign Plan
               </button>
             ) : null}
@@ -322,153 +338,98 @@ export default function SubscriptionSubscribers() {
 
       <SubscriptionNav />
 
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300">
-              <FiUsers size={18} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                On this page
-              </p>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">
-                {rows.length}
-                <span className="ml-1 text-xs font-medium text-slate-500">
-                  brokers
-                </span>
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300">
-              <FiUserCheck size={18} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                With plan
-              </p>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">
-                {pageStats.withPlan}
-                <span className="ml-1 text-xs font-medium text-slate-500">
-                  · {pageStats.active} active
-                </span>
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">
-              <FiClock size={18} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                Trials
-              </p>
-              <p className="text-xl font-bold text-slate-900 dark:text-white">
-                {pageStats.trials}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label="On this page"
+          value={rows.length}
+          hint="brokers"
+          icon={<FiUsers size={14} />}
+          tone="brand"
+        />
+        <StatCard
+          label="With plan"
+          value={pageStats.withPlan}
+          hint={`${pageStats.active} active`}
+          icon={<FiUserCheck size={14} />}
+          tone="success"
+        />
+        <StatCard
+          label="Trials"
+          value={pageStats.trials}
+          icon={<FiClock size={14} />}
+          tone="warning"
+        />
+      </StatGrid>
 
-      <FilterBar>
-        <div className="relative flex-1">
-          <FiSearch
-            className="absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
-            size={16}
-          />
-          <input
+      <TableCard>
+        <FilterBar embedded>
+          <SearchField
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by broker name, email, phone, or plan..."
-            className={`w-full py-2.5 pr-10 pl-10 ${filterControlClass}`}
+            onChange={setSearch}
+            placeholder="Search by broker name, email, phone, or plan…"
           />
-          {search ? (
-            <button
-              type="button"
-              onClick={() => setSearch("")}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-600"
-              aria-label="Clear search"
+          <div className="flex flex-col gap-2.5 sm:flex-row lg:ml-auto">
+            <select
+              value={filterHasSub}
+              onChange={(e) => setFilterHasSub(e.target.value)}
+              className={toolbarSelectClass}
             >
-              Clear
-            </button>
-          ) : null}
-        </div>
-        <select
-          value={filterHasSub}
-          onChange={(e) => setFilterHasSub(e.target.value)}
-          className={filterControlClass}
-        >
-          <option value="">All brokers</option>
-          <option value="true">With subscription</option>
-          <option value="false">Without subscription</option>
-        </select>
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className={filterControlClass}
-        >
-          <option value="">All statuses</option>
-          <option value="ACTIVE">Active</option>
-          <option value="TRIAL">Trial</option>
-          <option value="PAST_DUE">Past Due</option>
-          <option value="CANCELLED">Cancelled</option>
-          <option value="EXPIRED">Expired</option>
-        </select>
-      </FilterBar>
+              <option value="">All brokers</option>
+              <option value="true">With subscription</option>
+              <option value="false">Without subscription</option>
+            </select>
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className={toolbarSelectClass}
+            >
+              <option value="">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="TRIAL">Trial</option>
+              <option value="PAST_DUE">Past Due</option>
+              <option value="CANCELLED">Cancelled</option>
+              <option value="EXPIRED">Expired</option>
+            </select>
+          </div>
+        </FilterBar>
 
-      {debouncedSearch ? (
-        <p className="mb-4 text-xs text-slate-500">
-          Showing results for &ldquo;{debouncedSearch}&rdquo;
-          {loading ? " — searching..." : ` — ${total} found`}
-        </p>
-      ) : null}
-
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
+        <div className="w-full overflow-x-auto">
+          <table className={`ds-table w-full table-fixed ${SUBSCRIPTION_TABLE_TH}`}>
+            <colgroup>
+              {COLUMNS.map((col) => (
+                <col key={col.label} style={{ width: col.width }} />
+              ))}
+            </colgroup>
+            <thead>
               <tr>
-                <th className="px-4 py-3">Broker</th>
-                <th className="px-4 py-3">Plan</th>
-                <th className="px-4 py-3">Cycle</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Period end</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                {COLUMNS.map((col) => (
+                  <th
+                    key={col.label}
+                    className={col.label === "Actions" ? "text-right!" : undefined}
+                  >
+                    {col.label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                <TableSkeleton columns={7} />
+              {loading && rows.length === 0 ? (
+                <TableSkeleton columns={COLUMNS.length} />
               ) : rows.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-14 text-center text-slate-500"
-                  >
-                    <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800">
-                        <FiUsers size={22} />
-                      </span>
-                      <p className="font-medium text-slate-700 dark:text-slate-200">
-                        {debouncedSearch
-                          ? "No subscribers match your search"
-                          : "No subscribers found"}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {debouncedSearch
-                          ? "Try a different broker name, email, or plan."
-                          : "Assign a plan to a broker to get started."}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
+                <TableEmptyRow
+                  colSpan={COLUMNS.length}
+                  icon={<FiUsers size={20} />}
+                  title={
+                    debouncedSearch
+                      ? "No subscribers match your search"
+                      : "No subscribers found"
+                  }
+                  description={
+                    debouncedSearch
+                      ? "Try a different broker name, email, or plan."
+                      : "Assign a plan to a broker to get started."
+                  }
+                />
               ) : (
                 rows.map((row) => {
                   const sub = row.subscription;
@@ -481,49 +442,58 @@ export default function SubscriptionSubscribers() {
                     (row.organizationName || "?").charAt(0).toUpperCase();
 
                   return (
-                    <tr
-                      key={row.organizationId}
-                      className="border-t border-slate-100 transition hover:bg-slate-50/80 dark:border-slate-800 dark:hover:bg-slate-800/40"
-                    >
-                      <td className="px-4 py-3.5">
+                    <tr key={row.organizationId}>
+                      <td
+                        title={`${row.organizationName} · ${row.organizationEmail || "No email"}`}
+                      >
                         <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-xs font-bold text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300">
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px] font-bold text-white">
                             {initial}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate font-semibold text-slate-900 dark:text-white">
+                            <p className="ds-table-title">
                               {row.organizationName}
                             </p>
-                            <p className="truncate text-xs text-slate-500">
-                              {row.organizationEmail || "—"}
+                            <p className="ds-table-meta">
+                              {row.organizationEmail || (
+                                <span className="italic text-text-secondary/70">
+                                  No email
+                                </span>
+                              )}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td>
                         {sub?.package ? (
-                          <div>
-                            <p className="font-medium text-slate-900 dark:text-white">
+                          <div className="min-w-0">
+                            <p className="ds-table-title font-medium">
                               {sub.package.name}
                             </p>
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                            <p className="mt-0.5 truncate text-[11px] font-semibold uppercase tracking-wide text-text-secondary">
                               {getPackageCodeLabel(sub.package.code)}
                             </p>
                           </div>
                         ) : (
-                          <span className="inline-flex rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                          <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-500 ring-1 ring-inset ring-slate-200">
                             No plan
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">
-                        {sub?.billingCycle
-                          ? sub.billingCycle === "YEARLY"
-                            ? "Yearly"
-                            : "Monthly"
-                          : "—"}
+                      <td className="ds-table-muted">
+                        {sub?.billingCycle ? (
+                          sub.billingCycle === "YEARLY" ? (
+                            "Yearly"
+                          ) : (
+                            "Monthly"
+                          )
+                        ) : (
+                          <span className="text-[12px] font-medium italic text-text-secondary/70">
+                            Not set
+                          </span>
+                        )}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td>
                         <StatusBadge status={sub?.status} />
                         {sub?.cancelAtPeriodEnd ? (
                           <p className="mt-1 text-[11px] font-medium text-amber-600">
@@ -531,15 +501,27 @@ export default function SubscriptionSubscribers() {
                           </p>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-slate-600 dark:text-slate-300">
-                        {sub?.currentPeriodEnd
-                          ? new Date(sub.currentPeriodEnd).toLocaleDateString()
-                          : "—"}
+                      <td className="ds-table-muted whitespace-nowrap">
+                        {sub?.currentPeriodEnd ? (
+                          new Date(sub.currentPeriodEnd).toLocaleDateString()
+                        ) : (
+                          <span className="text-[12px] font-medium italic text-text-secondary/70">
+                            Not set
+                          </span>
+                        )}
                       </td>
-                      <td className="px-4 py-3.5 font-semibold text-slate-900 dark:text-white">
-                        {price != null ? formatPrice(price) : "—"}
+                      <td>
+                        {price != null ? (
+                          <span className="ds-table-amount">
+                            {formatPrice(price)}
+                          </span>
+                        ) : (
+                          <span className="text-[12px] font-medium italic text-text-secondary/70">
+                            No price
+                          </span>
+                        )}
                       </td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="text-right">
                         <button
                           type="button"
                           data-subscriber-menu-trigger="true"
@@ -554,7 +536,11 @@ export default function SubscriptionSubscribers() {
                               e.currentTarget,
                             );
                           }}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-slate-500 transition hover:border-slate-200 hover:bg-slate-50 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800"
+                          className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-text-secondary transition hover:bg-surface ${
+                            openMenuId === row.organizationId
+                              ? "border-brand-500/30 bg-brand-50 text-brand-600"
+                              : ""
+                          }`}
                         >
                           <FiMoreVertical size={16} />
                         </button>
@@ -566,7 +552,17 @@ export default function SubscriptionSubscribers() {
             </tbody>
           </table>
         </div>
-      </div>
+
+        <PaginationBar
+          embedded
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          limit={limit}
+          noun="brokers"
+          onPageChange={setPage}
+        />
+      </TableCard>
 
       {activeMenuRow &&
         createPortal(
@@ -632,14 +628,6 @@ export default function SubscriptionSubscribers() {
           </div>,
           document.body,
         )}
-
-      <PaginationBar
-        page={page}
-        totalPages={totalPages}
-        total={total}
-        noun="brokers"
-        onPageChange={setPage}
-      />
 
       {assignOpen && (
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4">

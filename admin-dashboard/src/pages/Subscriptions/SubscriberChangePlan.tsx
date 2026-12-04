@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FiArrowLeft, FiCheck, FiRepeat, FiSave } from "react-icons/fi";
 import { useAdminPermissions } from "../../context/AdminPermissionsContext";
-import SubscriptionNav from "../../components/subscriptions/SubscriptionNav";
 import OrgFeaturesPanel from "../../components/subscriptions/OrgFeaturesPanel";
 import SubscriberPageHeader from "../../components/subscriptions/SubscriberPageHeader";
 import {
@@ -33,19 +32,19 @@ function packageTierTone(code?: string | null) {
   const c = String(code || "").toUpperCase();
   if (c === "ELITE") {
     return {
-      ring: "ring-[#0B3A63] border-[#0B3A63]",
-      badge: "bg-[#0B3A63] text-white",
+      ring: "ring-amber-500 border-amber-500",
+      badge: "bg-amber-500 text-white",
     };
   }
   if (c === "PRO") {
     return {
-      ring: "ring-[#18B6B4] border-[#18B6B4]",
-      badge: "bg-[#18B6B4] text-white",
+      ring: "ring-brand-400 border-brand-400",
+      badge: "bg-brand-400 text-white",
     };
   }
   return {
-    ring: "ring-[#4C78F5] border-[#4C78F5]",
-    badge: "bg-[#4C78F5] text-white",
+    ring: "ring-brand-500 border-brand-500",
+    badge: "bg-brand-500 text-white",
   };
 }
 
@@ -217,8 +216,8 @@ export default function SubscriberChangePlan() {
   if (loading) {
     return (
       <SubscriptionPageShell>
-        <div className="mb-6 h-40 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />
-        <div className="h-96 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />
+        <div className="mb-6 h-40 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+        <div className="h-96 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
       </SubscriptionPageShell>
     );
   }
@@ -230,7 +229,7 @@ export default function SubscriberChangePlan() {
           <p className="mb-4 text-slate-500">No active subscription to change</p>
           <Link
             to="/subscription-subscribers"
-            className="font-semibold text-[#4C78F5] dark:text-indigo-400"
+            className="font-semibold text-brand-600 dark:text-indigo-400"
           >
             Back to subscribers
           </Link>
@@ -246,13 +245,11 @@ export default function SubscriberChangePlan() {
       <div className="pb-28">
         <Link
           to="/subscription-subscribers"
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#4C78F5] dark:hover:text-indigo-400"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-brand-600 dark:hover:text-indigo-400"
         >
           <FiArrowLeft size={14} />
           Back to subscribers
         </Link>
-
-        <SubscriptionNav />
 
         <SubscriberPageHeader
           organization={organization}
@@ -262,9 +259,9 @@ export default function SubscriberChangePlan() {
         />
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-5 flex items-start gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#4C78F5]/10 text-[#4C78F5]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
                 <FiRepeat size={18} />
               </span>
               <div>
@@ -302,12 +299,12 @@ export default function SubscriberChangePlan() {
                       onClick={() => handlePackageSelect(pkg.id)}
                       className={`relative rounded-2xl border px-3 py-3 text-left transition ${
                         selected
-                          ? `${tone.ring} ring-2 bg-white shadow-sm dark:bg-slate-800`
+                          ? `${tone.ring} ring-2 bg-white dark:bg-slate-800`
                           : "border-slate-200 bg-slate-50 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/50"
                       }`}
                     >
                       {selected && (
-                        <span className="absolute right-2 top-2 text-[#4C78F5]">
+                        <span className="absolute right-2 top-2 text-brand-600">
                           <FiCheck size={14} />
                         </span>
                       )}
@@ -383,7 +380,7 @@ export default function SubscriberChangePlan() {
                 type="checkbox"
                 checked={generateInvoice}
                 onChange={(e) => setGenerateInvoice(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#4C78F5] focus:ring-[#4C78F5]"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
                 disabled={saving}
               />
               <span>
@@ -419,7 +416,7 @@ export default function SubscriberChangePlan() {
             </div>
 
             {featureCatalog.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-14 text-center dark:border-slate-700 dark:bg-slate-900">
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center dark:border-slate-700 dark:bg-slate-900">
                 <p className="text-sm text-slate-500">
                   No permission catalog available.
                 </p>
@@ -438,7 +435,7 @@ export default function SubscriberChangePlan() {
         </form>
       </div>
 
-      <div className="fixed right-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 px-4 py-3 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur-md left-0 lg:left-[84px] dark:border-slate-800 dark:bg-slate-950/95">
+      <div className="fixed right-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 py-3 backdrop-blur-md left-0 lg:left-[84px] dark:border-slate-800 dark:bg-slate-950/95">
         <div className="mx-auto flex w-full max-w-(--breakpoint-2xl) flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-600 dark:text-slate-300">
             <span className="font-semibold text-slate-900 dark:text-white">

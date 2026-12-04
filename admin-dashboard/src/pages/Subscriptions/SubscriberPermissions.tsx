@@ -5,7 +5,6 @@ import { FiArrowLeft, FiSave, FiX } from "react-icons/fi";
 import { HiSparkles } from "react-icons/hi2";
 import { useAdminPermissions } from "../../context/AdminPermissionsContext";
 import { useSidebar } from "../../context/SidebarContext";
-import SubscriptionNav from "../../components/subscriptions/SubscriptionNav";
 import OrgFeaturesPanel from "../../components/subscriptions/OrgFeaturesPanel";
 import OrgUsageLimitsPanel from "../../components/subscriptions/OrgUsageLimitsPanel";
 import SubscriberPageHeader from "../../components/subscriptions/SubscriberPageHeader";
@@ -149,8 +148,8 @@ export default function SubscriberPermissions() {
   if (loading) {
     return (
       <SubscriptionPageShell>
-        <div className="mb-6 h-40 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />
-        <div className="h-96 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />
+        <div className="mb-6 h-40 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+        <div className="h-96 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
       </SubscriptionPageShell>
     );
   }
@@ -162,7 +161,7 @@ export default function SubscriberPermissions() {
           <p className="mb-4 text-slate-500">Subscriber not found</p>
           <Link
             to="/subscription-subscribers"
-            className="font-semibold text-[#4C78F5] dark:text-indigo-400"
+            className="font-semibold text-brand-600 dark:text-indigo-400"
           >
             Back to subscribers
           </Link>
@@ -178,15 +177,11 @@ export default function SubscriberPermissions() {
       <div className={featuresDirty && canManage ? "pb-24" : ""}>
         <Link
           to="/subscription-subscribers"
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#4C78F5] dark:hover:text-indigo-400"
+          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-brand-600 dark:hover:text-indigo-400"
         >
           <FiArrowLeft size={14} />
           Back to subscribers
         </Link>
-
-        <SubscriptionNav />
-
-        <SubscriberSubNav organizationId={orgId} activeTab="permissions" />
 
         <SubscriberPageHeader
           organization={organization}
@@ -195,8 +190,10 @@ export default function SubscriberPermissions() {
           eyebrow="Broker Permissions"
         />
 
+        <SubscriberSubNav organizationId={orgId} activeTab="permissions" />
+
         {!subscription ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-14 text-center dark:border-slate-700 dark:bg-slate-900">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center dark:border-slate-700 dark:bg-slate-900">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800">
               <HiSparkles size={24} />
             </div>
@@ -209,7 +206,7 @@ export default function SubscriberPermissions() {
             <Link
               to={SUBSCRIBER_DETAIL_PATH}
               state={{ organizationId: orgId }}
-              className="text-sm font-semibold text-[#4C78F5] hover:underline dark:text-indigo-400"
+              className="text-sm font-semibold text-brand-600 hover:underline dark:text-indigo-400"
             >
               Go to details
             </Link>
@@ -224,7 +221,7 @@ export default function SubscriberPermissions() {
               onReset={handleResetLimits}
             />
             {featureCatalog.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-14 text-center dark:border-slate-700 dark:bg-slate-900">
+              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center dark:border-slate-700 dark:bg-slate-900">
                 <p className="text-sm text-slate-500">No permission catalog available.</p>
               </div>
             ) : (
@@ -246,7 +243,7 @@ export default function SubscriberPermissions() {
 
       {canManage && featuresDirty && (
         <div
-          className={`fixed right-0 bottom-0 z-40 border-t border-slate-200/80 bg-white/95 px-4 py-3 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur-md transition-[left] duration-300 ease-in-out dark:border-slate-800 dark:bg-slate-950/95 ${
+          className={`fixed right-0 bottom-0 z-40 border-t border-border bg-white px-4 py-3 transition-[left] duration-300 ease-in-out dark:border-slate-800 dark:bg-slate-950/95 ${
             isMobileOpen
               ? "left-0"
               : isExpanded || isHovered

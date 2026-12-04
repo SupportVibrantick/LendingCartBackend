@@ -204,6 +204,13 @@ export type BrokerApplicationRow = {
   borrowerName?: string;
   entityType?: string;
   purpose?: string | null;
+  lenders?: {
+    lenderOrgId?: string;
+    lenderName?: string;
+    lenderProduct?: string;
+    lenderStatus?: string;
+    sentAt?: string | null;
+  }[];
 };
 
 export type BrokerLenderAccessRow = {
@@ -393,23 +400,32 @@ export type BrokerLoanOfficerInput = {
   status?: "ACTIVE" | "DISABLED" | "INVITED";
 };
 
+export type BrokerAssignedApplicationsResponse = {
+  success: boolean;
+  data: BrokerApplicationRow[];
+  meta: { page: number; limit: number; total: number; totalPages: number };
+  summary?: {
+    totalAmount?: number;
+    statusCounts?: Record<string, number>;
+    countsTotal?: number;
+    inReviewCount?: number;
+    approvedCount?: number;
+  };
+};
+
 export async function fetchBrokerLoanOfficerApplications(
   brokerOrgId: string,
   userId: string,
-  options?: { page?: number; limit?: number; search?: string },
+  options?: { page?: number; limit?: number; search?: string; status?: string },
 ) {
   const q = new URLSearchParams();
+  if (options?.status?.trim()) q.set("status", options.status.trim());
   if (options?.page) q.set("page", String(options.page));
   if (options?.limit) q.set("limit", String(options.limit));
   if (options?.search?.trim()) q.set("search", options.search.trim());
 
   const query = q.toString();
-  return adminFetch<{
-    success: boolean;
-    data: BrokerApplicationRow[];
-    meta: { page: number; limit: number; total: number; totalPages: number };
-    summary?: { totalAmount?: number };
-  }>(
+  return adminFetch<BrokerAssignedApplicationsResponse>(
     `/admin/brokers/loan-officers/${brokerOrgId}/${userId}/applications${query ? `?${query}` : ""}`,
   );
 }
@@ -633,20 +649,16 @@ export async function fetchBrokerOrgLoanOfficersForSubBroker(brokerOrgId: string
 export async function fetchBrokerSubBrokerApplications(
   brokerOrgId: string,
   userId: string,
-  options?: { page?: number; limit?: number; search?: string },
+  options?: { page?: number; limit?: number; search?: string; status?: string },
 ) {
   const q = new URLSearchParams();
+  if (options?.status?.trim()) q.set("status", options.status.trim());
   if (options?.page) q.set("page", String(options.page));
   if (options?.limit) q.set("limit", String(options.limit));
   if (options?.search?.trim()) q.set("search", options.search.trim());
 
   const query = q.toString();
-  return adminFetch<{
-    success: boolean;
-    data: BrokerApplicationRow[];
-    meta: { page: number; limit: number; total: number; totalPages: number };
-    summary?: { totalAmount?: number };
-  }>(
+  return adminFetch<BrokerAssignedApplicationsResponse>(
     `/admin/brokers/sub-brokers/${brokerOrgId}/${userId}/applications${query ? `?${query}` : ""}`,
   );
 }
@@ -742,19 +754,17 @@ export async function fetchBrokerClientDetail(brokerOrgId: string, clientId: str
 export async function fetchBrokerClientApplications(
   brokerOrgId: string,
   clientId: string,
-  options?: { page?: number; limit?: number; search?: string },
+  options?: { page?: number; limit?: number; search?: string; status?: string },
 ) {
   const q = new URLSearchParams({ brokerOrgId });
+  if (options?.status?.trim()) q.set("status", options.status.trim());
   if (options?.page) q.set("page", String(options.page));
   if (options?.limit) q.set("limit", String(options.limit));
   if (options?.search?.trim()) q.set("search", options.search.trim());
 
-  return adminFetch<{
-    success: boolean;
-    data: BrokerApplicationRow[];
-    meta: { page: number; limit: number; total: number; totalPages: number };
-    summary?: { totalAmount?: number };
-  }>(`/admin/clients/${clientId}/applications?${q}`);
+  return adminFetch<BrokerAssignedApplicationsResponse>(
+    `/admin/clients/${clientId}/applications?${q}`,
+  );
 }
 
 export async function updateBrokerClientStatus(clientId: string, isActive: boolean) {
@@ -776,9 +786,10 @@ export async function deleteBrokerClient(clientId: string) {
 
 export async function fetchBrokerApplications(
   brokerOrgId: string,
-  options?: { page?: number; limit?: number; search?: string },
+  options?: { page?: number; limit?: number; search?: string; status?: string },
 ) {
   const q = new URLSearchParams({ brokerOrgId });
+  if (options?.status?.trim()) q.set("status", options.status.trim());
   if (options?.page) q.set("page", String(options.page));
   if (options?.limit) q.set("limit", String(options.limit));
   if (options?.search?.trim()) q.set("search", options.search.trim());
@@ -788,7 +799,14 @@ export async function fetchBrokerApplications(
     data: BrokerApplicationRow[];
     total?: number;
     meta?: { page: number; limit: number; total: number; totalPages: number };
-    summary?: { totalAmount?: number };
+    pagination?: { page: number; limit: number; total: number; totalPages: number };
+    summary?: {
+      totalAmount?: number;
+      statusCounts?: Record<string, number>;
+      countsTotal?: number;
+      inReviewCount?: number;
+      approvedCount?: number;
+    };
   }>(`/admin/loan-pipeline?${q}`);
 }
 

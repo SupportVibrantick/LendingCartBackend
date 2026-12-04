@@ -8,8 +8,11 @@ const {
 } = require("../../../services/messaging/resolveClientDisplayName");
 const {
   buildApplicationSearchWhere,
-  loanApplicationListInclude,
 } = require("../../../services/applications/loanApplicationSearch");
+const {
+  formatApplicationLenders,
+  queryAdminApplicationList,
+} = require("../../../services/applications/adminApplicationListHelpers");
 const {
   buildProfileDataFromFields,
   mergeBrokerProfileResponse,
@@ -76,6 +79,7 @@ function formatLoanOfficerApplication(app) {
       submissionFieldValue(fields, "purpose", "loanPurpose", "useOfFunds") ||
       app.purpose ||
       null,
+    lenders: formatApplicationLenders(app),
   };
 }
 
@@ -287,47 +291,30 @@ async function brokerLoanOfficersRoutes(fastify) {
           .send({ success: false, message: "Loan officer not found" });
       }
 
-      const where = {
+      const baseWhere = {
         brokerOrgId: orgId,
         brokerUserId: userId,
       };
 
       if (search) {
-        where.OR = buildApplicationSearchWhere(search, { includeBorrower: true });
+        baseWhere.OR = buildApplicationSearchWhere(search, { includeBorrower: true });
       }
 
-      const [applications, total, amountAgg] = await prisma.$transaction([
-        prisma.loanApplication.findMany({
-          where,
-          skip,
-          take: limit,
-          orderBy: { createdAt: "desc" },
-          include: loanApplicationListInclude,
-        }),
-        prisma.loanApplication.count({ where }),
-        prisma.loanApplication.aggregate({
-          where,
-          _sum: { amountRequested: true },
-        }),
-      ]);
-
-      return reply.send({
-        success: true,
-        data: applications.map(formatLoanOfficerApplication),
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages: Math.max(Math.ceil(total / limit), 1),
-        },
-        summary: {
-          totalAmount:
-            amountAgg._sum.amountRequested != null
-              ? Number(amountAgg._sum.amountRequested)
-              : 0,
-        },
+      const result = await queryAdminApplicationList(prisma, {
+        baseWhere,
+        rawStatus: request.query?.status,
+        skip,
+        take: limit,
+        page,
+        limit,
+        format: formatLoanOfficerApplication,
       });
+
+      return reply.send({ success: true, ...result });
     } catch (error) {
+      if (error.statusCode === 400) {
+        return reply.status(400).send({ success: false, message: error.message });
+      }
       adminLogs.error("List loan officer applications failed", {
         error,
         orgId,

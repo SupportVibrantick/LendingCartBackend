@@ -129,17 +129,17 @@ const AdminPermissionSelector: React.FC<Props> = ({
   );
 
   return (
-    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+    <div className="overflow-hidden rounded-xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 border-b border-gray-100 bg-gray-50/80 px-3 py-3 dark:border-slate-700 dark:bg-slate-800/50 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border bg-surface px-3 py-3 dark:border-slate-800 dark:bg-slate-800/40 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-full bg-[#4C78F5]/10 px-2.5 py-1 text-xs font-semibold text-[#4C78F5] dark:bg-sky-500/15 dark:text-sky-300">
+          <span className="inline-flex items-center rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-600">
             {selected.length} selected
           </span>
-          <span className="text-xs text-gray-500 dark:text-slate-400">
+          <span className="text-xs text-text-secondary">
             {selectedModules}/{groups.length} modules
           </span>
-          <span className="hidden text-xs text-gray-400 sm:inline">
+          <span className="hidden text-xs text-text-secondary/70 sm:inline">
             · {allKeys.length} total
           </span>
         </div>
@@ -148,7 +148,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
             type="button"
             onClick={allExpanded ? collapseAll : expandAll}
             disabled={loading || filteredGroups.length === 0}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-600 hover:bg-white disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-text-secondary hover:bg-white disabled:opacity-50 dark:hover:bg-slate-700"
           >
             {allExpanded ? (
               <ChevronsDownUp className="h-3.5 w-3.5" />
@@ -161,7 +161,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
             type="button"
             onClick={selectAll}
             disabled={disabled || loading || allKeys.length === 0}
-            className="rounded-lg px-2 py-1.5 text-xs font-semibold text-[#4C78F5] hover:bg-[#4C78F5]/10 disabled:opacity-50"
+            className="rounded-lg px-2 py-1.5 text-xs font-semibold text-brand-600 hover:bg-brand-50 disabled:opacity-50"
           >
             Select all
           </button>
@@ -169,7 +169,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
             type="button"
             onClick={clearAll}
             disabled={disabled || loading || selected.length === 0}
-            className="rounded-lg px-2 py-1.5 text-xs font-medium text-gray-600 hover:bg-white disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-700"
+            className="rounded-lg px-2 py-1.5 text-xs font-medium text-text-secondary hover:bg-white disabled:opacity-50 dark:hover:bg-slate-700"
           >
             Clear
           </button>
@@ -177,22 +177,22 @@ const AdminPermissionSelector: React.FC<Props> = ({
       </div>
 
       {/* Search */}
-      <div className="border-b border-gray-100 px-3 py-2.5 dark:border-slate-700">
+      <div className="border-b border-border px-3 py-2.5 dark:border-slate-800">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-secondary" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by module or permission…"
             disabled={disabled}
-            className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-8 pr-8 text-sm outline-none focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800"
+            className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-8 pr-8 text-sm text-text-primary outline-none focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-slate-700"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-secondary hover:bg-surface hover:text-text-primary"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -206,7 +206,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
           <div className="space-y-3 p-4">
             {[1, 2, 3].map((i) => (
               <div key={i} className="space-y-2">
-                <div className="h-9 animate-pulse rounded-lg bg-gray-100 dark:bg-slate-800" />
+                <div className="h-9 animate-pulse rounded-lg bg-surface dark:bg-slate-800" />
                 <div className="grid grid-cols-2 gap-2 pl-2">
                   <div className="h-10 animate-pulse rounded-lg bg-gray-50 dark:bg-slate-800/60" />
                   <div className="h-10 animate-pulse rounded-lg bg-gray-50 dark:bg-slate-800/60" />
@@ -216,10 +216,10 @@ const AdminPermissionSelector: React.FC<Props> = ({
           </div>
         ) : filteredGroups.length === 0 ? (
           <div className="px-4 py-12 text-center">
-            <p className="text-sm font-medium text-gray-700 dark:text-slate-200">
+            <p className="text-sm font-medium text-text-primary dark:text-white">
               No permissions found
             </p>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-text-secondary">
               Try a different search term.
             </p>
           </div>
@@ -238,7 +238,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
             return (
               <div
                 key={groupId}
-                className="border-b border-gray-100 last:border-0 dark:border-slate-800"
+                className="border-b border-border last:border-0 dark:border-slate-800"
               >
                 <div className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-3 py-2.5 backdrop-blur dark:bg-slate-900/95">
                   <button
@@ -249,7 +249,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                         [groupId]: !prev[groupId],
                       }))
                     }
-                    className="rounded-md p-1 text-gray-500 hover:bg-gray-100 dark:hover:bg-slate-800"
+                    className="rounded-md p-1 text-text-secondary hover:bg-surface"
                     aria-label={isCollapsed ? "Expand module" : "Collapse module"}
                   >
                     {isCollapsed ? (
@@ -268,7 +268,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                         ? "border-[#4C78F5] bg-[#4C78F5] text-white"
                         : someSelected
                           ? "border-[#4C78F5] bg-[#4C78F5]/25 text-[#4C78F5]"
-                          : "border-gray-300 bg-white dark:border-slate-600 dark:bg-slate-800"
+                          : "border-border bg-white dark:border-slate-700 dark:bg-slate-800"
                     }`}
                     aria-label={`Select all in ${group.label}`}
                   >
@@ -288,7 +288,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                     className="min-w-0 flex-1 text-left"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                      <span className="text-sm font-semibold text-text-primary dark:text-white">
                         {group.label}
                       </span>
                       <span
@@ -297,7 +297,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                             ? "bg-[#4C78F5]/10 text-[#4C78F5]"
                             : selectedInGroup > 0
                               ? "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300"
-                              : "bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400"
+                              : "bg-surface text-text-secondary dark:bg-slate-800"
                         }`}
                       >
                         {selectedInGroup}/{keys.length}
@@ -317,7 +317,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                           className={`group flex cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 py-2 transition ${
                             checked
                               ? "border-[#4C78F5]/35 bg-[#4C78F5]/5 shadow-sm dark:border-sky-500/40 dark:bg-sky-500/10"
-                              : "border-gray-100 bg-gray-50/50 hover:border-gray-200 hover:bg-white dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-slate-700"
+                              : "border-border bg-surface/50 hover:border-brand-500/40 hover:bg-white dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-slate-700"
                           } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
                         >
                           <input
@@ -329,7 +329,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                           />
                           <span className="min-w-0 flex-1">
                             <span className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-sm font-medium leading-tight text-gray-800 dark:text-slate-100">
+                              <span className="text-sm font-medium leading-tight text-text-primary dark:text-slate-100">
                                 {perm.label}
                               </span>
                               <span
@@ -339,7 +339,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                               </span>
                             </span>
                             {perm.description ? (
-                              <span className="mt-0.5 block text-[11px] leading-snug text-gray-500 dark:text-slate-400">
+                              <span className="mt-0.5 block text-[11px] leading-snug text-text-secondary">
                                 {perm.description}
                               </span>
                             ) : null}
@@ -357,8 +357,8 @@ const AdminPermissionSelector: React.FC<Props> = ({
 
       {/* Selected summary chips */}
       {selected.length > 0 && (
-        <div className="border-t border-gray-100 bg-gray-50/60 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/40">
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+        <div className="border-t border-border bg-surface px-3 py-2.5 dark:border-slate-800 dark:bg-slate-800/40">
+          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
             Selected
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -368,7 +368,7 @@ const AdminPermissionSelector: React.FC<Props> = ({
                 type="button"
                 disabled={disabled}
                 onClick={() => toggleKey(key)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#4C78F5]/20 bg-white px-2 py-0.5 text-[11px] font-medium text-[#4C78F5] hover:bg-[#4C78F5]/5 disabled:opacity-50 dark:border-sky-500/30 dark:bg-slate-900 dark:text-sky-300"
+                className="inline-flex items-center gap-1 rounded-full border border-brand-500/20 bg-white px-2 py-0.5 text-[11px] font-medium text-brand-600 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-500/30 dark:bg-slate-900 dark:text-brand-400"
                 title="Remove permission"
               >
                 {key
