@@ -25,6 +25,7 @@ import AllUsers from "./pages/ManageUser/AllUser";
 import ToastProvider from "./Utils/ToastProvider/ToastProvider";
 import BrokersPage from "./pages/Brokers/AllBrokers";
 import BrokerDetailPage from "./pages/Brokers/BrokerDetailPage";
+import BrokerAssignedApplicationsPage from "./pages/Brokers/BrokerAssignedApplicationsPage";
 import BrokerDetailRedirect from "./pages/Brokers/BrokerDetailRedirect";
 import RequireAuth from "./components/auth/RequireAuth";
 import AllLendersPage from "./pages/Lenders/AllLenders";
@@ -65,6 +66,7 @@ import SystemSettings from "./pages/SystemSettings/SystemSettings";
 import LoanCriteria from "./pages/Lenders/LoanCriteria/Main";
 import AddLender from "./pages/Lenders/AddLender/Main";
 import UpdateLender from "./pages/Lenders/UpdateLender/Main";
+import LenderDetailPage from "./pages/Lenders/LenderDetailPage";
 import EmailMarketing from "./pages/EmailMarketing/EmailMarketing";
 import AllLoanOfficers from "./pages/Platform/AllLoanOfficers";
 import AllSubBrokers from "./pages/Platform/AllSubBrokers";
@@ -98,6 +100,10 @@ export default function App() {
               element={<BrokersPage />}
             />
             <Route path="/broker-detail" element={<BrokerDetailPage />} />
+            <Route
+              path="/broker-detail/applications"
+              element={<BrokerAssignedApplicationsPage />}
+            />
             <Route path="/brokers/:brokerId" element={<BrokerDetailRedirect />} />
             <Route
               index
@@ -156,6 +162,7 @@ export default function App() {
             />
             <Route index path="/add-lender" element={<AddLender />} />
             <Route index path="/update-lender/:id" element={<UpdateLender />} />
+            <Route path="/lender-detail/:lenderId" element={<LenderDetailPage />} />
             <Route index path="/assigned-products" element={<LoanCriteria />} />
             <Route
               index

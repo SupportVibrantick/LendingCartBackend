@@ -46,6 +46,7 @@ function resolvePageTitle(pathname: string) {
   if (
     pathname.startsWith("/all-lenders") ||
     pathname.startsWith("/add-lender") ||
+    pathname.startsWith("/lender-detail") ||
     pathname.startsWith("/update-lender")
   )
     return "Lender Database";

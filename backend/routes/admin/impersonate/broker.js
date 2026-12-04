@@ -103,12 +103,29 @@ async function listBrokersRoute(fastify) {
             select: {
               id: true,
               name: true,
+              status: true,
+              phone: true,
+              createdAt: true,
               users: {
                 where: brokerAdminUserFilter,
                 select: {
                   email: true,
+                  firstName: true,
+                  lastName: true,
+                  phone: true,
+                  lastLoginAt: true,
                 },
+                orderBy: { createdAt: "asc" },
                 take: 1,
+              },
+              organizationSubscriptions: {
+                orderBy: { createdAt: "desc" },
+                take: 1,
+                select: {
+                  status: true,
+                  billingCycle: true,
+                  package: { select: { name: true } },
+                },
               },
             },
             orderBy: {
@@ -118,12 +135,28 @@ async function listBrokersRoute(fastify) {
           prisma.organization.count({ where }),
         ]);
 
-        const formatted = brokers.map((org) => ({
-          organizationId: org.id,
-          name: org.name,
-          profileImage: null,
-          adminEmail: org.users?.[0]?.email || null,
-        }));
+        const formatted = brokers.map((org) => {
+          const admin = org.users?.[0] || null;
+          const sub = org.organizationSubscriptions?.[0] || null;
+          const adminName = [admin?.firstName, admin?.lastName]
+            .filter(Boolean)
+            .join(" ")
+            .trim();
+          return {
+            organizationId: org.id,
+            name: org.name,
+            profileImage: null,
+            status: org.status || null,
+            createdAt: org.createdAt || null,
+            adminEmail: admin?.email || null,
+            adminName: adminName || null,
+            phone: admin?.phone || org.phone || null,
+            lastLoginAt: admin?.lastLoginAt || null,
+            planName: sub?.package?.name || null,
+            subscriptionStatus: sub?.status || null,
+            billingCycle: sub?.billingCycle || null,
+          };
+        });
 
         const totalPages = Math.max(1, Math.ceil(total / limit) || 1);
 

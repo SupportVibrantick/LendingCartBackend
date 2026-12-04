@@ -11,6 +11,10 @@ import toast from "react-hot-toast";
 import {
   Ban,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Power,
+  SearchX,
   Layers3,
   MoreVertical,
   Package,
@@ -73,16 +77,16 @@ function getAuthHeaders(options?: {
   return headers;
 }
 
-// tiny helper for status pill
-function statusClass(status?: string) {
-  switch ((status || "").toUpperCase()) {
-    case "ACTIVE":
-      return "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/40";
-    case "INACTIVE":
-      return "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-300 dark:border-yellow-500/40";
-    default:
-      return "bg-gray-100 text-gray-800 border-gray-200 dark:bg-slate-600/30 dark:text-slate-100 dark:border-slate-500";
-  }
+function buildPageList(current: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set<number>([1, total, current - 1, current, current + 1]);
+  const sorted = [...pages].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1] > 1) out.push("…");
+    out.push(n);
+  });
+  return out;
 }
 
 const AllLoanProducts: React.FC = () => {
@@ -112,7 +116,7 @@ const AllLoanProducts: React.FC = () => {
     left: 0,
   });
   const menuRef = useRef<HTMLDivElement | null>(null);
-  const MENU_WIDTH = 168;
+  const MENU_WIDTH = 192;
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
     limit: DEFAULT_PAGE_SIZE,
@@ -124,10 +128,14 @@ const AllLoanProducts: React.FC = () => {
 
   // ===== Helpers =====
   const formatDate = (value?: string) => {
-    if (!value) return "-";
+    if (!value) return "";
     const d = new Date(value);
-    if (Number.isNaN(d.getTime())) return "-";
-    return d.toLocaleDateString();
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
   };
 
   const resetForm = () => {
@@ -314,6 +322,43 @@ const AllLoanProducts: React.FC = () => {
   };
 
   const handleToggleStatus = async (product: LoanProduct) => {
+    const activating = !product.isActive;
+    const safeName = String(product.name || product.code)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+
+    const result = await Swal.fire({
+      title: activating ? "Activate this product?" : "Deactivate this product?",
+      icon: activating ? "question" : "warning",
+      iconColor: activating ? "#4C78F5" : "#d97706",
+      html: `
+        <div style="text-align:left;font-size:14px;line-height:1.5;color:#334155">
+          <p style="margin:0 0 10px">
+            ${activating ? "Make" : "Mark"} <strong style="color:#0f172a">${safeName}</strong>
+            ${activating ? "available again across lenders and applications?" : "as inactive?"}
+          </p>
+          <p style="margin:0;color:#475569">
+            ${
+              activating
+                ? "Lenders will be able to offer this product again."
+                : "It may stop appearing for lenders and new applications. You can activate it again at any time."
+            }
+          </p>
+        </div>
+      `,
+      showCancelButton: true,
+      confirmButtonColor: activating ? "#4C78F5" : "#d97706",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: activating ? "Yes, activate" : "Yes, deactivate",
+      cancelButtonText: "Cancel",
+      reverseButtons: true,
+      focusCancel: true,
+    });
+
+    if (!result.isConfirmed) return;
+
     try {
       setTogglingId(product.id);
 
@@ -338,8 +383,12 @@ const AllLoanProducts: React.FC = () => {
       }
 
       await fetchLoanProducts(currentPage, debouncedSearch);
+      toast.success(
+        activating ? "Loan product activated" : "Loan product deactivated",
+      );
     } catch (err) {
       console.error("Failed to toggle product status", err);
+      toast.error("Failed to update product status");
     } finally {
       setTogglingId(null);
     }
@@ -452,7 +501,7 @@ const AllLoanProducts: React.FC = () => {
 
   const openRowMenu = (productId: string, anchor: HTMLElement) => {
     const rect = anchor.getBoundingClientRect();
-    const estimatedHeight = 96;
+    const estimatedHeight = 150;
     const spaceBelow = window.innerHeight - rect.bottom;
     const openUp = spaceBelow < estimatedHeight + 8;
     const top = openUp
@@ -490,118 +539,109 @@ const AllLoanProducts: React.FC = () => {
   );
 
   const inputClass =
-    "w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100";
+    "h-10 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:bg-surface disabled:text-text-secondary dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100";
+
+  const hasSearch = Boolean(debouncedSearch);
 
   // ===== UI =====
   return (
-    <div className="space-y-4 text-gray-900 dark:text-gray-100">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] px-5 py-5 text-white sm:px-6 sm:py-6">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="w-full max-w-full min-w-0 space-y-4 overflow-hidden text-text-primary dark:text-slate-100">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+            <Package className="h-5 w-5" />
+          </span>
           <div className="min-w-0">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white/90 ring-1 ring-white/20">
-              <Package className="h-3.5 w-3.5" />
-              Product catalog
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Loan Products
-            </h1>
-            <p className="mt-1 max-w-xl text-sm text-white/80">
-              Manage global loan products available across lenders and
-              applications.
+            <h1 className="ds-page-title !text-[22px]">Loan Products</h1>
+            <p className="ds-page-subtitle">
+              Manage global loan products available across lenders and applications.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => fetchLoanProducts(currentPage, debouncedSearch)}
-            disabled={loadingList}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${loadingList ? "animate-spin" : ""}`}
-            />
-            {loadingList ? "Refreshing..." : "Refresh"}
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={() => fetchLoanProducts(currentPage, debouncedSearch)}
+          disabled={loadingList}
+          className="ds-btn-secondary h-9 shrink-0 px-3 text-xs disabled:opacity-60"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loadingList ? "animate-spin" : ""}`} />
+          Refresh
+        </button>
       </div>
 
-      {/* KPI cards */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {[
           {
             label: "Total products",
             value: pagination.total,
             icon: Layers3,
-            iconWrap: "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
+            tone: "bg-sky-50 text-sky-600",
           },
           {
-            label: "Active on page",
+            label: "Active on this page",
             value: pageActiveCount,
             icon: CheckCircle2,
-            iconWrap:
-              "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+            tone: "bg-emerald-50 text-emerald-600",
           },
           {
-            label: "Inactive on page",
+            label: "Inactive on this page",
             value: pageInactiveCount,
             icon: Ban,
-            iconWrap:
-              "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+            tone: "bg-amber-50 text-amber-600",
           },
         ].map((stat) => {
           const Icon = stat.icon;
           return (
             <div
               key={stat.label}
-              className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-xl border border-border bg-white px-3.5 py-3 dark:border-slate-700 dark:bg-slate-900"
             >
-              <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${stat.iconWrap}`}
-              >
-                <Icon className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-gray-500 dark:text-slate-400">
-                  {stat.label}
-                </p>
-                <p className="text-xl font-semibold tabular-nums text-gray-900 dark:text-white">
-                  {loadingList ? "—" : stat.value}
-                </p>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                    {stat.label}
+                  </p>
+                  <p className="mt-1 truncate text-xl font-bold tabular-nums leading-none text-text-primary dark:text-white">
+                    {loadingList && !products.length ? (
+                      <span className="inline-block h-5 w-8 animate-pulse rounded bg-surface align-middle dark:bg-slate-800" />
+                    ) : (
+                      stat.value
+                    )}
+                  </p>
+                </div>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${stat.tone}`}>
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* 2-column layout */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
         {/* LEFT – Create / Edit */}
-        <div className="rounded-xl border border-gray-100 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-          <div className="mb-4">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white">
+        <div className="self-start overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+          <div className="border-b border-border px-5 py-3.5 dark:border-slate-800">
+            <h2 className="text-sm font-semibold text-text-primary dark:text-white">
               {editingProductId ? "Edit loan product" : "Add loan product"}
             </h2>
-            <p className="mt-0.5 text-sm text-gray-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-text-secondary">
               {editingProductId
-                ? "Update name and description for this product."
+                ? "Update the name and description of this product."
                 : "Define a product lenders can offer on applications."}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4 p-5">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                 Product code
               </label>
               <select
-                className={inputClass}
+                className={`${inputClass} cursor-pointer`}
                 value={form.code}
                 onChange={(e) => {
-                  const selected = loanProductOptions.find(
-                    (item) => item.code === e.target.value,
-                  );
+                  const selected = loanProductOptions.find((item) => item.code === e.target.value);
                   setForm((f) => ({
                     ...f,
                     code: e.target.value,
@@ -618,49 +658,45 @@ const AllLoanProducts: React.FC = () => {
                 ))}
               </select>
               {editingProductId && (
-                <p className="mt-1.5 text-xs text-gray-500 dark:text-slate-400">
+                <p className="mt-1.5 text-xs text-text-secondary">
                   Code cannot be changed for existing products.
                 </p>
               )}
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                 Name
               </label>
               <input
                 type="text"
                 className={inputClass}
                 value={form.name}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, name: e.target.value }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                 placeholder="e.g. SBA Loan, DSCR Loan"
                 disabled={saving}
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-slate-200">
+              <label className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                 Description
               </label>
               <textarea
-                className={`${inputClass} resize-none`}
+                className={`${inputClass} h-auto resize-none py-2.5`}
                 rows={3}
                 value={form.description}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, description: e.target.value }))
-                }
+                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
                 placeholder="Short description of this loan product"
                 disabled={saving}
               />
             </div>
 
-            <div className="flex items-center gap-3 pt-1">
+            <div className="flex items-center gap-2.5 pt-1">
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex flex-1 items-center justify-center rounded-xl bg-[#4C78F5] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1b72be] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex h-10 flex-1 items-center justify-center rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving
                   ? editingProductId
@@ -676,7 +712,7 @@ const AllLoanProducts: React.FC = () => {
                   type="button"
                   onClick={resetForm}
                   disabled={saving}
-                  className="rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:opacity-60 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="h-10 rounded-xl border border-border px-4 text-sm font-medium text-text-secondary transition hover:bg-surface disabled:opacity-60 dark:border-slate-700"
                 >
                   Cancel
                 </button>
@@ -686,20 +722,18 @@ const AllLoanProducts: React.FC = () => {
         </div>
 
         {/* RIGHT – Products table */}
-        <div className="rounded-xl border border-gray-100 bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
-          <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 dark:border-slate-800 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
-              <h2 className="text-base font-semibold text-gray-900 dark:text-white">
-                All loan products
-              </h2>
-              <p className="mt-0.5 text-sm text-gray-500 dark:text-slate-400">
+              <h2 className="text-sm font-semibold text-text-primary dark:text-white">All loan products</h2>
+              <p className="mt-0.5 text-xs text-text-secondary">
                 Platform-wide catalog configured by Super Admin.
               </p>
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-              <div className="relative w-full sm:w-56">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <div className="group relative w-full sm:w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500" />
                 <input
                   type="text"
                   value={searchInput}
@@ -707,8 +741,8 @@ const AllLoanProducts: React.FC = () => {
                     setSearchInput(e.target.value);
                     setCurrentPage(1);
                   }}
-                  placeholder="Search products..."
-                  className="w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm text-gray-900 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
+                  placeholder="Search products…"
+                  className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                 />
                 {searchInput && (
                   <button
@@ -717,23 +751,23 @@ const AllLoanProducts: React.FC = () => {
                       setSearchInput("");
                       setCurrentPage(1);
                     }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-slate-200"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-text-secondary hover:bg-surface hover:text-text-primary"
                     aria-label="Clear search"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
 
-              <label className="flex items-center gap-2 self-end text-xs text-gray-500 sm:self-auto dark:text-slate-400">
-                Per page
+              <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+                Rows per page
                 <select
                   value={pageSize}
                   onChange={(e) => {
                     setPageSize(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="h-9 rounded-xl border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                  className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
                 >
                   {PAGE_SIZE_OPTIONS.map((size) => (
                     <option key={size} value={size}>
@@ -745,56 +779,57 @@ const AllLoanProducts: React.FC = () => {
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full table-fixed text-sm">
+          <div className={`overflow-x-auto transition-opacity ${loadingList && products.length ? "opacity-60" : "opacity-100"}`}>
+            <table className="ds-table w-full table-fixed [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700! [&_th]:whitespace-nowrap">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:border-slate-700 dark:text-slate-400">
-                  <th className="w-[200px] py-2.5 pr-4">Name</th>
-                  <th className="py-2.5 pr-4">Description</th>
-                  <th className="w-[120px] py-2.5 pr-4">Status</th>
-                  <th className="w-[110px] py-2.5 pr-4">Created</th>
-                  <th className="w-[72px] py-2.5 pr-0 text-right">Actions</th>
+                <tr>
+                  <th className="w-[26%]">Product</th>
+                  <th className="hidden md:table-cell">Description</th>
+                  <th className="w-[12%]">Status</th>
+                  <th className="hidden sm:table-cell w-[12%]">Created</th>
+                  <th className="w-[7vw] min-w-[56px] text-right">Actions</th>
                 </tr>
               </thead>
 
               <tbody>
-                {loadingList ? (
-                  <tr>
-                    <td
-                      className="py-12 text-center text-gray-500 dark:text-slate-400"
-                      colSpan={5}
-                    >
-                      <div className="inline-flex items-center gap-2">
-                        <RefreshCw className="h-4 w-4 animate-spin" />
-                        Loading products...
-                      </div>
-                    </td>
-                  </tr>
+                {loadingList && products.length === 0 ? (
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <tr key={i}>
+                      {Array.from({ length: 5 }).map((__, cell) => (
+                        <td
+                          key={cell}
+                          className={
+                            cell === 1 ? "hidden md:table-cell" : cell === 3 ? "hidden sm:table-cell" : undefined
+                          }
+                        >
+                          <div className="h-4 animate-pulse rounded bg-surface dark:bg-slate-800" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))
                 ) : products.length === 0 ? (
                   <tr>
-                    <td className="py-12" colSpan={5}>
-                      <div className="flex flex-col items-center justify-center text-center">
-                        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-50 text-gray-400 dark:bg-slate-800 dark:text-slate-500">
-                          <Package className="h-6 w-6" />
+                    <td className="px-6 py-14 text-center" colSpan={5}>
+                      <div className="mx-auto flex max-w-sm flex-col items-center">
+                        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800">
+                          {hasSearch ? <SearchX className="h-5 w-5" /> : <Package className="h-5 w-5" />}
                         </div>
-                        <p className="text-sm font-medium text-gray-800 dark:text-slate-200">
-                          {debouncedSearch
-                            ? "No results found"
-                            : "No loan products yet"}
-                        </p>
-                        <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-slate-400">
-                          {debouncedSearch
+                        <h3 className="text-sm font-semibold text-text-primary dark:text-slate-100">
+                          {hasSearch ? "No results found" : "No loan products yet"}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                          {hasSearch
                             ? `Nothing matched "${debouncedSearch}". Try a different search.`
-                            : "Create your first product using the form on the left."}
+                            : "Create your first product using the form."}
                         </p>
-                        {debouncedSearch && (
+                        {hasSearch && (
                           <button
                             type="button"
                             onClick={() => {
                               setSearchInput("");
                               setCurrentPage(1);
                             }}
-                            className="mt-3 text-sm font-medium text-[#4C78F5] hover:underline dark:text-sky-400"
+                            className="ds-btn-primary mt-4 h-9 rounded-lg px-4 text-sm"
                           >
                             Clear search
                           </button>
@@ -803,63 +838,79 @@ const AllLoanProducts: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  products.map((p) => (
-                    <tr
-                      key={p.id}
-                      className="border-b border-gray-50 text-sm last:border-0 hover:bg-gray-50/60 dark:border-slate-800 dark:hover:bg-slate-800/50"
-                    >
-                      <td className="py-3 pr-4">
-                        <div className="font-medium text-gray-900 dark:text-gray-100">
-                          {p.name}
-                        </div>
-                        <div className="mt-0.5 text-xs text-gray-400 dark:text-slate-500">
-                          {p.code}
-                        </div>
-                      </td>
-                      <td className="max-w-[360px] py-3 pr-4 text-gray-600 dark:text-slate-300">
-                        <div className="truncate" title={p.description || "-"}>
-                          {p.description || "—"}
-                        </div>
-                      </td>
-                      <td className="py-3 pr-4 whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (!togglingId) handleToggleStatus(p);
-                          }}
-                          disabled={togglingId === p.id}
-                          className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${statusClass(
-                            p.isActive ? "ACTIVE" : "INACTIVE",
-                          )}`}
-                        >
-                          {togglingId === p.id
-                            ? "Updating..."
-                            : p.isActive
-                              ? "Active"
-                              : "Inactive"}
-                        </button>
-                      </td>
-                      <td className="py-3 pr-4 whitespace-nowrap text-gray-600 dark:text-slate-300">
-                        {formatDate(p.createdAt)}
-                      </td>
-                      <td className="py-3 pr-0 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          data-product-menu-trigger="true"
-                          disabled={deletingId === p.id}
-                          title="More actions"
-                          aria-label="More actions"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openRowMenu(p.id, e.currentTarget);
-                          }}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800"
-                        >
-                          <MoreVertical className="h-4 w-4" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
+                  products.map((p) => {
+                    const created = formatDate(p.createdAt);
+                    const description = (p.description || "").trim();
+                    return (
+                      <tr key={p.id}>
+                        <td>
+                          <p className="ds-table-title truncate" title={p.name}>
+                            {p.name}
+                          </p>
+                          <p className="mt-0.5">
+                            <span className="inline-flex max-w-full truncate rounded-md bg-surface px-1.5 py-0.5 font-mono text-[10.5px] text-text-secondary dark:bg-slate-800">
+                              {p.code}
+                            </span>
+                          </p>
+                        </td>
+                        <td className="hidden md:table-cell truncate">
+                          {description ? (
+                            <p
+                              className="truncate text-[13px] text-text-secondary"
+                              title={description}
+                            >
+                              {description}
+                            </p>
+                          ) : (
+                            <span className="text-xs italic text-text-secondary/70">No description added</span>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!togglingId) handleToggleStatus(p);
+                            }}
+                            disabled={togglingId === p.id}
+                            title={p.isActive ? "Click to deactivate" : "Click to activate"}
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60 ${
+                              p.isActive
+                                ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                                : "bg-amber-50 text-amber-700 ring-amber-200"
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${p.isActive ? "bg-emerald-500" : "bg-amber-500"}`}
+                            />
+                            {togglingId === p.id ? "Updating…" : p.isActive ? "Active" : "Inactive"}
+                          </button>
+                        </td>
+                        <td className="ds-table-muted hidden whitespace-nowrap sm:table-cell">
+                          {created || <span className="text-xs italic text-text-secondary/70">Not available</span>}
+                        </td>
+                        <td className="whitespace-nowrap text-right">
+                          <button
+                            type="button"
+                            data-product-menu-trigger="true"
+                            disabled={deletingId === p.id}
+                            title="More actions"
+                            aria-label="More actions"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openRowMenu(p.id, e.currentTarget);
+                            }}
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition disabled:opacity-50 ${
+                              openMenuId === p.id
+                                ? "border-brand-200 bg-brand-25 text-brand-600"
+                                : "border-transparent text-slate-400 hover:bg-surface hover:text-text-primary"
+                            }`}
+                          >
+                            <MoreVertical className="h-4 w-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -875,7 +926,7 @@ const AllLoanProducts: React.FC = () => {
                   left: menuPos.left,
                   width: MENU_WIDTH,
                 }}
-                className="z-[9999] overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+                className="z-[9999] overflow-hidden rounded-xl border border-border bg-white py-1 dark:border-slate-700 dark:bg-slate-900"
                 onMouseDown={(e) => e.stopPropagation()}
               >
                 <button
@@ -884,11 +935,24 @@ const AllLoanProducts: React.FC = () => {
                     setOpenMenuId(null);
                     handleEdit(activeMenuProduct);
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-gray-700 transition hover:bg-gray-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-text-primary transition hover:bg-brand-50 hover:text-brand-600"
                 >
-                  <Pencil className="h-3.5 w-3.5" />
+                  <Pencil className="h-3.5 w-3.5 text-brand-500" />
                   Edit
                 </button>
+                <button
+                  type="button"
+                  disabled={togglingId === activeMenuProduct.id}
+                  onClick={() => {
+                    setOpenMenuId(null);
+                    handleToggleStatus(activeMenuProduct);
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-text-primary transition hover:bg-brand-50 hover:text-brand-600 disabled:opacity-60"
+                >
+                  <Power className="h-3.5 w-3.5 text-brand-500" />
+                  {activeMenuProduct.isActive ? "Deactivate" : "Activate"}
+                </button>
+                <div className="my-1 border-t border-border dark:border-slate-800" />
                 <button
                   type="button"
                   disabled={deletingId === activeMenuProduct.id}
@@ -896,7 +960,7 @@ const AllLoanProducts: React.FC = () => {
                     setOpenMenuId(null);
                     handleDelete(activeMenuProduct);
                   }}
-                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-red-600 transition hover:bg-red-50 disabled:opacity-60 dark:text-red-400 dark:hover:bg-red-950/40"
+                  className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60 dark:hover:bg-red-950/40"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
@@ -906,58 +970,56 @@ const AllLoanProducts: React.FC = () => {
             )}
 
           {pagination.total > 0 && (
-            <div className="mt-4 flex flex-col gap-3 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-              <p className="text-sm text-gray-500 dark:text-slate-400">
+            <div className="flex flex-col gap-3 border-t border-border px-4 py-3.5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+              <p className="text-xs text-text-secondary">
                 Showing{" "}
-                <span className="font-medium text-gray-700 dark:text-slate-200">
+                <span className="font-semibold text-text-primary dark:text-white">
                   {showingFrom}–{showingTo}
                 </span>{" "}
-                of{" "}
-                <span className="font-medium text-gray-700 dark:text-slate-200">
-                  {pagination.total}
-                </span>
+                of <span className="font-semibold text-text-primary dark:text-white">{pagination.total}</span>
               </p>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1">
                 <button
                   type="button"
-                  onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                  onClick={() => setCurrentPage((pg) => Math.max(pg - 1, 1))}
                   disabled={!pagination.hasPreviousPage || loadingList}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-secondary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
                 >
+                  <ChevronLeft className="h-3.5 w-3.5" />
                   Prev
                 </button>
 
-                {Array.from({ length: pagination.totalPages }).map((_, i) => {
-                  const page = i + 1;
-                  return (
+                {buildPageList(pagination.page, pagination.totalPages).map((item, idx) =>
+                  item === "…" ? (
+                    <span key={`gap-${idx}`} className="px-1 text-xs text-text-secondary">
+                      …
+                    </span>
+                  ) : (
                     <button
-                      key={page}
+                      key={item}
                       type="button"
-                      onClick={() => setCurrentPage(page)}
+                      onClick={() => setCurrentPage(item)}
                       disabled={loadingList}
-                      className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-sm font-medium transition ${
-                        currentPage === page
-                          ? "border-[#4C78F5] bg-[#4C78F5] text-white"
-                          : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                      className={`h-8 min-w-8 rounded-lg border px-2 text-xs font-semibold tabular-nums transition ${
+                        pagination.page === item
+                          ? "border-brand-500 bg-brand-500 text-white"
+                          : "border-border bg-white text-text-secondary hover:bg-surface dark:border-slate-700 dark:bg-slate-900"
                       }`}
                     >
-                      {page}
+                      {item}
                     </button>
-                  );
-                })}
+                  ),
+                )}
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setCurrentPage((p) =>
-                      Math.min(p + 1, pagination.totalPages),
-                    )
-                  }
+                  onClick={() => setCurrentPage((pg) => Math.min(pg + 1, pagination.totalPages))}
                   disabled={!pagination.hasNextPage || loadingList}
-                  className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-secondary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
                 >
                   Next
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>

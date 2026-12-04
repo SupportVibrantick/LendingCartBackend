@@ -2,7 +2,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import StepTwo from "../LoanCriteria/StepTwo";
 import StepFive from "../LoanCriteria/StepFive";
-import { ChevronRight, ChevronLeft, ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  Building2,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  UserCog,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import {
   getLoanCriteriaFooterMessage,
@@ -49,6 +57,9 @@ type InputFieldProps = {
   onChange: (value: string) => void;
   required?: boolean;
   error?: string;
+  type?: string;
+  placeholder?: string;
+  hint?: string;
 };
 
 type ApiFieldError = Error & {
@@ -463,33 +474,45 @@ export default function Main() {
   const getStepContent = () => {
     if (loading) {
       return (
-        <div className="flex items-center justify-center py-20 text-sm text-gray-500">
-          Loading lender details...
+        <div className="flex flex-col items-center justify-center gap-3 py-20 text-sm text-text-secondary">
+          <Loader2 className="h-7 w-7 animate-spin text-brand-500" />
+          Loading lender details…
         </div>
       );
     }
 
     if (step === 0) {
       return (
-        <div>
-          <div className="mb-8">
-            <h2 className="text-xl font-semibold text-gray-900">
-              Update Lender
+        <div className="space-y-5">
+          <div>
+            <h2 className="text-base font-semibold text-text-primary">
+              Lender details
             </h2>
-            <p className="text-sm text-gray-500">
+            <p className="mt-0.5 text-sm text-text-secondary">
               Update organization and admin details, then configure one loan
               program.
             </p>
           </div>
 
-          <div className="mb-8">
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Organization Details
-            </h3>
-            <div className="grid grid-cols-2 gap-4">
+          <section className="rounded-2xl border border-border bg-surface/50 p-4 sm:p-5">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <Building2 className="h-[18px] w-[18px]" />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-text-primary">
+                  Organization details
+                </h3>
+                <p className="text-xs text-text-secondary">
+                  Public business information for this lender.
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <InputField
                 label="Organization Name"
                 required
+                placeholder="e.g. Summit Capital Lending"
                 value={form.organizationName}
                 error={fieldErrors.organizationName}
                 onChange={(v) => {
@@ -505,6 +528,8 @@ export default function Main() {
               <InputField
                 label="Organization Email"
                 required
+                type="email"
+                placeholder="contact@company.com"
                 value={form.organizationEmail}
                 error={fieldErrors.organizationEmail}
                 onChange={(v) => {
@@ -517,49 +542,64 @@ export default function Main() {
                   setForm((p) => ({ ...p, organizationEmail: v }));
                 }}
               />
-              <div className="col-span-2">
-                <InputField
-                  label="Phone Number"
-                  required
-                  value={form.organizationPhone}
-                  error={fieldErrors.organizationPhone}
-                  onChange={(v) => {
-                    setFieldErrors((prev) => {
-                      if (!prev.organizationPhone) return prev;
-                      const next = { ...prev };
-                      delete next.organizationPhone;
-                      return next;
-                    });
-                    setForm((p) => ({
-                      ...p,
-                      organizationPhone: formatPhone(v),
-                    }));
-                  }}
-                />
+              <InputField
+                label="Phone Number"
+                required
+                type="tel"
+                placeholder="555-123-4567"
+                hint="10-digit US number"
+                value={form.organizationPhone}
+                error={fieldErrors.organizationPhone}
+                onChange={(v) => {
+                  setFieldErrors((prev) => {
+                    if (!prev.organizationPhone) return prev;
+                    const next = { ...prev };
+                    delete next.organizationPhone;
+                    return next;
+                  });
+                  setForm((p) => ({
+                    ...p,
+                    organizationPhone: formatPhone(v),
+                  }));
+                }}
+              />
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-border bg-surface/50 p-4 sm:p-5">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                <UserCog className="h-[18px] w-[18px]" />
+              </span>
+              <div>
+                <h3 className="text-sm font-semibold text-text-primary">
+                  Admin details
+                </h3>
+                <p className="text-xs text-text-secondary">
+                  This person signs in to the lender portal.
+                </p>
               </div>
             </div>
-          </div>
-
-          <div>
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-gray-500">
-              Admin Details
-            </h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <InputField
                 label="First Name"
                 required
+                placeholder="First name"
                 value={form.firstName}
                 onChange={(v) => setForm((p) => ({ ...p, firstName: v }))}
               />
               <InputField
                 label="Last Name"
                 required
+                placeholder="Last name"
                 value={form.lastName}
                 onChange={(v) => setForm((p) => ({ ...p, lastName: v }))}
               />
               <InputField
                 label="Email Address"
                 required
+                type="email"
+                placeholder="admin@company.com"
                 value={form.adminEmail}
                 error={fieldErrors.adminEmail}
                 onChange={(v) => {
@@ -573,7 +613,7 @@ export default function Main() {
                 }}
               />
             </div>
-          </div>
+          </section>
         </div>
       );
     }
@@ -650,25 +690,28 @@ export default function Main() {
     (step === loanCriteriaStepIndex &&
       (hasStep5Errors || step5ValidationMessage !== null));
 
+  const percent = Math.round(((step + 1) / steps.length) * 100);
+
   return (
-    <div className="mx-auto max-w-6xl space-y-4 bg-transparent pb-4">
-      <div className="sticky top-16 z-40 rounded-xl border border-slate-200 bg-white/95 px-6 py-4 shadow-sm backdrop-blur lg:top-[4.75rem]">
+    <div className="w-full max-w-full space-y-4 pb-4 text-text-primary">
+      <div className="rounded-2xl border border-border bg-white px-5 py-4 sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => navigate("/all-lenders-Organization")}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition hover:bg-gray-100"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-text-primary transition hover:bg-surface"
+              aria-label="Back to lenders"
             >
               <ArrowLeft size={18} />
             </button>
             <div className="min-w-0">
               {selectedProducts[0]?.name && step > 0 ? (
                 <>
-                  <h1 className="truncate text-lg font-semibold leading-tight">
+                  <h1 className="ds-page-title !text-[22px] truncate">
                     {selectedProducts[0].name}
                   </h1>
-                  <p className="truncate text-xs text-gray-500">
+                  <p className="ds-page-subtitle truncate">
                     {steps[step]} · Step {step + 1} of {steps.length}
                     {form.organizationName
                       ? ` · ${form.organizationName}`
@@ -677,88 +720,106 @@ export default function Main() {
                 </>
               ) : (
                 <>
-                  <h1 className="text-lg font-semibold leading-tight">
-                    {steps[step]}
+                  <h1 className="ds-page-title !text-[22px]">
+                    {step === 0 ? "Update Lender" : steps[step]}
                   </h1>
-                  <p className="text-xs text-gray-500">
+                  <p className="ds-page-subtitle truncate">
                     Step {step + 1} of {steps.length}
                     {form.organizationName && step === 0
                       ? ` · ${form.organizationName}`
-                      : ""}
+                      : ` · ${steps[step]}`}
                   </p>
                 </>
               )}
             </div>
           </div>
+          <span className="hidden shrink-0 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 sm:inline-flex">
+            {percent}% complete
+          </span>
         </div>
 
-        <div className="mt-4 h-[3px] w-full overflow-hidden rounded-full bg-gray-100">
+        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-surface">
           <div
-            className="h-full bg-[#102B40] transition-all duration-300"
-            style={{ width: `${((step + 1) / steps.length) * 100}%` }}
+            className="h-full rounded-full bg-brand-500 transition-all duration-300"
+            style={{ width: `${percent}%` }}
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <ol className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
           {steps.map((label, i) => {
             const isActive = step === i;
             const isCompleted = step > i;
 
             return (
-              <div key={label} className="flex items-center gap-2">
-                <div
-                  className={`flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200 ${
-                    isActive
-                      ? "bg-[#102B40] text-white shadow"
-                      : isCompleted
-                        ? "bg-green-500 text-white"
-                        : "bg-gray-100 text-gray-400"
-                  }`}
-                >
-                  {isCompleted ? "✓" : i + 1}
-                  <span className="ml-1">{label}</span>
+              <li key={label} className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
+                      isActive
+                        ? "bg-brand-500 text-white"
+                        : isCompleted
+                          ? "bg-emerald-500 text-white"
+                          : "bg-surface text-text-secondary ring-1 ring-inset ring-border"
+                    }`}
+                  >
+                    {isCompleted ? <Check size={14} strokeWidth={3} /> : i + 1}
+                  </span>
+                  <span
+                    className={`text-sm font-medium ${
+                      isActive
+                        ? "text-text-primary"
+                        : isCompleted
+                          ? "text-emerald-600"
+                          : "text-text-secondary"
+                    }`}
+                  >
+                    {label}
+                  </span>
                 </div>
                 {i < steps.length - 1 && (
-                  <div
-                    className={`h-[2px] w-6 transition-all ${
-                      step > i ? "bg-green-400" : "bg-gray-300"
+                  <span
+                    className={`h-px w-8 sm:w-12 ${
+                      step > i ? "bg-emerald-400" : "bg-border"
                     }`}
                   />
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
+      <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
         {getStepContent()}
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white px-6 py-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="text-xs text-gray-500">
-            Step <span className="font-semibold text-gray-700">{step + 1}</span>{" "}
+      <div className="rounded-2xl border border-border bg-white px-5 py-3.5 sm:px-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="text-xs text-text-secondary">
+            Step{" "}
+            <span className="font-semibold text-text-primary">{step + 1}</span>{" "}
             of{" "}
-            <span className="font-semibold text-gray-700">{steps.length}</span>
+            <span className="font-semibold text-text-primary">
+              {steps.length}
+            </span>
             {step === 1 && configuredProgramIds.length > 0 ? (
-              <span className="ml-2 text-emerald-600">
+              <span className="ml-2 font-medium text-emerald-600">
                 {configuredProgramIds.length} configured
               </span>
             ) : null}
             {isLastStep && step5ValidationMessage && (
-              <p className="mt-1 max-w-xl text-sm text-red-600">
+              <p className="mt-1 max-w-xl text-sm text-rose-600">
                 {step5ValidationMessage}
               </p>
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               disabled={step === 0 || submitting || loading}
               onClick={() => setStep((p) => p - 1)}
-              className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm transition hover:bg-gray-50 disabled:opacity-40"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-white px-4 text-sm font-medium text-text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft size={16} />
               Previous
@@ -768,18 +829,21 @@ export default function Main() {
               type="button"
               onClick={handleNext}
               disabled={nextDisabled}
-              className="flex items-center gap-2 rounded-lg bg-[#102B40] px-6 py-2 text-sm font-medium text-white shadow transition hover:bg-[#163a54] disabled:opacity-40"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40"
             >
+              {submitting ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : null}
               {isLastStep
                 ? submitting
                   ? isUpdatingConfigured
-                    ? "Updating..."
-                    : "Submitting..."
+                    ? "Updating…"
+                    : "Submitting…"
                   : isUpdatingConfigured
                     ? "Update"
                     : "Submit"
                 : "Next Step"}
-              {!isLastStep && <ChevronRight size={16} />}
+              {!isLastStep && !submitting && <ChevronRight size={16} />}
             </button>
           </div>
         </div>
@@ -794,22 +858,32 @@ const InputField = ({
   onChange,
   required = false,
   error,
+  type = "text",
+  placeholder,
+  hint,
 }: InputFieldProps) => {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-medium text-gray-600">
+      <label className="text-[13px] font-semibold text-text-primary">
         {label}
-        {required && <span className="text-red-500 ml-1">*</span>}
+        {required && <span className="ml-0.5 text-rose-500">*</span>}
       </label>
       <input
-        type="text"
+        type={type}
         value={value || ""}
+        placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className={`w-full rounded-lg border px-3 py-2.5 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-black ${
-          error ? "border-red-500" : "border-gray-300"
+        className={`h-10 w-full rounded-xl border bg-white px-3 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/60 focus:ring-2 ${
+          error
+            ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+            : "border-border focus:border-brand-500/50 focus:ring-brand-500/15"
         }`}
       />
-      {error ? <p className="text-xs text-red-600">{error}</p> : null}
+      {error ? (
+        <p className="text-xs text-rose-600">{error}</p>
+      ) : hint ? (
+        <p className="text-xs text-text-secondary">{hint}</p>
+      ) : null}
     </div>
   );
 };

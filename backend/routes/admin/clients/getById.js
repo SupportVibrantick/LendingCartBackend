@@ -1,8 +1,11 @@
 const { resolveClientDisplayNameFromData } = require("../../../services/messaging/resolveClientDisplayName");
 const {
   buildApplicationSearchWhere,
-  loanApplicationListInclude,
 } = require("../../../services/applications/loanApplicationSearch");
+const {
+  formatApplicationLenders,
+  queryAdminApplicationList,
+} = require("../../../services/applications/adminApplicationListHelpers");
 const { formatAdminClientRow } = require("../../../services/applications/formatAdminClientRow");
 
 function submissionFieldValue(fields, ...keys) {
@@ -58,6 +61,7 @@ function formatClientApplication(app) {
       submissionFieldValue(fields, "purpose", "loanPurpose", "useOfFunds") ||
       app.purpose ||
       null,
+    lenders: formatApplicationLenders(app),
   };
 }
 
@@ -123,46 +127,33 @@ async function getClientById(fastify) {
         return reply.code(404).send({ success: false, message: "Client not found" });
       }
 
-      const where = {
+      const baseWhere = {
         clientId: id,
         ...(brokerOrgId ? { brokerOrgId } : {}),
       };
 
       if (search) {
-        where.OR = buildApplicationSearchWhere(search, { includeBorrower: true });
+        baseWhere.OR = buildApplicationSearchWhere(search, { includeBorrower: true });
       }
 
-      const [applications, total, amountAgg] = await prisma.$transaction([
-        prisma.loanApplication.findMany({
-          where,
+      try {
+        const result = await queryAdminApplicationList(prisma, {
+          baseWhere,
+          rawStatus: req.query?.status,
           skip,
           take: limit,
-          orderBy: { createdAt: "desc" },
-          include: loanApplicationListInclude,
-        }),
-        prisma.loanApplication.count({ where }),
-        prisma.loanApplication.aggregate({
-          where,
-          _sum: { amountRequested: true },
-        }),
-      ]);
-
-      return reply.send({
-        success: true,
-        data: applications.map(formatClientApplication),
-        meta: {
           page,
           limit,
-          total,
-          totalPages: Math.max(Math.ceil(total / limit), 1),
-        },
-        summary: {
-          totalAmount:
-            amountAgg._sum.amountRequested != null
-              ? Number(amountAgg._sum.amountRequested)
-              : 0,
-        },
-      });
+          format: formatClientApplication,
+        });
+
+        return reply.send({ success: true, ...result });
+      } catch (error) {
+        if (error.statusCode === 400) {
+          return reply.code(400).send({ success: false, message: error.message });
+        }
+        throw error;
+      }
     },
   );
 

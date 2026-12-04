@@ -13,12 +13,12 @@ import {
 } from "react-icons/fi";
 import { HiSparkles } from "react-icons/hi2";
 import { useAdminPermissions } from "../../context/AdminPermissionsContext";
-import SubscriptionNav from "../../components/subscriptions/SubscriptionNav";
 import SubscriberPageHeader from "../../components/subscriptions/SubscriberPageHeader";
 import SubscriberSubNav from "../../components/subscriptions/SubscriberSubNav";
 import {
   StatusBadge,
   SubscriptionPageShell,
+  SUBSCRIPTION_TABLE_TH,
   primaryBtnClass,
   secondaryBtnClass,
 } from "../../components/subscriptions/SubscriptionUi";
@@ -45,9 +45,9 @@ import {
 
 function tierGradient(code?: string) {
   const c = String(code || "").toUpperCase();
-  if (c === "ELITE") return "from-[#0B3A63] via-[#4C78F5] to-[#18B6B4]";
-  if (c === "PRO") return "from-[#4C78F5] to-[#18B6B4]";
-  return "from-[#4C78F5] to-[#0B3A63]";
+  if (c === "ELITE") return "from-slate-900 via-brand-700 to-brand-500";
+  if (c === "PRO") return "from-brand-500 to-brand-400";
+  return "from-brand-500 to-brand-700";
 }
 
 export default function SubscriberDetail() {
@@ -160,11 +160,11 @@ export default function SubscriberDetail() {
   if (loading) {
     return (
       <SubscriptionPageShell>
-        <div className="mb-6 h-40 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />
-        <div className="mb-6 h-24 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+        <div className="mb-4 h-32 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+        <div className="mb-4 h-24 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-          <div className="h-72 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />
-          <div className="h-72 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800 xl:col-span-2" />
+          <div className="h-72 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
+          <div className="h-72 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800 xl:col-span-2" />
         </div>
       </SubscriptionPageShell>
     );
@@ -177,7 +177,7 @@ export default function SubscriberDetail() {
           <p className="mb-4 text-slate-500">Subscriber not found</p>
           <Link
             to="/subscription-subscribers"
-            className="font-semibold text-[#4C78F5] dark:text-indigo-400"
+            className="font-semibold text-brand-600 dark:text-indigo-400"
           >
             Back to subscribers
           </Link>
@@ -211,15 +211,11 @@ export default function SubscriberDetail() {
     <SubscriptionPageShell>
       <Link
         to="/subscription-subscribers"
-        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#4C78F5] dark:hover:text-indigo-400"
+        className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-brand-600 dark:hover:text-indigo-400"
       >
         <FiArrowLeft size={14} />
         Back to subscribers
       </Link>
-
-      <SubscriptionNav />
-
-      <SubscriberSubNav organizationId={orgId} activeTab="details" />
 
       <SubscriberPageHeader
         organization={organization}
@@ -259,8 +255,10 @@ export default function SubscriberDetail() {
         }
       />
 
+      <SubscriberSubNav organizationId={orgId} activeTab="details" />
+
       {!subscription ? (
-        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-14 text-center dark:border-slate-700 dark:bg-slate-900">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center dark:border-slate-700 dark:bg-slate-900">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800">
             <HiSparkles size={24} />
           </div>
@@ -272,15 +270,15 @@ export default function SubscriberDetail() {
           </p>
           <Link
             to="/subscription-subscribers"
-            className="text-sm font-semibold text-[#4C78F5] hover:underline dark:text-indigo-400"
+            className="text-sm font-semibold text-brand-600 hover:underline dark:text-indigo-400"
           >
             Go to subscribers
           </Link>
         </div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Usage Tracking — top */}
-          <section className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-2xl border border-border bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
@@ -314,14 +312,14 @@ export default function SubscriberDetail() {
                       : 0;
                   const bar =
                     pct >= 90
-                      ? "from-rose-500 to-rose-400"
+                      ? "bg-rose-500"
                       : pct >= 70
-                        ? "from-amber-500 to-amber-400"
-                        : "from-[#4C78F5] to-[#18B6B4]";
+                        ? "bg-amber-500"
+                        : "bg-brand-500";
                   return (
                     <div
                       key={u.metric}
-                      className="rounded-2xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white p-4 dark:border-slate-800 dark:from-slate-800/40 dark:to-slate-900"
+                      className="rounded-2xl border border-border bg-white p-4 dark:border-slate-800"
                     >
                       <div className="mb-3 flex items-start justify-between gap-2">
                         <p className="text-sm font-semibold text-slate-800 dark:text-white">
@@ -340,7 +338,7 @@ export default function SubscriberDetail() {
                       {u.limitValue != null && (
                         <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                           <div
-                            className={`h-full rounded-full bg-gradient-to-r ${bar} transition-all`}
+                            className={`h-full rounded-full ${bar} transition-all`}
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -353,7 +351,7 @@ export default function SubscriberDetail() {
           </section>
 
           {/* Plan / Invoices / History tabs */}
-          <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <section className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-2 sm:px-4 dark:border-slate-800">
               <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto p-2">
                 {(
@@ -378,7 +376,7 @@ export default function SubscriberDetail() {
                       onClick={() => setDetailPanel(tab.id)}
                       className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                         active
-                          ? "bg-[#4C78F5] text-white shadow-sm dark:bg-[#18B6B4] dark:text-slate-950"
+                          ? "bg-brand-500 text-white"
                           : "text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                       }`}
                     >
@@ -404,7 +402,7 @@ export default function SubscriberDetail() {
                   <button
                     type="button"
                     onClick={handleGenerateInvoice}
-                    className="rounded-xl bg-[#4C78F5]/10 px-3 py-1.5 text-xs font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5]/15 dark:text-indigo-300"
+                    className="rounded-xl bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-600 transition hover:bg-brand-100 dark:text-indigo-300"
                   >
                     Generate Invoice
                   </button>
@@ -475,7 +473,7 @@ export default function SubscriberDetail() {
                     <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 px-3.5 py-2.5 dark:border-slate-800">
                         <dt className="inline-flex items-center gap-2 text-sm text-slate-500">
-                          <FiCalendar size={14} className="text-[#18B6B4]" />
+                          <FiCalendar size={14} className="text-brand-500" />
                           Access start
                         </dt>
                         <dd className="text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -497,7 +495,7 @@ export default function SubscriberDetail() {
                       ) : (
                         <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 px-3.5 py-2.5 dark:border-slate-800">
                           <dt className="inline-flex items-center gap-2 text-sm text-slate-500">
-                            <FiCalendar size={14} className="text-[#18B6B4]" />
+                            <FiCalendar size={14} className="text-brand-500" />
                             Period end
                           </dt>
                           <dd className="text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -506,11 +504,11 @@ export default function SubscriberDetail() {
                         </div>
                       )}
                       {!trialAccess && subscription.trialEndsAt ? (
-                        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#18B6B4]/25 bg-[#18B6B4]/5 px-3.5 py-2.5 dark:border-[#18B6B4]/30 dark:bg-[#18B6B4]/10 sm:col-span-2">
-                          <dt className="text-sm text-[#4C78F5] dark:text-[#18B6B4]">
+                        <div className="flex items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-25 px-3.5 py-2.5  sm:col-span-2">
+                          <dt className="text-sm text-brand-600 dark:text-brand-500">
                             Trial ends
                           </dt>
-                          <dd className="text-sm font-semibold text-[#0B3A63] dark:text-slate-100">
+                          <dd className="text-sm font-semibold text-brand-800 dark:text-slate-100">
                             {new Date(subscription.trialEndsAt).toLocaleDateString()}
                           </dd>
                         </div>
@@ -521,11 +519,11 @@ export default function SubscriberDetail() {
                       noteInfo.plainNotes ||
                       noteInfo.details.length > 0) && (
                       <div className="flex gap-3 rounded-2xl border border-slate-100 bg-slate-50/60 p-4 dark:border-slate-800 dark:bg-slate-800/30">
-                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-[#18B6B4]/15 dark:text-[#18B6B4]">
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
                           <FiInfo size={15} />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#18B6B4]">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-500">
                             About this subscription
                           </p>
                           {noteInfo.summary ? (
@@ -567,14 +565,14 @@ export default function SubscriberDetail() {
 
               {detailPanel === "invoices" && (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
-                    <thead className="bg-slate-50/80 text-left text-[11px] font-bold uppercase tracking-wide text-slate-400 dark:bg-slate-800/50">
+                  <table className={`ds-table w-full ${SUBSCRIPTION_TABLE_TH}`}>
+                    <thead>
                       <tr>
-                        <th className="px-4 py-3 first:pl-0">Invoice</th>
-                        <th className="px-4 py-3">Amount</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3">Due</th>
-                        <th className="px-4 py-3 text-right last:pr-0">Action</th>
+                        <th>Invoice</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Due</th>
+                        <th className="text-right!">Action</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -582,27 +580,24 @@ export default function SubscriberDetail() {
                         <tr>
                           <td
                             colSpan={5}
-                            className="px-4 py-12 text-center text-slate-500"
+                            className="px-4 py-12 text-center text-sm text-text-secondary"
                           >
                             No invoices yet
                           </td>
                         </tr>
                       ) : (
                         subscription.invoices.map((inv) => (
-                          <tr
-                            key={inv.id}
-                            className="border-t border-slate-100 transition hover:bg-slate-50/70 dark:border-slate-800 dark:hover:bg-slate-800/30"
-                          >
-                            <td className="px-4 py-3.5 font-mono text-xs font-medium text-slate-700 first:pl-0 dark:text-slate-200">
+                          <tr key={inv.id}>
+                            <td className="font-mono text-xs font-semibold">
                               {inv.invoiceNumber}
                             </td>
-                            <td className="px-4 py-3.5 font-semibold">
+                            <td className="ds-table-amount">
                               {formatPrice(inv.amount)}
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td>
                               <StatusBadge status={inv.status} />
                             </td>
-                            <td className="px-4 py-3.5">
+                            <td>
                               <div>{new Date(inv.dueDate).toLocaleDateString()}</div>
                               {inv.paidAt ? (
                                 <div className="text-[11px] font-medium text-emerald-600">
@@ -610,12 +605,12 @@ export default function SubscriberDetail() {
                                 </div>
                               ) : null}
                             </td>
-                            <td className="px-4 py-3.5 text-right last:pr-0">
+                            <td className="text-right">
                               {canManageInvoices && inv.status === "PENDING" && (
                                 <button
                                   type="button"
                                   onClick={() => handleMarkPaid(inv.id)}
-                                  className="text-xs font-semibold text-emerald-600 hover:underline"
+                                  className="inline-flex h-8 items-center whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-600 hover:text-white"
                                 >
                                   Mark Paid
                                 </button>

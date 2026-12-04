@@ -2,7 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import StepTwo from "./StepTwo";
 import StepFive from "./StepFive";
-import { ChevronRight, ChevronLeft, ArrowLeft } from "lucide-react";
+import {
+  ChevronRight,
+  ChevronLeft,
+  ArrowLeft,
+  Check,
+  Search,
+  Building2,
+  X,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import {
   getLoanCriteriaFooterMessage,
@@ -418,105 +426,136 @@ export default function Main() {
       const showingTo = Math.min(page * pageSize, lenderTotal);
 
       return (
-        <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
-          <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
-            <div>
-              <h2 className="text-lg font-semibold">Select Lender</h2>
-              <p className="text-sm text-gray-500">
-                Choose a lender to assign loan products
-              </p>
+        <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500">
+                <Building2 size={20} />
+              </div>
+              <div>
+                <h2 className="text-base font-semibold text-text-primary">
+                  Select Lender
+                </h2>
+                <p className="text-[13px] text-text-secondary">
+                  Choose a lender to assign loan products
+                </p>
+              </div>
             </div>
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search lender..."
-              className="border rounded-lg px-3 py-2 text-sm w-56 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div className="group relative w-full sm:w-72">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500"
+              />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search lender by name or email…"
+                className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15"
+              />
+              {search ? (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition hover:bg-surface hover:text-text-primary"
+                >
+                  <X size={14} />
+                </button>
+              ) : null}
+            </div>
           </div>
 
           {selectedLender && form.lenderId ? (
-            <div className="mb-6 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl px-4 py-3 shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-semibold">
+            <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-25 px-4 py-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-semibold uppercase text-white">
                   {selectedLender.name.charAt(0)}
                 </div>
-                <div>
-                  <p className="text-sm font-semibold text-blue-700">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-brand-700">
                     {selectedLender.name}
                   </p>
-                  <p className="text-xs text-blue-500">{selectedLender.email}</p>
+                  <p className="truncate text-xs text-text-secondary">
+                    {selectedLender.email}
+                  </p>
                 </div>
               </div>
-              <span className="text-xs bg-blue-600 text-white px-2 py-1 rounded-full">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 text-[11px] font-semibold text-white">
+                <Check size={12} />
                 Selected
               </span>
             </div>
           ) : null}
 
           {loadingLenders && lenders.length === 0 ? (
-            <div className="py-14 text-center text-sm text-gray-400">
-              Loading lenders...
+            <div className="py-14 text-center text-sm text-text-secondary">
+              Loading lenders…
             </div>
           ) : lenders.length > 0 ? (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {lenders.map((lender) => {
                   const selected = form.lenderId === lender.id;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={lender.id}
                       onClick={() => selectLender(lender)}
-                      className={`relative cursor-pointer rounded-lg border px-3 py-2.5 transition-all
-                        ${
-                          selected
-                            ? "border-blue-500 bg-blue-50 shadow scale-[1.02]"
-                            : "border-gray-200 hover:border-blue-300 hover:bg-gray-50"
-                        }`}
+                      className={`relative flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition ${
+                        selected
+                          ? "border-brand-500 bg-brand-25 ring-2 ring-brand-500/15"
+                          : "border-border bg-white hover:border-brand-300 hover:bg-brand-25"
+                      }`}
                     >
-                      {selected && (
-                        <div className="absolute top-1 right-2 text-blue-600 text-[10px] font-bold">
-                          ✓
-                        </div>
-                      )}
-                      <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-white flex items-center justify-center text-[10px] font-semibold">
-                          {lender.name.charAt(0)}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-semibold truncate">
-                            {lender.name}
-                          </p>
-                          <p className="text-[10px] text-gray-500 truncate">
-                            {lender.email}
-                          </p>
-                        </div>
+                      <div
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold uppercase ${
+                          selected
+                            ? "bg-brand-500 text-white"
+                            : "bg-brand-50 text-brand-600"
+                        }`}
+                      >
+                        {lender.name.charAt(0)}
                       </div>
-                    </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13px] font-semibold text-text-primary">
+                          {lender.name}
+                        </p>
+                        <p className="truncate text-xs text-text-secondary">
+                          {lender.email}
+                        </p>
+                      </div>
+                      {selected ? (
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white">
+                          <Check size={12} />
+                        </span>
+                      ) : null}
+                    </button>
                   );
                 })}
               </div>
 
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-xs text-gray-500">
+              <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-[13px] text-text-secondary">
                   {loadingLenders
-                    ? "Loading..."
+                    ? "Loading…"
                     : `Showing ${showingFrom}–${showingTo} of ${lenderTotal}`}
                 </p>
                 {lenderTotalPages > 1 ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page === 1 || loadingLenders}
-                      className="px-2 py-1 border rounded text-xs disabled:opacity-40"
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-primary transition hover:bg-surface disabled:opacity-40"
                     >
+                      <ChevronLeft size={14} />
                       Prev
                     </button>
                     {getPageNumbers().map((p, index) =>
                       p === "ellipsis" ? (
                         <span
                           key={`ellipsis-${index}`}
-                          className="px-1 text-xs text-gray-400"
+                          className="px-1 text-xs text-text-secondary"
                         >
                           …
                         </span>
@@ -526,8 +565,10 @@ export default function Main() {
                           type="button"
                           onClick={() => setPage(p)}
                           disabled={loadingLenders}
-                          className={`px-2 py-1 text-xs rounded ${
-                            page === p ? "bg-black text-white" : "border"
+                          className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-semibold transition ${
+                            page === p
+                              ? "bg-brand-500 text-white"
+                              : "border border-border bg-white text-text-primary hover:bg-surface"
                           }`}
                         >
                           {p}
@@ -540,9 +581,10 @@ export default function Main() {
                         setPage((p) => Math.min(lenderTotalPages, p + 1))
                       }
                       disabled={page === lenderTotalPages || loadingLenders}
-                      className="px-2 py-1 border rounded text-xs disabled:opacity-40"
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-primary transition hover:bg-surface disabled:opacity-40"
                     >
                       Next
+                      <ChevronRight size={14} />
                     </button>
                   </div>
                 ) : null}
@@ -550,10 +592,10 @@ export default function Main() {
             </>
           ) : (
             <div className="flex flex-col items-center justify-center py-14 text-center">
-              <p className="text-sm font-semibold text-gray-700">
+              <p className="text-sm font-semibold text-text-primary">
                 No lenders found
               </p>
-              <p className="text-xs text-gray-500 mt-1 max-w-xs">
+              <p className="mt-1 max-w-xs text-xs text-text-secondary">
                 {debouncedSearch
                   ? `No lenders match “${debouncedSearch}”.`
                   : "We couldn’t find any lenders."}
@@ -587,6 +629,7 @@ export default function Main() {
 
     if (step === loanCriteriaStepIndex) {
       return (
+        <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
         <StepFive
           key={`criteria-${form.loanPrograms.join("-")}`}
           authMode="admin"
@@ -615,6 +658,7 @@ export default function Main() {
             setForm((p) => ({ ...p, equipmentFinance: val }))
           }
         />
+        </div>
       );
     }
 
@@ -637,78 +681,82 @@ export default function Main() {
     (step === loanCriteriaStepIndex &&
       (hasStep5Errors || footerValidationMessage !== null));
 
+  const stepSubtitle = [
+    "Pick the lender you want to assign products to",
+    "Choose the loan program to configure",
+    "Define criteria, property and business types",
+  ];
+
   return (
-    <div className="mx-auto max-w-6xl space-y-4 bg-transparent pb-4">
-      <div className="sticky top-16 z-40 rounded-xl border border-slate-200 bg-white/95 px-6 py-4 shadow-sm backdrop-blur lg:top-[4.75rem]">
-        <div className="flex items-center justify-between gap-3">
+    <div className="w-full space-y-4 bg-transparent pb-4">
+      <div className="rounded-2xl border border-border bg-white">
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => navigate("/all-lenders-Organization")}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition hover:bg-gray-100"
+              aria-label="Back to lenders"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-white text-text-secondary transition hover:bg-surface hover:text-brand-500"
             >
               <ArrowLeft size={18} />
             </button>
             <div className="min-w-0">
-              {selectedProducts[0]?.name && step > 0 ? (
-                <>
-                  <h1 className="truncate text-lg font-semibold leading-tight">
-                    {selectedProducts[0].name}
-                  </h1>
-                  <p className="truncate text-xs text-gray-500">
-                    {steps[step]} · Step {step + 1} of {steps.length}
-                    {selectedLenderInfo?.name
-                      ? ` · ${selectedLenderInfo.name}`
-                      : ""}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h1 className="text-lg font-semibold leading-tight">
-                    {steps[step]}
-                  </h1>
-                  <p className="text-xs text-gray-500">
-                    Step {step + 1} of {steps.length}
-                    {selectedLenderInfo?.name && step > 0
-                      ? ` · ${selectedLenderInfo.name}`
-                      : ""}
-                  </p>
-                </>
-              )}
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand-500">
+                Assign Products
+              </p>
+              <h1 className="truncate text-lg font-semibold leading-tight text-text-primary">
+                {selectedProducts[0]?.name && step > 0
+                  ? selectedProducts[0].name
+                  : steps[step]}
+              </h1>
+              <p className="truncate text-[13px] text-text-secondary">
+                {stepSubtitle[step]}
+                {selectedLenderInfo?.name && step > 0
+                  ? ` · ${selectedLenderInfo.name}`
+                  : ""}
+              </p>
             </div>
           </div>
+          <span className="hidden shrink-0 rounded-full border border-brand-100 bg-brand-25 px-3 py-1 text-xs font-semibold text-brand-700 sm:inline-flex">
+            Step {step + 1} of {steps.length}
+          </span>
         </div>
 
-        <div className="mt-4 h-[3px] w-full overflow-hidden rounded-full bg-gray-100">
-          <div
-            className="h-full bg-[#102B40] transition-all duration-300"
-            style={{ width: `${((step + 1) / steps.length) * 100}%` }}
-          />
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="flex items-center border-t border-border px-5 py-3.5">
           {steps.map((label, i) => {
             const isActive = step === i;
             const isCompleted = step > i;
-
             return (
-              <div key={label} className="flex items-center gap-2">
-                <div
-                  className={`flex items-center gap-1 rounded-full px-4 py-1.5 text-xs font-medium transition-all duration-200 ${
-                    isActive
-                      ? "bg-[#102B40] text-white shadow"
-                      : isCompleted
-                        ? "bg-green-500 text-white"
-                        : "bg-gray-100 text-gray-400"
-                  }`}
-                >
-                  {isCompleted ? "✓" : i + 1}
-                  <span className="ml-1">{label}</span>
+              <div
+                key={label}
+                className={`flex items-center ${i < steps.length - 1 ? "flex-1" : ""}`}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
+                      isActive
+                        ? "bg-brand-500 text-white ring-4 ring-brand-500/15"
+                        : isCompleted
+                          ? "bg-brand-500 text-white"
+                          : "bg-slate-100 text-text-secondary"
+                    }`}
+                  >
+                    {isCompleted ? <Check size={14} /> : i + 1}
+                  </span>
+                  <span
+                    className={`hidden whitespace-nowrap text-[13px] font-semibold sm:inline ${
+                      isActive || isCompleted
+                        ? "text-text-primary"
+                        : "text-text-secondary"
+                    }`}
+                  >
+                    {label}
+                  </span>
                 </div>
                 {i < steps.length - 1 && (
                   <div
-                    className={`h-[2px] w-6 transition-all ${
-                      step > i ? "bg-green-400" : "bg-gray-300"
+                    className={`mx-3 h-0.5 flex-1 rounded-full transition-colors ${
+                      step > i ? "bg-brand-500" : "bg-slate-200"
                     }`}
                   />
                 )}
@@ -718,16 +766,17 @@ export default function Main() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
-        {getStepContent()}
-      </div>
+      {getStepContent()}
 
-      <div className="rounded-xl border border-slate-200 bg-white px-6 py-4">
+      <div className="sticky bottom-3 z-30 rounded-2xl border border-border bg-white/95 px-5 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3">
-          <div className="text-xs text-gray-500">
-            Step <span className="font-semibold text-gray-700">{step + 1}</span>{" "}
+          <div className="text-[13px] text-text-secondary">
+            Step{" "}
+            <span className="font-semibold text-text-primary">{step + 1}</span>{" "}
             of{" "}
-            <span className="font-semibold text-gray-700">{steps.length}</span>
+            <span className="font-semibold text-text-primary">
+              {steps.length}
+            </span>
             {isLastStep && footerValidationMessage && (
               <p className="mt-1 max-w-xl text-sm text-red-600">
                 {footerValidationMessage}
@@ -735,12 +784,12 @@ export default function Main() {
             )}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               disabled={step === 0 || submitting}
               onClick={() => setStep((p) => p - 1)}
-              className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm transition hover:bg-gray-50 disabled:opacity-40"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-white px-4 text-sm font-semibold text-text-primary transition hover:bg-surface disabled:opacity-40"
             >
               <ChevronLeft size={16} />
               Previous
@@ -750,7 +799,7 @@ export default function Main() {
               type="button"
               onClick={handleNext}
               disabled={nextDisabled}
-              className="flex items-center gap-2 rounded-lg bg-[#102B40] px-6 py-2 text-sm font-medium text-white shadow transition hover:bg-[#163a54] disabled:opacity-40"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-500 px-5 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:bg-brand-500/40"
             >
               {isLastStep
                 ? submitting

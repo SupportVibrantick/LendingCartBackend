@@ -7,13 +7,16 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { MdDelete } from "react-icons/md";
-import { TiPlus } from "react-icons/ti";
 import Swal from "sweetalert2";
 import {
   Users,
   UserCheck,
   Activity,
   Search,
+  SearchX,
+  Loader2,
+  UserRound,
+  Briefcase,
   RefreshCw,
   X,
   Filter,
@@ -21,6 +24,9 @@ import {
   RefreshCcw,
   Eye,
   Pencil,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import toast from "react-hot-toast";
 import PageMeta from "../../components/common/PageMeta";
@@ -103,36 +109,66 @@ function formatSourceLabel(source: string) {
   }
 }
 
-function statusClass(status: LeadStatus) {
+function statusTone(status: LeadStatus) {
   switch (status) {
     case "NEW":
-      return "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-500/10 dark:text-blue-300 dark:border-blue-500/30";
+      return "bg-sky-50 text-sky-700 ring-sky-200";
     case "CONTACTED":
-      return "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30";
+      return "bg-amber-50 text-amber-700 ring-amber-200";
     case "QUALIFIED":
-      return "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30";
+      return "bg-emerald-50 text-emerald-700 ring-emerald-200";
     case "CONVERTED":
-      return "bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-500/10 dark:text-purple-300 dark:border-purple-500/30";
+      return "bg-violet-50 text-violet-700 ring-violet-200";
     case "NOT_INTERESTED":
-      return "bg-red-100 text-red-800 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30";
+      return "bg-rose-50 text-rose-700 ring-rose-200";
     default:
-      return "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-500/10 dark:text-slate-300 dark:border-slate-500/30";
+      return "bg-slate-100 text-slate-600 ring-slate-200";
   }
 }
 
-function ghlStatusClass(status?: GhlSyncStatus | null) {
+function ghlTone(status?: GhlSyncStatus | null) {
   switch (status) {
     case "SYNCED":
-      return "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30";
+      return "bg-emerald-50 text-emerald-700 ring-emerald-200";
     case "PENDING":
-      return "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/30";
+      return "bg-amber-50 text-amber-700 ring-amber-200";
     case "FAILED":
-      return "bg-red-100 text-red-800 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30";
+      return "bg-rose-50 text-rose-700 ring-rose-200";
     case "SKIPPED":
-      return "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-500/10 dark:text-slate-300 dark:border-slate-500/30";
+      return "bg-slate-100 text-slate-600 ring-slate-200";
     default:
-      return "bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/30";
+      return "bg-slate-100 text-slate-500 ring-slate-200";
   }
+}
+
+function nameInitials(name: string) {
+  const cleaned = name.trim();
+  if (!cleaned || cleaned === "N/A") return "?";
+  return cleaned
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("");
+}
+
+function formatDateLong(value?: string) {
+  if (!value) return "Not available";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "Not available";
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function buildPageList(current: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set<number>([1, total, current - 1, current, current + 1]);
+  const sorted = [...pages].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const out: (number | "…")[] = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1] > 1) out.push("…");
+    out.push(n);
+  });
+  return out;
 }
 
 function getAuthHeaders(): Record<string, string> {
@@ -156,19 +192,19 @@ function SelectField({
 }) {
   return (
     <label className="flex min-w-[160px] flex-1 flex-col gap-1.5">
-      <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <span className="text-[13px] font-semibold text-text-primary dark:text-slate-200">
         {label}
       </span>
       <div className="relative">
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-sm text-slate-900 transition focus:border-[#4C78F5] focus:outline-none focus:ring-2 focus:ring-[#4C78F5]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+          className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-border bg-white pl-3 pr-9 text-sm text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
         >
           {children}
         </select>
         <svg
-          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -713,16 +749,7 @@ export default function AllLeads() {
     fetchLeads(page);
   }
 
-  const pageNumbers = useMemo(() => {
-    const maxButtons = 5;
-    if (totalPages <= maxButtons) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    }
-    let start = Math.max(1, currentPage - 2);
-    let end = Math.min(totalPages, start + maxButtons - 1);
-    start = Math.max(1, end - maxButtons + 1);
-    return Array.from({ length: end - start + 1 }, (_, i) => start + i);
-  }, [currentPage, totalPages]);
+
 
   const activeMenuLead = useMemo(
     () => leads.find((lead) => lead.id === openMenuId) || null,
@@ -730,322 +757,326 @@ export default function AllLeads() {
   );
 
   const inputClass =
-    "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500";
+    "h-10 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:bg-surface disabled:text-text-secondary dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500";
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-6">
+    <div className="w-full max-w-full space-y-4 overflow-hidden text-text-primary dark:text-slate-100">
       <PageMeta
         title="Contacts"
         description="Manage landing contacts, follow-ups, and GHL sync"
       />
 
-      <div className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] p-6 text-white shadow-lg dark:border-slate-800">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-medium text-white/80">CRM</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-              Contacts
-            </h1>
-            <p className="mt-1 max-w-xl text-sm text-white/75">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+            <Users className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="ds-page-title !text-[22px]">Contacts</h1>
+            <p className="ds-page-subtitle">
               Create, edit, and sync landing contacts with GoHighLevel.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={openAdd}
-            className="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] shadow-sm transition hover:bg-slate-50"
-          >
-            <TiPlus className="mr-1.5 text-lg" />
-            Add Contact
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={openAdd}
+          className="ds-btn-primary h-9 shrink-0 px-3.5 text-xs"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          Add Contact
+        </button>
       </div>
 
-      <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
         {[
-            {
-            label: "Total Contacts",
-            value: stats.totalLeads,
-            icon: Users,
-            color: "bg-indigo-600",
-          },
-          {
-            label: "Converted",
-            value: stats.convertedLeads,
-            icon: UserCheck,
-            color: "bg-purple-600",
-          },
-          {
-            label: "New",
-            value: stats.newLeads,
-            icon: Activity,
-            color: "bg-emerald-600",
-          },
+          { label: "Total contacts", value: stats.totalLeads, icon: Users, tone: "bg-brand-50 text-brand-600" },
+          { label: "Converted", value: stats.convertedLeads, icon: UserCheck, tone: "bg-violet-50 text-violet-600" },
+          { label: "New", value: stats.newLeads, icon: Activity, tone: "bg-emerald-50 text-emerald-600" },
         ].map((card) => (
           <div
             key={card.label}
-            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-xl border border-border bg-white px-3.5 py-3 dark:border-slate-700 dark:bg-slate-900"
           >
-            <div>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {card.label}
-              </p>
-              <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-white">
-                {card.value}
-              </p>
-            </div>
-            <div
-              className={`flex h-10 w-10 items-center justify-center rounded-full text-white ${card.color}`}
-            >
-              <card.icon className="h-5 w-5" />
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                  {card.label}
+                </p>
+                <p className="mt-1 truncate text-xl font-bold tabular-nums leading-none text-text-primary dark:text-white">
+                  {card.value}
+                </p>
+              </div>
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${card.tone}`}>
+                <card.icon className="h-3.5 w-3.5" />
+              </span>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200">
-          <Filter className="h-4 w-4 text-[#4C78F5]" />
-          Filters
-          {hasActiveFilters && (
-            <span className="rounded-full bg-[#4C78F5]/10 px-2 py-0.5 text-xs font-semibold text-[#4C78F5]">
-              Active
+      <div className="rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 dark:border-slate-800 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-2">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+              <Filter className="h-4 w-4" />
             </span>
-          )}
-        </div>
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-text-primary dark:text-white">Filters</h2>
+              <p className="text-xs text-text-secondary">
+                {hasActiveFilters ? "Filters are active" : "Showing all contacts"}
+              </p>
+            </div>
+            {hasActiveFilters && (
+              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-600">
+                Active
+              </span>
+            )}
+          </div>
 
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-          <SelectField
-            label="Source"
-            value={source}
-            onChange={(v) => setSource(v as SourceFilter)}
-          >
-            <option value="">All sources</option>
-            <option value="loan-ai-book-demo">Loan AI Book Demo</option>
-            <option value="commerciallendingmastery">
-              Commercial Lending Mastery
-            </option>
-            <option value="clmlandingpage">CLM Landing Page</option>
-            <option value="Admin">Admin</option>
-          </SelectField>
-
-          <SelectField
-            label="Status"
-            value={statusFilter}
-            onChange={(v) => setStatusFilter(v as "" | LeadStatus)}
-          >
-            <option value="">All statuses</option>
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s} value={s}>
-                {s.replace(/_/g, " ")}
+          <div className="flex flex-col gap-2.5 md:flex-row md:flex-wrap md:items-end lg:justify-end">
+            <SelectField
+              label="Source"
+              value={source}
+              onChange={(v) => setSource(v as SourceFilter)}
+            >
+              <option value="">All sources</option>
+              <option value="loan-ai-book-demo">Loan AI Book Demo</option>
+              <option value="commerciallendingmastery">
+                Commercial Lending Mastery
               </option>
-            ))}
-          </SelectField>
+              <option value="clmlandingpage">CLM Landing Page</option>
+              <option value="Admin">Admin</option>
+            </SelectField>
 
-          <SelectField
-            label="GHL Sync"
-            value={ghlFilter}
-            onChange={(v) => setGhlFilter(v as "" | GhlSyncStatus)}
-          >
-            <option value="">All GHL</option>
-            {GHL_OPTIONS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </SelectField>
+            <SelectField
+              label="Status"
+              value={statusFilter}
+              onChange={(v) => setStatusFilter(v as "" | LeadStatus)}
+            >
+              <option value="">All statuses</option>
+              {STATUS_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {s.replace(/_/g, " ")}
+                </option>
+              ))}
+            </SelectField>
 
-          <label className="flex min-w-[220px] flex-[1.4] flex-col gap-1.5">
-            <span className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-              Search
-            </span>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Name, email, phone, company, plan…"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#4C78F5] focus:outline-none focus:ring-2 focus:ring-[#4C78F5]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-              />
-              {query && (
+            <SelectField
+              label="GHL Sync"
+              value={ghlFilter}
+              onChange={(v) => setGhlFilter(v as "" | GhlSyncStatus)}
+            >
+              <option value="">All GHL</option>
+              {GHL_OPTIONS.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </SelectField>
+
+            <label className="flex min-w-[220px] flex-1 flex-col gap-1.5 md:max-w-xs">
+              <span className="text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                Search
+              </span>
+              <div className="group relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Name, email, phone, company, plan…"
+                  className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-text-secondary hover:bg-surface hover:text-text-primary"
+                    aria-label="Clear search"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </label>
+
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={() => fetchLeads(currentPage)}
+                disabled={loading}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-white px-3 text-sm font-medium text-text-secondary transition hover:bg-surface disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950"
+              >
+                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+              {hasActiveFilters && (
                 <button
                   type="button"
-                  onClick={() => setQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700"
+                  onClick={clearFilters}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-white px-3 text-sm font-medium text-text-secondary transition hover:bg-surface dark:border-slate-700 dark:bg-slate-950"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4 w-4" />
+                  Clear
                 </button>
               )}
             </div>
-          </label>
-
-          <div className="flex gap-2 pb-0.5">
-            <button
-              type="button"
-              onClick={() => fetchLeads(currentPage)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              <RefreshCw className="h-4 w-4" />
-              Refresh
-            </button>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-              >
-                <X className="h-4 w-4" />
-                Clear
-              </button>
-            )}
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Showing{" "}
-            <span className="font-semibold text-slate-800 dark:text-slate-100">
-              {leads.length}
-            </span>{" "}
-            of{" "}
-            <span className="font-semibold text-slate-800 dark:text-slate-100">
-              {total}
-            </span>{" "}
-            contacts
+      <div className="max-w-full overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-col gap-2 border-b border-border px-4 py-3.5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <p className="flex items-center gap-2 text-[13px] text-text-secondary">
+            {loading ? <Loader2 size={14} className="animate-spin text-brand-500" /> : null}
+            <span>
+              Showing{" "}
+              <span className="font-semibold text-text-primary dark:text-white">{leads.length}</span>{" "}
+              of <span className="font-semibold text-text-primary dark:text-white">{total}</span>{" "}
+              contact{total === 1 ? "" : "s"}
+              {debouncedQuery ? (
+                <>
+                  {" "}matching{" "}
+                  <span className="font-semibold text-text-primary">“{debouncedQuery}”</span>
+                </>
+              ) : null}
+            </span>
+          </p>
+          <p className="text-xs tabular-nums text-text-secondary/80">
+            Page {currentPage} of {totalPages}
           </p>
         </div>
 
-        {loading ? (
-          <div className="flex flex-col items-center justify-center space-y-4 py-20">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#4C78F5] border-t-transparent" />
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
-              Loading contacts…
-            </p>
+        {loading && leads.length === 0 ? (
+          <div className="overflow-hidden">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex animate-pulse items-center gap-4 border-b border-border px-5 py-4 last:border-b-0"
+              >
+                <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-800" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-1/3 rounded bg-slate-100 dark:bg-slate-800" />
+                  <div className="h-3 w-1/4 rounded bg-slate-100 dark:bg-slate-800" />
+                </div>
+                <div className="hidden h-5 w-20 rounded-full bg-slate-100 dark:bg-slate-800 md:block" />
+                <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
+              </div>
+            ))}
           </div>
         ) : leads.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-[#4C78F5] dark:bg-blue-900/30 dark:text-blue-300">
-              <Search size={26} />
+          <div className="px-6 py-14 text-center">
+            <div className="mx-auto flex max-w-sm flex-col items-center">
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800">
+                {hasActiveFilters ? <SearchX className="h-5 w-5" /> : <Users className="h-5 w-5" />}
+              </div>
+              <h3 className="text-sm font-semibold text-text-primary dark:text-slate-100">
+                No contacts found
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+                {hasActiveFilters
+                  ? "Try clearing filters or adjusting your search."
+                  : "New Book Demo and landing contacts will appear here."}
+              </p>
+              {hasActiveFilters ? (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="ds-btn-primary mt-4 h-9 rounded-lg px-4 text-sm"
+                >
+                  Clear filters
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={openAdd}
+                  className="ds-btn-primary mt-4 h-9 rounded-lg px-4 text-sm"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Contact
+                </button>
+              )}
             </div>
-            <h3 className="text-base font-semibold text-slate-800 dark:text-white">
-              No contacts found
-            </h3>
-            <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-slate-400">
-              {hasActiveFilters
-                ? "Try clearing filters or adjusting your search."
-                : "New Book Demo and landing contacts will appear here."}
-            </p>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="mt-4 rounded-xl bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white"
-              >
-                Clear filters
-              </button>
-            )}
           </div>
         ) : (
           <>
-            <div className="w-full overflow-hidden">
-              <table className="w-full table-fixed text-sm">
+            <div className={`overflow-x-auto transition-opacity ${loading ? "opacity-60" : "opacity-100"}`}>
+              <table className="ds-table w-full table-fixed [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700! [&_th]:whitespace-nowrap">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-400">
-                    <th className="w-[28%] px-3 py-3 sm:px-4">Lead</th>
-                    <th className="hidden w-[12%] px-3 py-3 md:table-cell sm:px-4">
-                      Phone
-                    </th>
-                    <th className="hidden w-[12%] px-3 py-3 lg:table-cell sm:px-4">
-                      Plan
-                    </th>
-                    <th className="hidden w-[16%] px-3 py-3 xl:table-cell sm:px-4">
-                      Source
-                    </th>
-                    <th className="w-[14%] px-3 py-3 sm:px-4">Status</th>
-                    <th className="w-[12%] px-3 py-3 sm:px-4">GHL</th>
-                    <th className="hidden w-[10%] px-3 py-3 lg:table-cell sm:px-4">
-                      Created
-                    </th>
-                    <th className="w-[8%] px-3 py-3 text-right sm:px-4">
-                      Actions
-                    </th>
+                  <tr>
+                    <th className="w-[20%]">Lead</th>
+                    <th className="hidden md:table-cell w-[14%]">Phone</th>
+                    <th className="hidden lg:table-cell w-[13%]">Plan</th>
+                    <th className="hidden xl:table-cell w-[16%]">Source</th>
+                    <th className="w-[13%]">Status</th>
+                    <th className="w-[11%]">GHL</th>
+                    <th className="hidden lg:table-cell w-[8%]">Created</th>
+                    <th className="w-[7vw] min-w-[56px] text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody>
                   {leads.map((l) => {
-                    const name =
-                      [l.firstName, l.lastName].filter(Boolean).join(" ") ||
-                      "—";
-                    const plan =
-                      l.interestedPlanName || l.interestedPlanCode || "—";
-
+                    const name = [l.firstName, l.lastName].filter(Boolean).join(" ").trim();
+                    const displayName = name || "Unnamed lead";
+                    const plan = l.interestedPlanName || l.interestedPlanCode;
+                    const isSyncable =
+                      l.leadType === "LOAN_AI_BOOK_DEMO" || l.leadType === "ADMIN_MANUAL";
                     return (
                       <tr
                         key={l.id}
-                        className="align-middle hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                        onClick={() => openEditor(l, "view")}
+                        className="cursor-pointer"
                       >
-                        <td className="px-3 py-3 sm:px-4">
-                          <div className="min-w-0">
-                            <p
-                              className="truncate font-medium text-slate-900 dark:text-slate-100"
-                              title={name}
-                            >
-                              {name}
-                            </p>
-                            <p
-                              className="truncate text-xs text-slate-500 dark:text-slate-400"
-                              title={l.email}
-                            >
-                              {l.email}
-                            </p>
-                            {(l.company || l.message) && (
-                              <p
-                                className="mt-0.5 truncate text-xs text-slate-400 dark:text-slate-500 lg:hidden"
-                                title={
-                                  [l.company, l.message]
-                                    .filter(Boolean)
-                                    .join(" · ") || undefined
-                                }
-                              >
-                                {[l.company, plan !== "—" ? plan : null]
-                                  .filter(Boolean)
-                                  .join(" · ")}
+                        <td>
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold uppercase text-brand-600">
+                              {nameInitials(name)}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="ds-table-title" title={name || l.email}>
+                                {displayName}
                               </p>
-                            )}
+                              <p className="ds-table-meta" title={l.email}>
+                                {l.email}
+                              </p>
+                            </div>
                           </div>
                         </td>
-                        <td
-                          className="hidden truncate px-3 py-3 text-slate-600 md:table-cell dark:text-slate-300 sm:px-4"
-                          title={l.phone || undefined}
-                        >
-                          {l.phone ? formatPhoneInput(l.phone) : "—"}
+                        <td className="hidden md:table-cell">
+                          {l.phone ? (
+                            <span className="text-[13px] tabular-nums text-text-secondary">
+                              {formatPhoneInput(l.phone)}
+                            </span>
+                          ) : (
+                            <span className="text-xs italic text-text-secondary/70">No phone added</span>
+                          )}
                         </td>
-                        <td
-                          className="hidden truncate px-3 py-3 text-slate-600 lg:table-cell dark:text-slate-300 sm:px-4"
-                          title={plan !== "—" ? plan : undefined}
-                        >
-                          {plan}
+                        <td className="hidden lg:table-cell">
+                          {plan ? (
+                            <span
+                              className="inline-flex max-w-full truncate rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                              title={plan}
+                            >
+                              {plan}
+                            </span>
+                          ) : (
+                            <span className="text-xs italic text-text-secondary/70">No plan selected</span>
+                          )}
                         </td>
-                        <td
-                          className="hidden truncate px-3 py-3 text-slate-600 xl:table-cell dark:text-slate-300 sm:px-4"
-                          title={formatSourceLabel(l.source)}
-                        >
-                          {formatSourceLabel(l.source)}
+                        <td className="hidden xl:table-cell">
+                          <span className="inline-flex max-w-full truncate rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-medium text-brand-700">
+                            {formatSourceLabel(l.source)}
+                          </span>
                         </td>
-                        <td className="px-3 py-3 sm:px-4">
+                        <td onClick={(e) => e.stopPropagation()}>
                           <select
                             value={l.status}
                             disabled={rowLoadingId === l.id}
                             onChange={(e) =>
-                              changeStatus(
-                                l.id,
-                                e.target.value as LeadStatus,
-                                l.leadType,
-                              )
+                              changeStatus(l.id, e.target.value as LeadStatus, l.leadType)
                             }
-                            className={`max-w-full rounded-full border px-2 py-1 text-[11px] font-medium sm:text-xs ${statusClass(l.status)}`}
+                            className={`h-8 max-w-full cursor-pointer appearance-none rounded-full px-2.5 text-[11px] font-semibold ring-1 ring-inset outline-none transition disabled:cursor-not-allowed disabled:opacity-60 ${statusTone(l.status)}`}
+                            title="Change lead status"
                           >
                             {STATUS_OPTIONS.map((s) => (
                               <option key={s} value={s}>
@@ -1054,25 +1085,22 @@ export default function AllLeads() {
                             ))}
                           </select>
                         </td>
-                        <td className="px-3 py-3 sm:px-4">
-                          {l.leadType === "LOAN_AI_BOOK_DEMO" ||
-                          l.leadType === "ADMIN_MANUAL" ? (
+                        <td>
+                          {isSyncable ? (
                             <span
-                              className={`inline-flex max-w-full truncate rounded-full border px-2 py-1 text-[11px] font-medium sm:text-xs ${ghlStatusClass(l.ghlSyncStatus)}`}
+                              className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ${ghlTone(l.ghlSyncStatus)}`}
                               title={l.ghlLastError || undefined}
                             >
-                              {l.ghlSyncStatus || "—"}
+                              {l.ghlSyncStatus || "Pending"}
                             </span>
                           ) : (
-                            <span className="text-slate-400">—</span>
+                            <span className="text-xs italic text-text-secondary/70">Not applicable</span>
                           )}
                         </td>
-                        <td className="hidden truncate px-3 py-3 text-slate-500 lg:table-cell dark:text-slate-400 sm:px-4">
-                          {l.createdAt
-                            ? new Date(l.createdAt).toLocaleDateString()
-                            : "—"}
+                        <td className="ds-table-muted hidden whitespace-nowrap lg:table-cell">
+                          {formatDateLong(l.createdAt)}
                         </td>
-                        <td className="px-3 py-3 text-right sm:px-4">
+                        <td className="whitespace-nowrap text-right" onClick={(e) => e.stopPropagation()}>
                           <button
                             type="button"
                             data-lead-menu-trigger="true"
@@ -1083,7 +1111,11 @@ export default function AllLeads() {
                               e.stopPropagation();
                               openRowMenu(l.id, e.currentTarget);
                             }}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 disabled:opacity-50 dark:hover:bg-slate-800"
+                            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition disabled:opacity-50 ${
+                              openMenuId === l.id
+                                ? "border-brand-200 bg-brand-25 text-brand-600"
+                                : "border-transparent text-slate-400 hover:bg-surface hover:text-text-primary"
+                            }`}
                           >
                             <MoreVertical size={16} />
                           </button>
@@ -1105,7 +1137,7 @@ export default function AllLeads() {
                     left: menuPos.left,
                     width: MENU_WIDTH,
                   }}
-                  className="z-[9999] overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+                  className="z-[9999] overflow-hidden rounded-xl border border-border bg-white py-1 dark:border-slate-700 dark:bg-slate-900"
                   onMouseDown={(e) => e.stopPropagation()}
                 >
                   <button
@@ -1114,9 +1146,9 @@ export default function AllLeads() {
                       setOpenMenuId(null);
                       openEditor(activeMenuLead, "view");
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-text-primary transition hover:bg-brand-50 hover:text-brand-600"
                   >
-                    <Eye size={14} />
+                    <Eye size={14} className="text-brand-500" />
                     View
                   </button>
                   <button
@@ -1125,9 +1157,9 @@ export default function AllLeads() {
                       setOpenMenuId(null);
                       openEditor(activeMenuLead, "edit");
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-text-primary transition hover:bg-brand-50 hover:text-brand-600"
                   >
-                    <Pencil size={14} />
+                    <Pencil size={14} className="text-brand-500" />
                     Edit
                   </button>
                   {(activeMenuLead.leadType === "LOAN_AI_BOOK_DEMO" ||
@@ -1139,14 +1171,15 @@ export default function AllLeads() {
                         setOpenMenuId(null);
                         retryGhlSync(activeMenuLead.id, activeMenuLead.leadType);
                       }}
-                      className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-[#4C78F5] hover:bg-slate-50 disabled:opacity-50 dark:text-blue-300 dark:hover:bg-slate-800"
+                      className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-brand-600 transition hover:bg-brand-50 disabled:opacity-50"
                     >
-                      <RefreshCcw size={14} />
+                      <RefreshCcw size={14} className="text-brand-500" />
                       {activeMenuLead.ghlSyncStatus === "SYNCED"
                         ? "Re-sync GHL"
                         : "Sync GHL"}
                     </button>
                   )}
+                  <div className="my-1 border-t border-border dark:border-slate-800" />
                   <button
                     type="button"
                     disabled={rowLoadingId === activeMenuLead.id}
@@ -1154,7 +1187,7 @@ export default function AllLeads() {
                       setOpenMenuId(null);
                       deleteLead(activeMenuLead.id, activeMenuLead.leadType);
                     }}
-                    className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 disabled:opacity-50 dark:text-red-400 dark:hover:bg-red-500/10"
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:hover:bg-red-950/40"
                   >
                     <MdDelete size={16} />
                     Delete
@@ -1164,44 +1197,53 @@ export default function AllLeads() {
               )}
 
             {totalPages > 1 && (
-              <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-                <p className="text-sm text-slate-500 dark:text-slate-400">
+              <div className="flex flex-col gap-3 border-t border-border px-4 py-3.5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <p className="text-xs text-text-secondary">
                   Page{" "}
-                  <span className="font-semibold text-slate-800 dark:text-slate-100">
+                  <span className="font-semibold text-text-primary dark:text-white">
                     {currentPage}
                   </span>{" "}
                   of {totalPages}
                 </p>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1">
                   <button
                     type="button"
                     disabled={currentPage === 1 || loading}
                     onClick={() => gotoPage(currentPage - 1)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-secondary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
                   >
+                    <ChevronLeft className="h-3.5 w-3.5" />
                     Prev
                   </button>
-                  {pageNumbers.map((page) => (
-                    <button
-                      key={page}
-                      type="button"
-                      onClick={() => gotoPage(page)}
-                      className={`rounded-lg border px-3 py-1.5 text-sm ${
-                        currentPage === page
-                          ? "border-[#4C78F5] bg-[#4C78F5] text-white"
-                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
+                  {buildPageList(currentPage, totalPages).map((item, idx) =>
+                    item === "…" ? (
+                      <span key={`gap-${idx}`} className="px-1 text-xs text-text-secondary">
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => gotoPage(item)}
+                        disabled={loading}
+                        className={`h-8 min-w-8 rounded-lg border px-2 text-xs font-semibold tabular-nums transition disabled:opacity-60 ${
+                          currentPage === item
+                            ? "border-brand-500 bg-brand-500 text-white"
+                            : "border-border bg-white text-text-secondary hover:bg-surface dark:border-slate-700 dark:bg-slate-900"
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
                   <button
                     type="button"
                     disabled={currentPage === totalPages || loading}
                     onClick={() => gotoPage(currentPage + 1)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-secondary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
                   >
                     Next
+                    <ChevronRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -1221,13 +1263,13 @@ export default function AllLeads() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="create-contact-title"
-            className="flex w-full max-w-lg max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+            className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900"
           >
-            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-5 py-4 dark:border-slate-800">
               <div>
                 <h2
                   id="create-contact-title"
-                  className="text-lg font-semibold text-slate-900 dark:text-white"
+                  className="text-base font-semibold text-text-primary dark:text-white"
                 >
                   Create Contact
                 </h2>
@@ -1240,7 +1282,7 @@ export default function AllLeads() {
                 disabled={submitting}
                 onClick={() => setIsAddOpen(false)}
                 aria-label="Close"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-text-secondary transition hover:bg-surface hover:text-text-primary disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1253,7 +1295,7 @@ export default function AllLeads() {
               <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                       First name
                     </span>
                     <input
@@ -1267,7 +1309,7 @@ export default function AllLeads() {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                       Last name
                     </span>
                     <input
@@ -1282,7 +1324,7 @@ export default function AllLeads() {
                 </div>
 
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                  <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                     Email <span className="text-red-500">*</span>
                   </span>
                   <input
@@ -1299,7 +1341,7 @@ export default function AllLeads() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                       Phone
                     </span>
                     <input
@@ -1316,12 +1358,12 @@ export default function AllLeads() {
                       autoComplete="tel-national"
                       maxLength={12}
                     />
-                    <span className="mt-1 block text-xs text-slate-400">
+                    <span className="mt-1 block text-xs text-text-secondary">
                       Format: 999-999-9999
                     </span>
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                       Status
                     </span>
                     <select
@@ -1345,7 +1387,7 @@ export default function AllLeads() {
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="block sm:col-span-2">
-                    <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                       Source
                     </span>
                     <select
@@ -1370,7 +1412,7 @@ export default function AllLeads() {
                 {form.source === "loan-ai-book-demo" ? (
                   <>
                     <label className="block">
-                      <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                      <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                         Company
                       </span>
                       <input
@@ -1384,7 +1426,7 @@ export default function AllLeads() {
                     </label>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <label className="block">
-                        <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                        <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                           Plan code
                         </span>
                         <input
@@ -1400,7 +1442,7 @@ export default function AllLeads() {
                         />
                       </label>
                       <label className="block">
-                        <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                        <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                           Plan name
                         </span>
                         <input
@@ -1417,7 +1459,7 @@ export default function AllLeads() {
                       </label>
                     </div>
                     <label className="block">
-                      <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                      <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                         Message
                       </span>
                       <textarea
@@ -1433,9 +1475,9 @@ export default function AllLeads() {
                   </>
                 ) : (
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">
+                    <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
                       Campaign{" "}
-                      <span className="font-normal text-slate-400">
+                      <span className="font-normal text-text-secondary/70">
                         (optional)
                       </span>
                     </span>
@@ -1450,38 +1492,38 @@ export default function AllLeads() {
                   </label>
                 )}
 
-                <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-200">
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-3 text-[13px] font-medium text-text-primary dark:border-slate-700 dark:bg-slate-800/40">
                   <input
                     type="checkbox"
                     checked={form.syncGhl}
                     onChange={(e) =>
                       setForm({ ...form, syncGhl: e.target.checked })
                     }
-                    className="h-4 w-4 rounded border-slate-300"
+                    className="h-4 w-4 shrink-0 accent-[#4C78F5]"
                   />
                   Sync to GHL after create
                 </label>
 
                 {formError && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
                     {formError}
                   </div>
                 )}
               </div>
 
-              <div className="flex shrink-0 items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-700 dark:bg-slate-950/40">
+              <div className="flex shrink-0 items-center justify-end gap-3 border-t border-border bg-surface px-5 py-3.5 dark:border-slate-800 dark:bg-slate-800/40">
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => setIsAddOpen(false)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="h-10 rounded-xl border border-border bg-white px-4 text-sm font-medium text-text-secondary transition hover:bg-surface disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || !form.email.trim()}
-                  className="inline-flex min-w-[132px] items-center justify-center rounded-xl bg-[#4C78F5] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#1074cc] disabled:opacity-60"
+                  className="inline-flex h-10 min-w-[132px] items-center justify-center rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {submitting ? "Creating…" : "Create contact"}
                 </button>
@@ -1492,20 +1534,46 @@ export default function AllLeads() {
       )}
 
       {editorOpen && editingLead && (
-        <div className="fixed inset-0 z-[500000] flex items-center justify-center bg-black/40 px-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-700 dark:bg-slate-900 sm:p-6">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-                  {editorMode === "view" ? "View Contact" : "Edit Contact"}
-                </h2>
-                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                  {formatSourceLabel(editingLead.source)}
-                  {editingLead.leadType === "LOAN_AI_BOOK_DEMO" &&
-                    editingLead.ghlSyncStatus
-                    ? ` · GHL ${editingLead.ghlSyncStatus}`
-                    : ""}
-                </p>
+        <div
+          className="fixed inset-0 z-[500000] flex items-center justify-center bg-black/45 px-4 py-6 backdrop-blur-sm"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setEditorOpen(false);
+              setEditingLead(null);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="editor-contact-title"
+            className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900"
+          >
+            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-5 py-4 dark:border-slate-800">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold uppercase text-white">
+                  {nameInitials(
+                    [editingLead.firstName, editingLead.lastName].filter(Boolean).join(" "),
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <h2
+                    id="editor-contact-title"
+                    className="truncate text-base font-semibold text-text-primary dark:text-white"
+                  >
+                    {editorMode === "view" ? "View Contact" : "Edit Contact"}
+                  </h2>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-text-secondary">
+                    {formatSourceLabel(editingLead.source)}
+                    {editingLead.ghlSyncStatus ? (
+                      <span
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${ghlTone(editingLead.ghlSyncStatus)}`}
+                      >
+                        GHL {editingLead.ghlSyncStatus}
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -1513,246 +1581,301 @@ export default function AllLeads() {
                   setEditorOpen(false);
                   setEditingLead(null);
                 }}
-                className="rounded-lg px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-red-500 dark:hover:bg-slate-800"
+                aria-label="Close"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-text-secondary transition hover:bg-surface hover:text-text-primary"
               >
-                Close
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             <form
               onSubmit={saveEdit}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+              className="flex min-h-0 flex-1 flex-col"
             >
-              <label>
-                <span className="text-sm text-slate-600 dark:text-slate-300">
-                  First Name
-                </span>
-                <input
-                  value={editForm.firstName}
-                  disabled={editorMode === "view"}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, firstName: e.target.value })
-                  }
-                  className={`${inputClass} disabled:opacity-70`}
-                />
-              </label>
-              <label>
-                <span className="text-sm text-slate-600 dark:text-slate-300">
-                  Last Name
-                </span>
-                <input
-                  value={editForm.lastName}
-                  disabled={editorMode === "view"}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, lastName: e.target.value })
-                  }
-                  className={`${inputClass} disabled:opacity-70`}
-                />
-              </label>
-              <label className="sm:col-span-2">
-                <span className="text-sm text-slate-600 dark:text-slate-300">
-                  Email <span className="text-red-500">*</span>
-                </span>
-                <input
-                  required
-                  type="email"
-                  value={editForm.email}
-                  disabled={editorMode === "view"}
-                  onChange={(e) =>
-                    setEditForm({ ...editForm, email: e.target.value })
-                  }
-                  className={`${inputClass} disabled:opacity-70`}
-                />
-              </label>
-              <label>
-                <span className="text-sm text-slate-600 dark:text-slate-300">
-                  Phone
-                </span>
-                <input
-                  value={editForm.phone}
-                  disabled={editorMode === "view"}
-                  onChange={(e) =>
-                    setEditForm({
-                      ...editForm,
-                      phone: formatPhoneInput(e.target.value),
-                    })
-                  }
-                  className={`${inputClass} disabled:opacity-70`}
-                  placeholder="999-999-9999"
-                  inputMode="numeric"
-                  maxLength={12}
-                />
-              </label>
-              <label>
-                <span className="text-sm text-slate-600 dark:text-slate-300">
-                  Status
-                </span>
-                <select
-                  value={editForm.status}
-                  disabled={editorMode === "view"}
-                  onChange={(e) =>
-                    setEditForm({
-                      ...editForm,
-                      status: e.target.value as LeadStatus,
-                    })
-                  }
-                  className={`${inputClass} disabled:opacity-70`}
-                >
-                  {STATUS_OPTIONS.map((s) => (
-                    <option key={s} value={s}>
-                      {s.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              {editingLead.leadType === "LOAN_AI_BOOK_DEMO" && (
-                <>
-                  <label className="sm:col-span-2">
-                    <span className="text-sm text-slate-600 dark:text-slate-300">
-                      Company
-                    </span>
-                    <input
-                      value={editForm.company}
-                      disabled={editorMode === "view"}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, company: e.target.value })
-                      }
-                      className={`${inputClass} disabled:opacity-70`}
-                    />
-                  </label>
-                  <label>
-                    <span className="text-sm text-slate-600 dark:text-slate-300">
-                      Plan Code
-                    </span>
-                    <input
-                      value={editForm.interestedPlanCode}
-                      disabled={editorMode === "view"}
-                      onChange={(e) =>
-                        setEditForm({
-                          ...editForm,
-                          interestedPlanCode: e.target.value,
-                        })
-                      }
-                      className={`${inputClass} disabled:opacity-70`}
-                    />
-                  </label>
-                  <label>
-                    <span className="text-sm text-slate-600 dark:text-slate-300">
-                      Plan Name
-                    </span>
-                    <input
-                      value={editForm.interestedPlanName}
-                      disabled={editorMode === "view"}
-                      onChange={(e) =>
-                        setEditForm({
-                          ...editForm,
-                          interestedPlanName: e.target.value,
-                        })
-                      }
-                      className={`${inputClass} disabled:opacity-70`}
-                    />
-                  </label>
-                  <label className="sm:col-span-2">
-                    <span className="text-sm text-slate-600 dark:text-slate-300">
-                      Message
-                    </span>
-                    <textarea
-                      value={editForm.message}
-                      disabled={editorMode === "view"}
-                      rows={3}
-                      onChange={(e) =>
-                        setEditForm({ ...editForm, message: e.target.value })
-                      }
-                      className={`${inputClass} disabled:opacity-70`}
-                    />
-                  </label>
-                </>
-              )}
-
-              {(editingLead.leadType === "LOAN_AI_BOOK_DEMO" ||
-                editingLead.leadType === "ADMIN_MANUAL") && (
-                <>
-                  {editorMode === "edit" && (
-                    <label className="sm:col-span-2 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+              <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 py-5">
+                <div className="space-y-3.5">
+                  <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                    <UserRound className="h-3.5 w-3.5 text-brand-500" />
+                    Contact details
+                  </h3>
+                  <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                    <label>
+                      <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                        First Name
+                      </span>
                       <input
-                        type="checkbox"
-                        checked={editForm.syncGhl}
+                        value={editForm.firstName}
+                        disabled={editorMode === "view"}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, firstName: e.target.value })
+                        }
+                        className={inputClass}
+                        placeholder="John"
+                      />
+                    </label>
+                    <label>
+                      <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                        Last Name
+                      </span>
+                      <input
+                        value={editForm.lastName}
+                        disabled={editorMode === "view"}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, lastName: e.target.value })
+                        }
+                        className={inputClass}
+                        placeholder="Doe"
+                      />
+                    </label>
+                    <label className="sm:col-span-2">
+                      <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                        Email <span className="text-red-500">*</span>
+                      </span>
+                      <input
+                        required
+                        type="email"
+                        value={editForm.email}
+                        disabled={editorMode === "view"}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, email: e.target.value })
+                        }
+                        className={inputClass}
+                        placeholder="john@example.com"
+                      />
+                    </label>
+                    <label>
+                      <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                        Phone
+                      </span>
+                      <input
+                        value={editForm.phone}
+                        disabled={editorMode === "view"}
                         onChange={(e) =>
                           setEditForm({
                             ...editForm,
-                            syncGhl: e.target.checked,
+                            phone: formatPhoneInput(e.target.value),
                           })
                         }
-                        className="h-4 w-4 rounded border-slate-300"
+                        className={inputClass}
+                        placeholder="999-999-9999"
+                        inputMode="numeric"
+                        maxLength={12}
                       />
-                      Sync to GHL after save
                     </label>
-                  )}
-                  {editorMode === "view" && (
-                    <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-800/60">
-                      <p>
-                        <span className="text-slate-500">GHL status:</span>{" "}
-                        {editingLead.ghlSyncStatus || "—"}
-                      </p>
-                      <p className="mt-1 truncate">
-                        <span className="text-slate-500">GHL contact:</span>{" "}
-                        {editingLead.ghlContactId || "—"}
-                      </p>
-                      {editingLead.ghlLastError && (
-                        <p className="mt-1 text-red-600 dark:text-red-400">
-                          {editingLead.ghlLastError}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-
-              {editError && (
-                <div className="text-sm text-red-600 sm:col-span-2">
-                  {editError}
+                    <label>
+                      <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                        Status
+                      </span>
+                      <select
+                        value={editForm.status}
+                        disabled={editorMode === "view"}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            status: e.target.value as LeadStatus,
+                          })
+                        }
+                        className={`h-10 w-full cursor-pointer rounded-xl border border-border bg-white px-3 text-sm text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 disabled:cursor-not-allowed disabled:bg-surface disabled:text-text-secondary dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 ${statusTone(editForm.status)}`}
+                      >
+                        {STATUS_OPTIONS.map((s) => (
+                          <option key={s} value={s}>
+                            {s.replace(/_/g, " ")}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
                 </div>
-              )}
 
-              <div className="mt-2 flex flex-wrap justify-end gap-3 sm:col-span-2">
+                {editingLead.leadType === "LOAN_AI_BOOK_DEMO" && (
+                  <div className="space-y-3.5">
+                    <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                      <Briefcase className="h-3.5 w-3.5 text-brand-500" />
+                      Demo request details
+                    </h3>
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                      <label className="sm:col-span-2">
+                        <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                          Company
+                        </span>
+                        <input
+                          value={editForm.company}
+                          disabled={editorMode === "view"}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, company: e.target.value })
+                          }
+                          className={inputClass}
+                          placeholder="Company name"
+                        />
+                      </label>
+                      <label>
+                        <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                          Plan Code
+                        </span>
+                        <input
+                          value={editForm.interestedPlanCode}
+                          disabled={editorMode === "view"}
+                          onChange={(e) =>
+                            setEditForm({
+                              ...editForm,
+                              interestedPlanCode: e.target.value,
+                            })
+                          }
+                          className={inputClass}
+                          placeholder="STARTER"
+                        />
+                      </label>
+                      <label>
+                        <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                          Plan Name
+                        </span>
+                        <input
+                          value={editForm.interestedPlanName}
+                          disabled={editorMode === "view"}
+                          onChange={(e) =>
+                            setEditForm({
+                              ...editForm,
+                              interestedPlanName: e.target.value,
+                            })
+                          }
+                          className={inputClass}
+                          placeholder="Starter"
+                        />
+                      </label>
+                      <label className="sm:col-span-2">
+                        <span className="mb-1.5 block text-[13px] font-semibold text-text-primary dark:text-slate-200">
+                          Message
+                        </span>
+                        <textarea
+                          value={editForm.message}
+                          disabled={editorMode === "view"}
+                          rows={3}
+                          onChange={(e) =>
+                            setEditForm({ ...editForm, message: e.target.value })
+                          }
+                          className={`${inputClass} h-auto resize-none py-2.5`}
+                          placeholder="Optional note for the demo request"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                )}
+
+                {(editingLead.leadType === "LOAN_AI_BOOK_DEMO" ||
+                  editingLead.leadType === "ADMIN_MANUAL") && (
+                  <>
+                    {editorMode === "edit" && (
+                      <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-surface px-3.5 py-3 text-[13px] font-medium text-text-primary dark:border-slate-700 dark:bg-slate-800/40">
+                        <input
+                          type="checkbox"
+                          checked={editForm.syncGhl}
+                          onChange={(e) =>
+                            setEditForm({
+                              ...editForm,
+                              syncGhl: e.target.checked,
+                            })
+                          }
+                          className="h-4 w-4 shrink-0 accent-[#4C78F5]"
+                        />
+                        Sync to GHL after save
+                      </label>
+                    )}
+                    {editorMode === "view" && (
+                      <div className="space-y-2 rounded-xl border border-border bg-surface p-3.5 text-[13px] dark:border-slate-700 dark:bg-slate-800/40">
+                        <p className="flex items-center gap-2">
+                          <span className="font-semibold text-text-secondary">GHL status:</span>
+                          <span
+                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${ghlTone(editingLead.ghlSyncStatus)}`}
+                          >
+                            {editingLead.ghlSyncStatus || "Pending"}
+                          </span>
+                        </p>
+                        <p className="truncate">
+                          <span className="font-semibold text-text-secondary">GHL contact:</span>{" "}
+                          {editingLead.ghlContactId || (
+                            <span className="italic text-text-secondary/70">Not synced yet</span>
+                          )}
+                        </p>
+                        {editingLead.ghlSyncedAt && (
+                          <p className="text-xs text-text-secondary">
+                            Last synced {formatDateLong(editingLead.ghlSyncedAt)}
+                          </p>
+                        )}
+                        {editingLead.ghlLastError && (
+                          <p className="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+                            {editingLead.ghlLastError}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {editError && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+                    {editError}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-border bg-surface px-5 py-3.5 dark:border-slate-800 dark:bg-slate-800/40">
                 {editorMode === "view" ? (
                   <>
                     <button
                       type="button"
-                      onClick={() => setEditorMode("edit")}
-                      className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                      onClick={() => {
+                        setEditorOpen(false);
+                        setEditingLead(null);
+                      }}
+                      className="h-10 rounded-xl border border-border bg-white px-4 text-sm font-medium text-text-secondary transition hover:bg-surface dark:border-slate-700 dark:bg-slate-950"
                     >
-                      Edit
+                      Close
                     </button>
-                    {editingLead.leadType === "LOAN_AI_BOOK_DEMO" ||
-                    editingLead.leadType === "ADMIN_MANUAL" ? (
+                    {(editingLead.leadType === "LOAN_AI_BOOK_DEMO" ||
+                      editingLead.leadType === "ADMIN_MANUAL") && (
                       <button
                         type="button"
+                        disabled={rowLoadingId === editingLead.id}
                         onClick={() =>
                           retryGhlSync(editingLead.id, editingLead.leadType)
                         }
-                        className="rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-[#4C78F5] hover:bg-blue-50 dark:border-blue-500/30 dark:text-blue-300"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-brand-500/30 bg-white px-4 text-sm font-semibold text-brand-600 transition hover:bg-brand-50 disabled:opacity-60 dark:bg-slate-950"
                       >
-                        Sync GHL
+                        <RefreshCcw className="h-4 w-4" />
+                        {editingLead.ghlSyncStatus === "SYNCED" ? "Re-sync GHL" : "Sync GHL"}
                       </button>
-                    ) : null}
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setEditorMode("edit")}
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
+                    >
+                      <Pencil className="h-4 w-4" />
+                      Edit
+                    </button>
                   </>
                 ) : (
                   <>
                     <button
                       type="button"
                       onClick={() => setEditorMode("view")}
-                      className="rounded-lg px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                      className="h-10 rounded-xl border border-border bg-white px-4 text-sm font-medium text-text-secondary transition hover:bg-surface dark:border-slate-700 dark:bg-slate-950"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={editSaving}
-                      className="rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1074cc] disabled:opacity-70"
+                      className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {editSaving ? "Saving…" : "Save changes"}
+                      {editSaving ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          Saving…
+                        </>
+                      ) : (
+                        "Save changes"
+                      )}
                     </button>
                   </>
                 )}
@@ -1761,6 +1884,7 @@ export default function AllLeads() {
           </div>
         </div>
       )}
+
     </div>
   );
 }

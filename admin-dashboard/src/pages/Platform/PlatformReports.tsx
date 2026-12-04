@@ -69,9 +69,9 @@ function ComparisonBadge({ comparison }: { comparison?: MetricComparison }) {
     <span
       className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
         positive
-          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+          ? "bg-emerald-50 text-emerald-600"
           : negative
-            ? "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+            ? "bg-rose-50 text-rose-600"
             : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
       }`}
     >
@@ -123,7 +123,7 @@ export default function PlatformReports() {
       value: analytics?.totalApplications ?? 0,
       icon: FileText,
       iconWrap:
-        "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
+        "bg-sky-50 text-sky-600",
       isCurrency: false,
     },
     {
@@ -132,7 +132,7 @@ export default function PlatformReports() {
       value: analytics?.totalSubmitted ?? 0,
       icon: Activity,
       iconWrap:
-        "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+        "bg-brand-50 text-brand-600",
       isCurrency: false,
     },
     {
@@ -141,7 +141,7 @@ export default function PlatformReports() {
       value: analytics?.totalInReview ?? 0,
       icon: TrendingUp,
       iconWrap:
-        "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+        "bg-amber-50 text-amber-600",
       isCurrency: false,
     },
     {
@@ -150,7 +150,7 @@ export default function PlatformReports() {
       value: analytics?.totalApproved ?? 0,
       icon: Shield,
       iconWrap:
-        "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+        "bg-emerald-50 text-emerald-600",
       isCurrency: false,
     },
     {
@@ -159,7 +159,7 @@ export default function PlatformReports() {
       value: analytics?.totalFunded ?? 0,
       icon: Wallet,
       iconWrap:
-        "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
+        "bg-violet-50 text-violet-600",
       isCurrency: false,
     },
     {
@@ -168,7 +168,7 @@ export default function PlatformReports() {
       value: analytics?.totalVolumeFunded ?? 0,
       icon: Building2,
       iconWrap:
-        "bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300",
+        "bg-teal-50 text-teal-600",
       isCurrency: true,
     },
   ] as const;
@@ -179,56 +179,56 @@ export default function PlatformReports() {
       value: brokerCount,
       icon: Building2,
       iconWrap:
-        "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
+        "bg-sky-50 text-sky-600",
     },
     {
       label: "Lenders",
       value: lenderCount,
       icon: Shield,
       iconWrap:
-        "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+        "bg-emerald-50 text-emerald-600",
     },
     {
       label: "Loan officers",
       value: stats?.users?.loanOfficers ?? 0,
       icon: Users,
       iconWrap:
-        "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
+        "bg-violet-50 text-violet-600",
     },
     {
       label: "Co-brokers",
       value: stats?.users?.subBrokers ?? 0,
       icon: Users,
       iconWrap:
-        "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+        "bg-amber-50 text-amber-600",
     },
     {
       label: "Clients",
       value: stats?.clients?.total ?? 0,
       icon: Users,
       iconWrap:
-        "bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300",
+        "bg-cyan-50 text-cyan-600",
     },
     {
       label: "Products",
       value: stats?.lenders?.products ?? 0,
       icon: Package,
       iconWrap:
-        "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
+        "bg-rose-50 text-rose-600",
     },
     {
       label: "Conversations",
       value: stats?.conversations?.total ?? 0,
       icon: MessageSquare,
       iconWrap:
-        "bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-500/15 dark:text-fuchsia-300",
+        "bg-fuchsia-50 text-fuchsia-600",
     },
     {
       label: "All apps",
       value: stats?.applications?.total ?? 0,
       icon: FileText,
       iconWrap:
-        "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300",
+        "bg-indigo-50 text-indigo-600",
     },
   ];
 
@@ -239,55 +239,46 @@ export default function PlatformReports() {
         description="System reports and analytics"
       />
 
-      <div className="space-y-4 text-gray-900 dark:text-gray-100">
-        {/* Hero */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] px-5 py-5 text-white sm:px-6 sm:py-6">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
-          <div className="relative flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="w-full max-w-full space-y-4 overflow-hidden text-text-primary dark:text-slate-100">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+              <BarChart3 className="h-5 w-5" />
+            </span>
             <div className="min-w-0">
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white/90 ring-1 ring-white/20">
-                <BarChart3 className="h-3.5 w-3.5" />
-                Platform analytics
-              </div>
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Reports & Analytics
-              </h1>
-              <p className="mt-1 max-w-xl text-sm text-white/80">
-                Platform-wide metrics for super administrators · {periodLabel}{" "}
-                window
+              <h1 className="ds-page-title !text-[22px]">Reports & Analytics</h1>
+              <p className="ds-page-subtitle">
+                Platform-wide metrics for super administrators · {periodLabel} window
               </p>
             </div>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-xl border border-white/20 bg-white/10 p-0.5 backdrop-blur-sm">
-                {PERIOD_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setPeriod(option.value)}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                      period === option.value
-                        ? "bg-white text-[#4C78F5] shadow-sm"
-                        : "text-white/80 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={load}
-                disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <RefreshCw
-                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-                />
-                {loading ? "Refreshing..." : "Refresh"}
-              </button>
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-border bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+              {PERIOD_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setPeriod(option.value)}
+                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                    period === option.value
+                      ? "bg-brand-500 text-white"
+                      : "text-text-secondary hover:bg-surface hover:text-text-primary"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
+            <button
+              type="button"
+              onClick={load}
+              disabled={loading}
+              className="ds-btn-secondary h-9 px-3 text-xs disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
           </div>
         </div>
 
@@ -309,35 +300,23 @@ export default function PlatformReports() {
 
         {/* Period KPIs */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-          {periodKpis.map(
-            ({ key, label, value, icon: Icon, iconWrap, isCurrency }) => (
-              <div
-                key={key}
-                className="rounded-xl border border-gray-100 bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl ${iconWrap}`}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </div>
-                  <ComparisonBadge comparison={analytics?.comparison?.[key]} />
+          {periodKpis.map(({ key, label, value, icon: Icon, iconWrap, isCurrency }) => (
+            <div key={key} className="rounded-xl border border-border bg-white px-3.5 py-3 dark:border-slate-700 dark:bg-slate-900">
+              <div className="flex items-start justify-between gap-2">
+                <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${iconWrap}`}>
+                  <Icon className="h-4 w-4" />
                 </div>
-                <p className="mt-2.5 text-xs font-medium text-gray-500 dark:text-slate-400">
-                  {label}
-                </p>
-                <p className="mt-0.5 text-xl font-semibold tabular-nums text-gray-900 dark:text-white">
-                  {loading
-                    ? "—"
-                    : isCurrency
-                      ? formatCompactCurrency(value)
-                      : formatCompactCount(value)}
-                </p>
+                <ComparisonBadge comparison={analytics?.comparison?.[key]} />
               </div>
-            ),
-          )}
+              <p className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                {label}
+              </p>
+              <p className="mt-1 text-xl font-bold tabular-nums leading-none text-text-primary dark:text-white">
+                {loading ? "\u2014" : isCurrency ? formatCompactCurrency(value) : formatCompactCount(value)}
+              </p>
+            </div>
+          ))}
         </div>
-
         {/* Conversion */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {[
@@ -359,15 +338,15 @@ export default function PlatformReports() {
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border border-gray-100 bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900"
+              className="rounded-xl border border-border bg-white px-3.5 py-3 dark:border-slate-700 dark:bg-slate-900"
             >
-              <p className="text-xs font-medium text-gray-500 dark:text-slate-400">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
                 {item.label}
               </p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-gray-900 dark:text-white">
+              <p className="mt-1 text-2xl font-bold tabular-nums leading-none text-text-primary dark:text-white">
                 {loading ? "—" : `${item.value}%`}
               </p>
-              <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
+              <p className="mt-0.5 text-xs text-text-secondary">
                 {item.hint}
               </p>
             </div>
@@ -375,30 +354,30 @@ export default function PlatformReports() {
         </div>
 
         {/* Ecosystem inventory */}
-        <div className="rounded-xl border border-gray-100 bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-slate-900">
-          <div className="mb-3">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white">
+        <div className="rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+          <div className="border-b border-border px-5 py-3.5 dark:border-slate-800">
+            <h2 className="text-sm font-semibold text-text-primary dark:text-white">
               Platform inventory
             </h2>
-            <p className="mt-0.5 text-sm text-gray-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-text-secondary">
               Live counts across organizations, users, and products.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+          <div className="grid grid-cols-2 gap-2.5 p-4 sm:grid-cols-4 sm:p-5 xl:grid-cols-8">
             {ecosystemCards.map(({ label, value, icon: Icon, iconWrap }) => (
               <div
                 key={label}
-                className="rounded-xl border border-gray-100 bg-gray-50/70 px-3 py-3 dark:border-slate-800 dark:bg-slate-800/40"
+                className="rounded-xl border border-border bg-surface px-3 py-3 dark:border-slate-800 dark:bg-slate-800/40"
               >
                 <div
                   className={`mb-2 inline-flex h-8 w-8 items-center justify-center rounded-lg ${iconWrap}`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                 </div>
-                <p className="text-[11px] font-medium text-gray-500 dark:text-slate-400">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
                   {label}
                 </p>
-                <p className="mt-0.5 text-lg font-semibold tabular-nums text-gray-900 dark:text-white">
+                <p className="mt-1 text-lg font-bold tabular-nums text-text-primary dark:text-white">
                   {loading ? "—" : formatCompactCount(value)}
                 </p>
               </div>

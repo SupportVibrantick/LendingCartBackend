@@ -9,8 +9,11 @@ const {
 } = require("../../../services/messaging/resolveClientDisplayName");
 const {
   buildApplicationSearchWhere,
-  loanApplicationListInclude,
 } = require("../../../services/applications/loanApplicationSearch");
+const {
+  formatApplicationLenders,
+  queryAdminApplicationList,
+} = require("../../../services/applications/adminApplicationListHelpers");
 const {
   parseMultipartRequest,
   buildProfileDataFromFields,
@@ -74,6 +77,7 @@ function formatSubBrokerApplication(app) {
       submissionFieldValue(fields, "purpose", "loanPurpose", "useOfFunds") ||
       app.purpose ||
       null,
+    lenders: formatApplicationLenders(app),
   };
 }
 
@@ -324,7 +328,7 @@ async function adminBrokerSubBrokersRoutes(fastify) {
         return reply.status(404).send({ success: false, message: "Sub-broker not found" });
       }
 
-      const where = {
+      const baseWhere = {
         brokerOrgId: orgId,
         subBrokerAssignments: {
           some: { subBrokerId: userId },
@@ -332,41 +336,24 @@ async function adminBrokerSubBrokersRoutes(fastify) {
       };
 
       if (search) {
-        where.OR = buildApplicationSearchWhere(search, { includeBorrower: true });
+        baseWhere.OR = buildApplicationSearchWhere(search, { includeBorrower: true });
       }
 
-      const [applications, total, amountAgg] = await prisma.$transaction([
-        prisma.loanApplication.findMany({
-          where,
-          skip,
-          take: limit,
-          orderBy: { createdAt: "desc" },
-          include: loanApplicationListInclude,
-        }),
-        prisma.loanApplication.count({ where }),
-        prisma.loanApplication.aggregate({
-          where,
-          _sum: { amountRequested: true },
-        }),
-      ]);
-
-      return reply.send({
-        success: true,
-        data: applications.map(formatSubBrokerApplication),
-        meta: {
-          page,
-          limit,
-          total,
-          totalPages: Math.max(Math.ceil(total / limit), 1),
-        },
-        summary: {
-          totalAmount:
-            amountAgg._sum.amountRequested != null
-              ? Number(amountAgg._sum.amountRequested)
-              : 0,
-        },
+      const result = await queryAdminApplicationList(prisma, {
+        baseWhere,
+        rawStatus: request.query?.status,
+        skip,
+        take: limit,
+        page,
+        limit,
+        format: formatSubBrokerApplication,
       });
+
+      return reply.send({ success: true, ...result });
     } catch (error) {
+      if (error.statusCode === 400) {
+        return reply.status(400).send({ success: false, message: error.message });
+      }
       adminLogs.error("List sub-broker applications failed", { error, orgId, userId });
       return reply.status(500).send({
         success: false,

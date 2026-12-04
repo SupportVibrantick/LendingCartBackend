@@ -34,89 +34,47 @@ const CreateSuperAdmin: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 text-gray-900 dark:text-gray-100">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0f3d66] via-[#4C78F5] to-[#3A5FD4] p-5 text-white shadow-lg sm:p-6">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-30"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 18% 20%, rgba(255,255,255,0.22), transparent 42%), radial-gradient(circle at 82% 0%, rgba(24,182,180,0.35), transparent 40%)",
-          }}
-        />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="w-full max-w-full space-y-4 overflow-hidden text-text-primary dark:text-slate-100">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+            <UserPlus className="h-5 w-5" />
+          </span>
           <div className="min-w-0">
-            <nav className="mb-2 flex flex-wrap items-center gap-1.5 text-xs text-white/70">
-              <Link to="/" className="hover:text-white">
-                Dashboard
-              </Link>
-              <span>/</span>
-              <Link to="/all-super-admins" className="hover:text-white">
-                Super Admin Users
-              </Link>
-              <span>/</span>
-              <span className="text-white">Add Admin</span>
-            </nav>
-            <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
-                <UserPlus className="h-5 w-5" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
-                  Add Admin User
-                </h1>
-                <p className="mt-1 max-w-xl text-sm text-white/80">
-                  Create a platform administrator and choose full access or
-                  module-level permissions that match the admin sidebar.
-                </p>
-              </div>
-            </div>
+            <h1 className="ds-page-title !text-[22px]">Add Admin User</h1>
+            <p className="ds-page-subtitle">
+              Create a platform administrator and choose full access or module-level permissions.
+            </p>
           </div>
-          <Link
-            to="/all-super-admins"
-            className="inline-flex items-center gap-2 self-start rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/15"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Admin Users
-          </Link>
         </div>
+        <Link
+          to="/all-super-admins"
+          className="ds-btn-secondary h-9 shrink-0 px-3 text-xs"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Admin Users
+        </Link>
+      </div>
 
-        <div className="relative mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="hidden overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900 sm:block">
+        <div className="grid grid-cols-3 divide-x divide-border dark:divide-slate-800">
           {[
-            {
-              step: "1",
-              title: "Profile",
-              desc: "Name, email & password",
-              icon: UserPlus,
-            },
-            {
-              step: "2",
-              title: "Access level",
-              desc: "Full or custom access",
-              icon: ShieldPlus,
-            },
-            {
-              step: "3",
-              title: "Credentials",
-              desc: "Login emailed on create",
-              icon: Mail,
-            },
-          ].map((item) => {
+            { step: "1", title: "Profile", desc: "Name, email & password", icon: UserPlus },
+            { step: "2", title: "Access level", desc: "Full or custom access", icon: ShieldPlus },
+            { step: "3", title: "Credentials", desc: "Login emailed on create", icon: Mail },
+          ].map((item, index) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.step}
-                className="flex items-center gap-3 rounded-xl border border-white/15 bg-white/10 px-3 py-2.5 backdrop-blur"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/15 text-xs font-bold">
+              <div key={item.step} className="flex items-center gap-3 px-4 py-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px] font-bold text-white">
                   {item.step}
                 </span>
+                <Icon className="h-4 w-4 shrink-0 text-brand-500" />
                 <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-sm font-semibold">
-                    <Icon className="h-3.5 w-3.5 opacity-80" />
-                    {item.title}
-                  </p>
-                  <p className="truncate text-xs text-white/70">{item.desc}</p>
+                  <p className="text-[13px] font-semibold text-text-primary dark:text-white">{item.title}</p>
+                  <p className="truncate text-xs text-text-secondary">{item.desc}</p>
                 </div>
+                {index < 2 ? <span className="ml-auto hidden text-xs text-text-secondary lg:block">→</span> : null}
               </div>
             );
           })}

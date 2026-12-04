@@ -25,7 +25,6 @@ import {
 import { HiSparkles } from "react-icons/hi2";
 import { useAdminPermissions } from "../../context/AdminPermissionsContext";
 import PackageMarketingFeaturesEditor from "../../components/subscriptions/PackageMarketingFeaturesEditor";
-import SubscriptionNav from "../../components/subscriptions/SubscriptionNav";
 import {
   SubscriptionPageShell,
   filterControlClass,
@@ -330,7 +329,7 @@ function FormStepper({
   return (
     <nav
       aria-label="Package form progress"
-      className="mb-6 overflow-x-auto rounded-2xl border border-slate-200/90 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
+      className="mb-4 overflow-x-auto rounded-2xl border border-border bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900"
     >
       <ol className="flex min-w-[640px] items-center gap-1 sm:min-w-0 sm:gap-0">
         {FORM_STEPS.map((step, index) => {
@@ -345,43 +344,43 @@ function FormStepper({
                 type="button"
                 disabled={!clickable}
                 onClick={() => clickable && onStepClick(index)}
-                className={`group flex w-full flex-col items-center gap-1 rounded-xl px-2 py-2 transition sm:flex-row sm:justify-center sm:gap-2 sm:px-3 ${
+                className={`group flex w-full items-center justify-center gap-2.5 rounded-xl px-2 py-1.5 transition sm:px-3 ${
                   clickable
-                    ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                    ? "cursor-pointer hover:bg-brand-25 dark:hover:bg-slate-800/60"
                     : "cursor-default"
                 }`}
               >
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold transition ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition ${
                     done
-                      ? "border-emerald-500 bg-emerald-500 text-white"
+                      ? "bg-emerald-500 text-white"
                       : active
-                        ? "border-[#4C78F5] bg-[#4C78F5] text-white"
-                        : "border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800"
+                        ? "bg-brand-500 text-white"
+                        : "bg-slate-100 text-slate-400 dark:bg-slate-800"
                   }`}
                 >
-                  {done ? <FiCheck size={16} /> : <Icon size={16} />}
+                  {done ? <FiCheck size={15} /> : <Icon size={15} />}
                 </span>
-                <span className="min-w-0 text-center sm:text-left">
+                <span className="min-w-0 text-left">
                   <span
-                    className={`block text-[11px] font-bold uppercase tracking-wide sm:text-xs ${
+                    className={`block text-[11px] font-bold uppercase tracking-wide ${
                       active
-                        ? "text-[#4C78F5] dark:text-indigo-300"
+                        ? "text-brand-600 dark:text-indigo-300"
                         : done
                           ? "text-emerald-700 dark:text-emerald-400"
-                          : "text-slate-400"
+                          : "text-text-secondary"
                     }`}
                   >
                     {step.title}
                   </span>
-                  <span className="hidden text-[11px] text-slate-400 sm:block">
+                  <span className="hidden truncate text-[11px] text-text-secondary/80 sm:block">
                     {step.description}
                   </span>
                 </span>
               </button>
               {index < FORM_STEPS.length - 1 ? (
                 <div
-                  className={`mx-1 hidden h-0.5 flex-1 rounded-full sm:block ${
+                  className={`mx-1 hidden h-0.5 w-6 shrink-0 rounded-full sm:block ${
                     index < current
                       ? "bg-emerald-400"
                       : "bg-slate-200 dark:bg-slate-700"
@@ -393,15 +392,12 @@ function FormStepper({
           );
         })}
       </ol>
-      <p className="mt-2 text-center text-xs text-slate-500 sm:hidden">
-        Step {current + 1} of {FORM_STEPS.length}: {FORM_STEPS[current].title}
-      </p>
     </nav>
   );
 }
 
 const sectionCardClass =
-  "rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900";
+  "rounded-2xl border border-border bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900";
 
 function FieldLabel({
   children,
@@ -412,10 +408,12 @@ function FieldLabel({
 }) {
   return (
     <div className="mb-1.5">
-      <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+      <label className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
         {children}
       </label>
-      {hint ? <p className="mt-0.5 text-[11px] text-slate-400">{hint}</p> : null}
+      {hint ? (
+        <p className="mt-0.5 text-[11px] text-text-secondary/80">{hint}</p>
+      ) : null}
     </div>
   );
 }
@@ -445,20 +443,170 @@ function SectionHeader({
   description?: string;
 }) {
   return (
-    <div className="mb-5 flex items-start gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4C78F5]/15 to-[#18B6B4]/10 text-[#4C78F5] dark:from-indigo-500/20 dark:to-teal-500/10 dark:text-indigo-300">
+    <div className="mb-5 flex items-start gap-3 border-b border-border pb-4 dark:border-slate-800">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 dark:bg-indigo-500/20 dark:text-indigo-300">
         {icon}
       </span>
       <div className="min-w-0">
-        <h2 className="text-base font-semibold text-slate-900 sm:text-lg dark:text-white">
+        <h2 className="text-base font-semibold text-text-primary dark:text-white">
           {title}
         </h2>
         {description ? (
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-            {description}
-          </p>
+          <p className="mt-0.5 text-[13px] text-text-secondary">{description}</p>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+/** Live card preview shown beside the form (steps 1–2). */
+function PlanPreview({
+  form,
+  previewMonthly,
+  previewYearlyMo,
+  selectedFeatureCount,
+}: {
+  form: PackageFormState;
+  previewMonthly: number | null;
+  previewYearlyMo: number | null;
+  selectedFeatureCount: number;
+}) {
+  const code = form.code.trim().toUpperCase();
+  const bar =
+    code === "ELITE"
+      ? "bg-amber-500"
+      : code === "PRO"
+        ? "bg-brand-500"
+        : "bg-slate-300";
+  const caps = USAGE_METRICS.filter((m) => form.usageLimits[m] != null);
+  const hasSeats = form.includedUsers || form.maxUsers || form.extraUserPrice;
+  const notSet = (
+    <span className="text-[11px] font-medium italic text-text-secondary/70">
+      Not set
+    </span>
+  );
+
+  return (
+    <div>
+      <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+        Live preview
+      </p>
+      <article
+        className={`overflow-hidden rounded-2xl border bg-white dark:bg-slate-900 ${
+          form.isPopular
+            ? "border-brand-300 ring-1 ring-brand-500/25"
+            : "border-border"
+        }`}
+      >
+        <div className={`h-1 w-full ${bar}`} />
+        <div className="p-5">
+          <div className="mb-3 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-slate-700">
+              {code ? getPackageCodeLabel(code) : "NO CODE"}
+            </span>
+            {form.badge.trim() || form.isPopular ? (
+              <span className="inline-flex items-center gap-1 rounded-md bg-brand-500 px-2 py-0.5 text-[11px] font-semibold text-white">
+                <HiSparkles size={11} />
+                {form.badge.trim() || "Most Popular"}
+              </span>
+            ) : null}
+          </div>
+
+          <h3 className="text-xl font-bold tracking-tight text-text-primary dark:text-white">
+            {form.name.trim() || (
+              <span className="text-base font-medium italic text-text-secondary/70">
+                Untitled package
+              </span>
+            )}
+          </h3>
+          <p className="mt-1 line-clamp-3 text-[13px] leading-relaxed text-text-secondary">
+            {form.description.trim() || (
+              <span className="italic text-text-secondary/70">
+                No description added
+              </span>
+            )}
+          </p>
+
+          <div className="my-4 border-y border-border py-4">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl font-extrabold tabular-nums tracking-tight text-text-primary dark:text-white">
+                {previewMonthly != null && !Number.isNaN(previewMonthly)
+                  ? `$${previewMonthly}`
+                  : "$0"}
+              </span>
+              <span className="text-sm text-text-secondary">/mo</span>
+            </div>
+            <p className="mt-1 text-xs text-text-secondary">
+              {previewYearlyMo != null && !Number.isNaN(previewYearlyMo)
+                ? `$${previewYearlyMo}/mo when billed yearly`
+                : "Yearly price not set"}
+            </p>
+          </div>
+
+          <div className="mb-4">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+              Team seats
+            </p>
+            {hasSeats ? (
+              <div className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border">
+                {[
+                  { label: "Included", value: form.includedUsers },
+                  { label: "Max", value: form.maxUsers },
+                  {
+                    label: "Extra user",
+                    value: form.extraUserPrice ? `$${form.extraUserPrice}/m` : "",
+                  },
+                ].map((cell) => (
+                  <div key={cell.label} className="px-2 py-2.5 text-center">
+                    <p className="text-sm font-bold tabular-nums text-text-primary dark:text-white">
+                      {cell.value || notSet}
+                    </p>
+                    <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-text-secondary">
+                      {cell.label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              notSet
+            )}
+          </div>
+
+          <div className="mb-4">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+              Usage limits
+            </p>
+            {caps.length > 0 ? (
+              <ul className="space-y-1.5">
+                {caps.map((metric) => (
+                  <li
+                    key={metric}
+                    className="flex items-center justify-between gap-2 text-[13px]"
+                  >
+                    <span className="truncate text-text-secondary">
+                      {USAGE_METRIC_LABELS[metric]}
+                    </span>
+                    <span className="font-semibold tabular-nums text-text-primary dark:text-white">
+                      {form.usageLimits[metric]}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <span className="text-[12px] font-medium italic text-text-secondary/70">
+                No usage caps set (unlimited)
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center justify-between rounded-xl bg-brand-25 px-3 py-2.5 text-[13px]">
+            <span className="font-medium text-brand-700">Marketing features</span>
+            <span className="font-bold tabular-nums text-brand-700">
+              {selectedFeatureCount}
+            </span>
+          </div>
+        </div>
+      </article>
     </div>
   );
 }
@@ -490,10 +638,10 @@ function MoneyInput({
         className={`flex h-[42px] items-stretch overflow-hidden rounded-xl border bg-white dark:bg-slate-900 ${
           hasError
             ? "border-red-400 dark:border-red-500/60"
-            : "border-slate-200 dark:border-slate-700"
-        } focus-within:ring-2 focus-within:ring-[#18B6B4]/25`}
+            : "border-border dark:border-slate-700"
+        } focus-within:border-brand-500/50 focus-within:ring-2 focus-within:ring-brand-500/15`}
       >
-        <span className="flex shrink-0 items-center border-r border-slate-200 bg-slate-50 px-3 text-sm font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+        <span className="flex shrink-0 items-center border-r border-border bg-brand-25 px-3 text-sm font-semibold text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
           $
         </span>
         <input
@@ -859,7 +1007,7 @@ export default function PackageFormPage() {
   if (loading) {
     return (
       <SubscriptionPageShell>
-        <div className="mx-auto max-w-7xl space-y-4">
+        <div className="w-full space-y-4">
           <div className="h-28 animate-pulse rounded-2xl bg-slate-200 dark:bg-slate-800" />
           <div className="grid gap-4 lg:grid-cols-12">
             <div className="h-[520px] animate-pulse rounded-2xl bg-slate-200 lg:col-span-5 dark:bg-slate-800" />
@@ -872,56 +1020,54 @@ export default function PackageFormPage() {
 
   return (
     <SubscriptionPageShell>
-      <div className="mx-auto w-full max-w-7xl pb-28">
-        <Link
-          to="/all-subscriptions"
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#4C78F5] dark:hover:text-indigo-400"
-        >
-          <FiArrowLeft size={14} />
-          Back to packages
-        </Link>
-
-        <SubscriptionNav />
-
-        <header className="mb-6 overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-br from-white via-slate-50/80 to-[#4C78F5]/[0.04] p-5 sm:p-6 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-indigo-950/40">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#18B6B4]">
-                Subscription packages
-              </p>
-              <h1 className="mt-1 text-2xl font-bold text-[#4C78F5] sm:text-3xl dark:text-indigo-300">
-                {isEdit ? "Edit package" : "New package"}
-              </h1>
-              <p className="mt-1 max-w-xl text-sm text-slate-500 dark:text-slate-400">
-                Set Loan AI pricing, card copy, usage caps, and selectable marketing
-                features.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-200">
-                <FiDollarSign size={12} className="text-[#4C78F5]" />
-                {previewMonthly != null && !Number.isNaN(previewMonthly)
-                  ? `$${previewMonthly}/mo`
-                  : "Monthly —"}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3 py-1.5 text-xs font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
-                Yearly display{" "}
-                {previewYearlyMo != null && !Number.isNaN(previewYearlyMo)
-                  ? `$${previewYearlyMo}/mo`
-                  : "—"}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50/90 px-3 py-1.5 text-xs font-semibold text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300">
-                {selectedFeatureCount} features selected
-              </span>
-            </div>
+      <div className="w-full min-w-0">
+        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <Link
+              to="/all-subscriptions"
+              className="mb-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-text-secondary transition hover:text-brand-600"
+            >
+              <FiArrowLeft size={14} />
+              Back to packages
+            </Link>
+            <h1 className="ds-page-title">
+              {isEdit ? "Edit package" : "New package"}
+            </h1>
+            <p className="ds-page-subtitle">
+              Set Loan AI pricing, card copy, usage caps, and selectable marketing
+              features.
+            </p>
           </div>
-        </header>
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-semibold text-text-primary dark:border-slate-700 dark:bg-slate-800">
+              <FiDollarSign size={12} className="text-brand-500" />
+              {previewMonthly != null && !Number.isNaN(previewMonthly)
+                ? `$${previewMonthly}/mo`
+                : "Monthly price not set"}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+              {previewYearlyMo != null && !Number.isNaN(previewYearlyMo)
+                ? `Yearly display $${previewYearlyMo}/mo`
+                : "Yearly display not set"}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-200">
+              {selectedFeatureCount} features selected
+            </span>
+          </div>
+        </div>
 
         <FormStepper
           current={step}
           onStepClick={(index) => setStep(index)}
         />
 
+        <div
+          className={
+            step <= 1
+              ? "grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]"
+              : undefined
+          }
+        >
         <form
           id="package-form"
           onSubmit={(e) => {
@@ -940,7 +1086,7 @@ export default function PackageFormPage() {
             // Block implicit form submit from text fields; Next handles progression.
             if (tag === "INPUT") e.preventDefault();
           }}
-          className="space-y-6"
+          className="min-w-0 space-y-4"
         >
           {step === 0 ? (
             <section className={sectionCardClass}>
@@ -965,8 +1111,8 @@ export default function PackageFormPage() {
                           onClick={() => applyTierQuickPick(code)}
                           className={`cursor-pointer rounded-xl border px-3 py-2 text-xs font-bold uppercase tracking-wide transition ${
                             active
-                              ? "border-[#4C78F5] bg-[#4C78F5] text-white"
-                              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#4C78F5]/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                              ? "border-brand-500 bg-brand-500 text-white"
+                              : "border-slate-200 bg-slate-50 text-slate-600 hover:border-brand-500/40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                           }`}
                         >
                           {getPackageCodeLabel(code)}
@@ -1258,8 +1404,8 @@ export default function PackageFormPage() {
               </div>
             </section>
 
-            <section className="rounded-2xl border border-dashed border-[#4C78F5]/25 bg-[#4C78F5]/[0.03] p-5 dark:border-indigo-500/30 dark:bg-indigo-500/5">
-              <div className="mb-2 flex items-center gap-2 text-[#4C78F5] dark:text-indigo-300">
+            <section className="rounded-2xl border border-dashed border-brand-200 bg-brand-25 p-5 dark:border-indigo-500/30 dark:bg-indigo-500/5">
+              <div className="mb-2 flex items-center gap-2 text-brand-600 dark:text-indigo-300">
                 <FiShield size={16} />
                 <h2 className="text-sm font-semibold">Broker access preview</h2>
               </div>
@@ -1357,28 +1503,39 @@ export default function PackageFormPage() {
             </section>
           ) : null}
         </form>
-      </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
-        <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3.5 sm:px-6">
+        {step <= 1 ? (
+          <aside className="min-w-0 xl:sticky xl:top-20">
+            <PlanPreview
+              form={form}
+              previewMonthly={previewMonthly}
+              previewYearlyMo={previewYearlyMo}
+              selectedFeatureCount={selectedFeatureCount}
+            />
+          </aside>
+        ) : null}
+        </div>
+
+        <div className="sticky bottom-3 z-30 mt-4 flex items-center gap-3 rounded-2xl border border-border bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-950">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
-              {form.name.trim() || "Untitled package"}
+            <p className="truncate text-sm font-semibold text-text-primary dark:text-slate-100">
+              {form.name.trim() || (
+                <span className="italic text-text-secondary/70">
+                  Untitled package
+                </span>
+              )}
               {form.code ? (
-                <span className="ml-1.5 font-mono text-xs font-medium text-slate-400">
+                <span className="ml-1.5 font-mono text-xs font-medium text-text-secondary">
                   {form.code}
                 </span>
               ) : null}
             </p>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-text-secondary">
               Step {step + 1} of {FORM_STEPS.length} · {FORM_STEPS[step].title}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <Link
-              to="/all-subscriptions"
-              className="inline-flex h-10 items-center justify-center rounded-xl border border-slate-200 bg-transparent px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
-            >
+            <Link to="/all-subscriptions" className="ds-btn-secondary">
               Cancel
             </Link>
             {step > 0 ? (
@@ -1386,7 +1543,7 @@ export default function PackageFormPage() {
                 type="button"
                 onClick={goBack}
                 disabled={saving}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="ds-btn-secondary disabled:opacity-60"
               >
                 <FiArrowLeft size={15} />
                 Back
@@ -1397,7 +1554,7 @@ export default function PackageFormPage() {
                 type="button"
                 onClick={goNext}
                 disabled={saving}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#4C78F5] px-5 text-sm font-semibold text-white transition hover:bg-[#0f4470] disabled:opacity-60"
+                className="ds-btn-primary disabled:opacity-60"
               >
                 Next
                 <FiArrowRight size={15} />
@@ -1407,7 +1564,7 @@ export default function PackageFormPage() {
                 type="button"
                 onClick={() => void handleSubmit()}
                 disabled={saving}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#4C78F5] px-5 text-sm font-semibold text-white transition hover:bg-[#0f4470] disabled:opacity-60"
+                className="ds-btn-primary disabled:opacity-60"
               >
                 <FiSave size={15} />
                 {saving ? "Saving…" : isEdit ? "Save changes" : "Create package"}

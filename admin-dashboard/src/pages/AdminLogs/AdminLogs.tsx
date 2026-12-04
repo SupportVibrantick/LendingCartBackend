@@ -600,50 +600,58 @@ export default function AdminLogs() {
       />
 
       <div className="w-full space-y-4 text-gray-900 dark:text-gray-100">
-        {/* Hero */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] px-5 py-5 text-white sm:px-6 sm:py-6">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
-          <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white/90 ring-1 ring-white/20">
-                <Shield className="h-3.5 w-3.5" />
-                Audit trail
-              </div>
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Activity Logs
-              </h1>
-              <p className="mt-1 max-w-xl text-sm text-white/80">
-                Review platform events across users, applications, messaging,
-                and security in one place.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 self-start">
-              <button
-                type="button"
-                onClick={exportCsv}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20"
-              >
-                <Download className="h-4 w-4" />
-                Export CSV
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  fetchLogs();
-                  fetchAnalytics();
-                }}
-                disabled={loading}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <RefreshCw
-                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-                />
-                {loading ? "Refreshing..." : "Refresh"}
-              </button>
-            </div>
-          </div>
+{/* Hero */}
+<div className="relative overflow-hidden rounded-2xl bg-white sm:px-6 sm:py-6">
+  {/* Soft decorative accents */}
+  <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#4C78F5]/10 blur-2xl" />
+  <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
+
+  <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex min-w-0 items-start gap-4">
+      {/* Icon tile */}
+      <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#4C78F5]/10 text-[#4C78F5] sm:flex">
+        <Shield className="h-6 w-6" />
+      </div>
+
+      <div className="min-w-0">
+        <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#4C78F5]/10 px-3 py-1 text-xs font-medium text-[#4C78F5]">
+          <Shield className="h-3.5 w-3.5 sm:hidden" />
+          Audit trail
         </div>
+        <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+          Activity Logs
+        </h1>
+        <p className="mt-1 max-w-xl text-sm text-slate-500">
+          Review platform events across users, applications, messaging, and
+          security in one place.
+        </p>
+      </div>
+    </div>
+
+    <div className="flex flex-wrap gap-2 self-start sm:self-center">
+      <button
+        type="button"
+        onClick={exportCsv}
+        className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4C78F5]/40"
+      >
+        <Download className="h-4 w-4" />
+        Export CSV
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          fetchLogs();
+          fetchAnalytics();
+        }}
+        disabled={loading}
+        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4C78F5] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3A5FD4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4C78F5]/40 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+        {loading ? "Refreshing..." : "Refresh"}
+      </button>
+    </div>
+  </div>
+</div>
 
         {/* KPI cards — live analytics */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">

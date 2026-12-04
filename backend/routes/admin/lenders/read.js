@@ -219,6 +219,201 @@ async function listLendersRoutes(fastify) {
       }
     }
   );
+
+  // ---------------------------------------------------------------------------
+  // GET /admin/lenders/read/:id — complete lender profile for admin detail page
+  // ---------------------------------------------------------------------------
+  fastify.get(
+    "/:id",
+    {
+      schema: {
+        tags: ["Admin -> Lenders"],
+        summary: "Get complete lender details",
+        params: {
+          type: "object",
+          properties: { id: { type: "string", format: "uuid" } },
+          required: ["id"],
+        },
+      },
+    },
+    async (request, reply) => {
+      const prisma = fastify.prisma;
+      const { id } = request.params;
+
+      try {
+        const org = await prisma.organization.findFirst({
+          where: { id, type: "LENDER" },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            phone: true,
+            status: true,
+            createdAt: true,
+            updatedAt: true,
+            isDeleted: true,
+            deletedAt: true,
+            lenderProfile: true,
+            lenderBrandingSettings: {
+              select: { brandName: true, logoUrl: true },
+            },
+            brokerLenderAccessAsLender: {
+              orderBy: { createdAt: "desc" },
+              select: {
+                brokerOrgId: true,
+                source: true,
+                isActive: true,
+                createdAt: true,
+                broker: { select: { id: true, name: true, email: true } },
+              },
+            },
+          },
+        });
+
+        if (!org) {
+          return reply
+            .status(404)
+            .send({ success: false, message: "Lender not found" });
+        }
+
+        const [users, totalProducts, activeProducts, statusGroups, recent] =
+          await Promise.all([
+            prisma.userAccount.findMany({
+              where: { organizationId: id, isDeleted: { not: true } },
+              orderBy: { createdAt: "asc" },
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+                phone: true,
+                status: true,
+                lastLoginAt: true,
+                createdAt: true,
+                roles: { select: { role: { select: { name: true } } } },
+              },
+            }),
+            prisma.lenderProduct.count({ where: { lenderOrgId: id } }),
+            prisma.lenderProduct.count({
+              where: { lenderOrgId: id, isActive: true },
+            }),
+            prisma.applicationLender.groupBy({
+              by: ["status"],
+              where: { lenderOrgId: id },
+              _count: { _all: true },
+            }),
+            prisma.applicationLender.findMany({
+              where: { lenderOrgId: id },
+              orderBy: { sentAt: "desc" },
+              take: 8,
+              select: {
+                id: true,
+                status: true,
+                sentAt: true,
+                loanApplication: {
+                  select: {
+                    id: true,
+                    applicationNumber: true,
+                    loanProductCode: true,
+                    amountRequested: true,
+                    status: true,
+                  },
+                },
+              },
+            }),
+          ]);
+
+        const mappedUsers = users.map((u) => ({
+          id: u.id,
+          firstName: u.firstName,
+          lastName: u.lastName,
+          email: u.email,
+          phone: u.phone,
+          status: u.status,
+          lastLoginAt: u.lastLoginAt,
+          createdAt: u.createdAt,
+          roles: (u.roles || []).map((r) => r.role?.name).filter(Boolean),
+        }));
+
+        const adminUser =
+          mappedUsers.find((u) => u.roles.includes("LENDER_ADMIN")) ||
+          mappedUsers[0] ||
+          null;
+
+        const byStatus = {};
+        let applicationsReceived = 0;
+        statusGroups.forEach((g) => {
+          byStatus[g.status] = g._count._all;
+          applicationsReceived += g._count._all;
+        });
+
+        const {
+          lenderProfile,
+          lenderBrandingSettings,
+          brokerLenderAccessAsLender,
+          ...organization
+        } = org;
+
+        return reply.send({
+          success: true,
+          data: {
+            organization: { ...organization, users: mappedUsers },
+            adminUser,
+            users: mappedUsers,
+            profile: lenderProfile
+              ? {
+                  ...lenderProfile,
+                  minFunding:
+                    lenderProfile.minFunding != null
+                      ? Number(lenderProfile.minFunding)
+                      : null,
+                  maxFunding:
+                    lenderProfile.maxFunding != null
+                      ? Number(lenderProfile.maxFunding)
+                      : null,
+                }
+              : null,
+            branding: lenderBrandingSettings || null,
+            brokerAccess: brokerLenderAccessAsLender.map((a) => ({
+              brokerOrgId: a.brokerOrgId,
+              brokerName: a.broker?.name || null,
+              brokerEmail: a.broker?.email || null,
+              source: a.source,
+              isActive: a.isActive,
+              createdAt: a.createdAt,
+            })),
+            stats: {
+              totalProducts,
+              activeProducts,
+              applicationsReceived,
+              applicationsByStatus: byStatus,
+            },
+            recentApplications: recent.map((r) => ({
+              id: r.id,
+              lenderStatus: r.status,
+              sentAt: r.sentAt,
+              applicationId: r.loanApplication?.id || null,
+              applicationNumber: r.loanApplication?.applicationNumber || null,
+              loanProductCode: r.loanApplication?.loanProductCode || null,
+              amountRequested:
+                r.loanApplication?.amountRequested != null
+                  ? Number(r.loanApplication.amountRequested)
+                  : null,
+              loanStatus: r.loanApplication?.status || null,
+            })),
+          },
+        });
+      } catch (error) {
+        adminLogs.error("Failed to fetch lender detail", error);
+        return reply.status(500).send({
+          success: false,
+          message: "Server error occurred while fetching lender details.",
+          details:
+            process.env.NODE_ENV === "development" ? error.message : undefined,
+        });
+      }
+    }
+  );
 }
 
 module.exports = listLendersRoutes;

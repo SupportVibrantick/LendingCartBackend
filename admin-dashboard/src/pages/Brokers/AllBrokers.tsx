@@ -85,12 +85,12 @@ function statusClass(status?: string) {
 }
 
 function formatCardDate(value?: string | null) {
-  if (!value) return "—";
+  if (!value) return "Not available";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(undefined, {
+  if (Number.isNaN(date.getTime())) return "Not available";
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
     month: "short",
-    day: "numeric",
     year: "numeric",
   });
 }
@@ -599,7 +599,7 @@ export default function BrokersPage() {
       <span className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
         ⓘ
       </span>
-      <div className="absolute left-1/2 top-full z-50 mt-2 hidden w-64 -translate-x-1/2 rounded-md bg-gray-900 px-3 py-2 text-xs text-white shadow-lg group-hover:block">
+      <div className="absolute left-1/2 top-full z-50 mt-2 hidden w-64 -translate-x-1/2 rounded-md bg-gray-900 px-3 py-2 text-xs text-white group-hover:block">
         {text}
       </div>
     </div>
@@ -635,125 +635,103 @@ export default function BrokersPage() {
     <div className="w-full pb-6 transition-colors duration-300">
       <div className="w-full">
         {/* Header */}
-        <div className="mb-4 overflow-hidden rounded-xl border border-[#4C78F5]/20 bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] p-4 text-white sm:p-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
-                Broker Database
-              </p>
-              <div className="mt-1 flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                  All Brokers
-                </h1>
-                <button
-                  type="button"
-                  onClick={() => fetchBrokers()}
-                  disabled={loading}
-                  title="Refresh list"
-                  className="group inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/25 bg-white/10 text-white transition hover:bg-white/20 active:scale-95 disabled:opacity-50"
-                >
-                  <RefreshCcw
-                    size={16}
-                    className={
-                      loading
-                        ? "animate-spin"
-                        : "transition-transform duration-500 group-hover:rotate-180"
-                    }
-                  />
-                </button>
+        <div className="mb-4 rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+                <BriefcaseBusiness size={22} />
               </div>
-              <p className="mt-1.5 max-w-xl text-sm leading-6 text-white/80">
-                Manage broker organizations, admins, and lender assignments from
-                one place.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={openAdd}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#4C78F5] transition hover:bg-white/90 active:scale-95"
-              >
-                <TiPlus className="h-3.5 w-3.5" />
-                Add Broker
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/all-brokers-lenders")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20 active:scale-95"
-              >
-                <UserCheck className="h-3.5 w-3.5" />
-                Assigned Lenders
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats — neutral cards, colored icons only */}
-        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {statCards.map(({ label, value, icon: Icon, iconWrap, hint }) => (
-            <div
-              key={label}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3.5 transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
-            >
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-                  {label}
+                <div className="flex items-center gap-2">
+                  <h1 className="ds-page-title !text-[22px]">All Brokers</h1>
+                  <button
+                    type="button"
+                    onClick={() => fetchBrokers()}
+                    disabled={loading}
+                    title="Refresh list"
+                    aria-label="Refresh brokers"
+                    className="group inline-flex h-7 w-7 items-center justify-center rounded-lg text-text-secondary transition hover:bg-brand-25 hover:text-brand-500 disabled:opacity-50"
+                  >
+                    <RefreshCcw
+                      size={14}
+                      className={
+                        loading
+                          ? "animate-spin"
+                          : "transition-transform duration-500 group-hover:rotate-180"
+                      }
+                    />
+                  </button>
+                </div>
+                <p className="mt-0.5 text-[13px] text-text-secondary">
+                  Manage broker organizations, admins and lender assignments.
                 </p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900 dark:text-white">
-                  {value}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-400">{hint}</p>
-              </div>
-              <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconWrap}`}
-              >
-                <Icon className="h-5 w-5" />
               </div>
             </div>
-          ))}
-        </div>
 
-        {/* Per page (left) + Search (right) */}
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Per page
-            </span>
-            <div className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
-              {[4, 8, 12, 16, 20].map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => setPageSize(size)}
-                  className={`min-w-9 rounded-md px-2.5 py-1.5 text-xs font-semibold transition ${
-                    pageSize === size
-                      ? "bg-[#4C78F5] text-white"
-                      : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            <div className="flex flex-wrap items-center gap-2">
+              {statCards.map(({ label, value, icon: Icon, hint }, i) => (
+                <div
+                  key={label}
+                  title={hint}
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 ${
+                    i === 0
+                      ? "border-brand-100 bg-brand-25 text-brand-700"
+                      : i === 1
+                        ? "border-emerald-100 bg-emerald-50 text-emerald-700"
+                        : "border-amber-100 bg-amber-50 text-amber-700"
                   }`}
                 >
-                  {size}
-                </button>
+                  <Icon className="h-4 w-4" />
+                  <span className="text-lg font-bold leading-none tabular-nums">
+                    {value}
+                  </span>
+                  <span className="text-xs font-medium opacity-80">
+                    {label.replace(" Brokers", "")}
+                  </span>
+                </div>
               ))}
             </div>
           </div>
 
-          <div className="relative w-full max-w-[280px] self-end sm:self-auto">
+          <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto border-t border-border px-5 py-3">
+            <button
+              type="button"
+              onClick={openAdd}
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-500 px-3.5 text-[13px] font-semibold text-white transition hover:bg-brand-600"
+            >
+              <TiPlus className="h-3.5 w-3.5" />
+              Add Broker
+            </button>
+            <span className="mx-1 h-5 w-px shrink-0 bg-border" />
+            <button
+              type="button"
+              onClick={() => navigate("/all-brokers-lenders")}
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-white px-3 text-[13px] font-semibold text-text-primary transition hover:border-brand-500/40 hover:bg-brand-25 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            >
+              <UserCheck className="h-4 w-4" />
+              Assigned Lenders
+            </button>
+          </div>
+        </div>
+
+        {/* Search + rows per page */}
+        <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-border bg-white p-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+          <div className="group relative w-full sm:w-80">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary transition-colors group-focus-within:text-brand-500"
             />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search brokers..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              placeholder="Search by name, email or phone…"
+              className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                className="absolute right-2 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-text-secondary transition hover:bg-surface hover:text-text-primary"
                 aria-label="Clear search"
                 title="Clear search"
               >
@@ -761,62 +739,76 @@ export default function BrokersPage() {
               </button>
             ) : null}
           </div>
+
+          <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+            Rows per page
+            <select
+              value={pageSize}
+              onChange={(e) => {
+                setCurrentPage(1);
+                setPageSize(Number(e.target.value));
+              }}
+              className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            >
+              {[4, 8, 12, 16, 20].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
-        {/* ================= CONTENT GRID ================= */}
+        {/* ================= CONTENT ================= */}
         {loading ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+          <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+            {Array.from({ length: Math.min(pageSize, 8) }).map((_, i) => (
               <div
                 key={i}
-                className="h-52 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white animate-pulse dark:border-slate-800 dark:bg-slate-900"
+                className="flex animate-pulse items-center gap-4 border-b border-border px-5 py-4 last:border-b-0"
               >
-                <div className="h-1 bg-slate-200 dark:bg-slate-700" />
-                <div className="space-y-4 p-5">
-                  <div className="flex gap-3">
-                    <div className="h-12 w-12 rounded-xl bg-slate-200 dark:bg-slate-700" />
-                    <div className="flex-1 space-y-2 pt-1">
-                      <div className="h-4 w-2/3 rounded bg-slate-200 dark:bg-slate-700" />
-                      <div className="h-3 w-1/3 rounded bg-slate-200 dark:bg-slate-700" />
-                    </div>
-                  </div>
-                  <div className="h-20 rounded-xl bg-slate-100 dark:bg-slate-800/50" />
+                <div className="h-10 w-10 rounded-xl bg-slate-100 dark:bg-slate-800" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-1/4 rounded bg-slate-100 dark:bg-slate-800" />
+                  <div className="h-3 w-1/6 rounded bg-slate-100 dark:bg-slate-800" />
                 </div>
+                <div className="hidden h-3.5 w-1/5 rounded bg-slate-100 dark:bg-slate-800 md:block" />
+                <div className="h-5 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
               </div>
             ))}
           </div>
         ) : isTotalEmpty ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4C78F5]/10 text-[#4C78F5]">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
               <Building2 size={26} />
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-lg font-semibold text-text-primary dark:text-white">
               No brokers yet
             </h3>
-            <p className="mt-1.5 max-w-sm text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 max-w-sm text-sm text-text-secondary">
               Get started by adding the first broker organization to the
               platform.
             </p>
             <button
               type="button"
               onClick={openAdd}
-              className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#3A5FD4]"
+              className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
             >
               <TiPlus className="h-3.5 w-3.5" />
               Add Broker
             </button>
           </div>
         ) : isSearchEmpty ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-text-secondary dark:bg-slate-800">
               <SearchX size={26} />
             </div>
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+            <h3 className="text-lg font-semibold text-text-primary dark:text-white">
               No results found
             </h3>
-            <p className="mt-1.5 max-w-md text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 max-w-md text-sm text-text-secondary">
               We couldn’t find any broker matching{" "}
-              <span className="font-semibold text-slate-800 dark:text-slate-200">
+              <span className="font-semibold text-text-primary">
                 “{query}”
               </span>
               . Try a different name, email, or phone.
@@ -825,134 +817,133 @@ export default function BrokersPage() {
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="ds-btn-secondary"
               >
                 <X size={14} />
                 Clear search
               </button>
-              <button
-                type="button"
-                onClick={openAdd}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#3A5FD4]"
-              >
+              <button type="button" onClick={openAdd} className="ds-btn-primary">
                 <TiPlus className="h-3.5 w-3.5" />
                 Add Broker
               </button>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {brokers.map((l) => (
-              <div
-                key={l.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  setActiveBrokerId(l.id);
-                  navigate(BROKER_DETAIL_PATH);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setActiveBrokerId(l.id);
-                    navigate(BROKER_DETAIL_PATH);
-                  }
-                }}
-                className="group flex w-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors duration-200 hover:border-[#4C78F5]/35 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-500/40 cursor-pointer"
-              >
-                <div className="h-1 bg-gradient-to-r from-[#4C78F5] via-[#18B6B4] to-emerald-400 opacity-80 group-hover:opacity-100" />
-
-                <div className="flex flex-1 flex-col p-4">
-                  <div className="flex items-start gap-3">
-                    <div className="relative flex-shrink-0">
-                      <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-emerald-100 bg-gradient-to-br from-emerald-50 to-teal-50 dark:border-emerald-500/20 dark:from-emerald-500/10 dark:to-teal-500/10">
-                        {l.profileImage ? (
-                          <img
-                            src={`${API_BASE}/public${l.profileImage}`}
-                            className="h-full w-full object-cover"
-                            onError={(e: any) => {
-                              e.currentTarget.src = "/circle_logo.png";
-                            }}
-                            alt={l.name}
-                          />
-                        ) : (
-                          <Building2
-                            size={18}
-                            className="text-emerald-600 dark:text-emerald-400"
-                          />
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-1.5">
-                        <h3
-                          className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#4C78F5] dark:text-white dark:group-hover:text-indigo-300"
-                          title={l.name}
-                        >
-                          {l.name}
-                        </h3>
-                        <span
-                          className={`pointer-events-none inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide ${statusClass(
-                            l.status,
-                          )}`}
-                        >
-                          {l.status === "ACTIVE" && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
+            <table className="ds-table [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700!">
+              <thead>
+                <tr>
+                  <th>Broker</th>
+                  <th className="hidden md:table-cell">Contact</th>
+                  <th>Status</th>
+                  <th className="hidden lg:table-cell">Created</th>
+                  <th className="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {brokers.map((l) => (
+                  <tr
+                    key={l.id}
+                    onClick={() => {
+                      setActiveBrokerId(l.id);
+                      navigate(BROKER_DETAIL_PATH);
+                    }}
+                    className="cursor-pointer"
+                  >
+                    <td>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-brand-100 bg-brand-50 dark:border-brand-500/20 dark:bg-brand-500/10">
+                          {l.profileImage ? (
+                            <img
+                              src={`${API_BASE}/public${l.profileImage}`}
+                              className="h-full w-full object-cover"
+                              onError={(e: any) => {
+                                e.currentTarget.src = "/circle_logo.png";
+                              }}
+                              alt={l.name}
+                            />
+                          ) : (
+                            <Building2 size={18} className="text-brand-500" />
                           )}
-                          {l.status || "UNKNOWN"}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="ds-table-title max-w-[260px]" title={l.name}>
+                            {l.name}
+                          </p>
+                          <p className="ds-table-meta max-w-[260px] md:hidden" title={l.email}>
+                            {l.email || "Broker organization"}
+                          </p>
+                          <p className="ds-table-meta hidden md:block">
+                            Broker organization
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="hidden md:table-cell">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <Mail size={13} className="shrink-0 text-brand-400" />
+                          {l.email ? (
+                            <span className="max-w-[260px] truncate text-sm text-text-primary" title={l.email}>
+                              {l.email}
+                            </span>
+                          ) : (
+                            <span className="text-xs italic text-text-secondary/70">No email</span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Phone size={13} className="shrink-0 text-brand-400" />
+                          {l.phone ? (
+                            <span className="text-[13px] text-text-secondary">{l.phone}</span>
+                          ) : (
+                            <span className="text-xs italic text-text-secondary/70">No phone added</span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${statusClass(
+                          l.status,
+                        )}`}
+                      >
+                        {l.status === "ACTIVE" && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        )}
+                        {l.status || "UNKNOWN"}
+                      </span>
+                    </td>
+                    <td className="hidden lg:table-cell">
+                      <span className="text-sm text-text-secondary">
+                        {formatCardDate(l.createdAt)}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="flex items-center justify-end">
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-brand-500/20 bg-brand-500/5 px-2.5 py-1.5 text-xs font-semibold text-brand-500 transition hover:bg-brand-500/10">
+                          View details
+                          <ChevronRight size={13} />
                         </span>
                       </div>
-                      <p className="mt-1 text-[10px] font-medium uppercase tracking-wide text-slate-400">
-                        Broker organization
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-3 space-y-2 rounded-lg border border-slate-100 bg-slate-50/80 p-2.5 dark:border-slate-800 dark:bg-slate-800/40">
-                    <div className="flex items-start gap-2.5 text-slate-600 dark:text-slate-300">
-                      <Mail size={13} className="mt-0.5 shrink-0 text-slate-400" />
-                      <span
-                        className="min-w-0 break-all text-[11px] leading-relaxed"
-                        title={l.email}
-                      >
-                        {l.email || "—"}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300">
-                      <Phone size={13} className="shrink-0 text-slate-400" />
-                      <span className="text-[11px]">{l.phone || "—"}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/60 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/30">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                    Created {formatCardDate(l.createdAt)}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#4C78F5] opacity-0 transition-opacity group-hover:opacity-100 dark:text-indigo-400">
-                    View details
-                    <ChevronRight size={12} />
-                  </span>
-                </div>
-              </div>
-            ))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
 
         {/* ================= PAGINATION ================= */}
         {!loading && total > 0 && (
-          <div className="mt-6 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-border bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-text-secondary">
               Showing{" "}
-              <span className="font-semibold text-slate-800 dark:text-slate-100">
+              <span className="font-semibold text-text-primary">
                 {Math.min((currentPage - 1) * pageSize + 1, total)}–
                 {Math.min(currentPage * pageSize, total)}
               </span>{" "}
               of{" "}
-              <span className="font-semibold text-slate-800 dark:text-slate-100">
-                {total}
-              </span>{" "}
+              <span className="font-semibold text-text-primary">{total}</span>{" "}
               broker{total === 1 ? "" : "s"}
             </p>
 
@@ -962,43 +953,41 @@ export default function BrokersPage() {
                   type="button"
                   disabled={currentPage === 1}
                   onClick={() => gotoPage(currentPage - 1)}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
                 >
                   <ChevronLeft size={16} />
                   Prev
                 </button>
 
-                <div className="flex items-center gap-1">
-                  {getPageNumbers().map((page, index) =>
-                    page === "ellipsis" ? (
-                      <span
-                        key={`e-${index}`}
-                        className="px-1.5 text-sm text-slate-400"
-                      >
-                        …
-                      </span>
-                    ) : (
-                      <button
-                        key={page}
-                        type="button"
-                        onClick={() => gotoPage(page)}
-                        className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition ${
-                          page === currentPage
-                            ? "bg-[#4C78F5] text-white shadow-sm"
-                            : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-                        }`}
-                      >
-                        {page}
-                      </button>
-                    ),
-                  )}
-                </div>
+                {getPageNumbers().map((page, index) =>
+                  page === "ellipsis" ? (
+                    <span
+                      key={`e-${index}`}
+                      className="px-1.5 text-sm text-text-secondary"
+                    >
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={page}
+                      type="button"
+                      onClick={() => gotoPage(page)}
+                      className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 text-xs font-semibold transition ${
+                        page === currentPage
+                          ? "bg-brand-500 text-white"
+                          : "border border-border bg-white text-text-primary hover:bg-surface dark:border-slate-700 dark:bg-slate-900"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ),
+                )}
 
                 <button
                   type="button"
                   disabled={currentPage === totalPages}
                   onClick={() => gotoPage(currentPage + 1)}
-                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                  className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-xs font-semibold text-text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900"
                 >
                   Next
                   <ChevronRight size={16} />
@@ -1480,7 +1469,7 @@ export default function BrokersPage() {
         {/* Admins Modal */}
         {showAdminsFor && (
           <div className="fixed inset-0 z-600000 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-            <div className="bg-white rounded-xl p-6 w-full max-w-2xl shadow-lg dark:bg-slate-900 dark:border dark:border-slate-700">
+            <div className="bg-white rounded-xl p-6 w-full max-w-2xl dark:bg-slate-900 dark:border dark:border-slate-700">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                   Admins for {showAdminsFor.name}
@@ -1511,7 +1500,7 @@ export default function BrokersPage() {
                     {admins.map((a, idx) => (
                       <div
                         key={a.id ?? idx}
-                        className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-4 transition hover:shadow-sm"
+                        className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 p-4 transition"
                       >
                         {editingAdminId === a.id ? (
                           /* ===== EDIT MODE ===== */

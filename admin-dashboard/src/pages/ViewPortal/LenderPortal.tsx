@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
 import {
+  BadgeCheck,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -8,10 +9,12 @@ import {
   LayoutGrid,
   Loader2,
   Mail,
+  MapPin,
+  Package,
+  Phone,
   RefreshCcw,
   Search,
   SearchX,
-  Shield,
   X,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -36,7 +39,16 @@ type Lender = {
   organizationId: string;
   name: string;
   profileImage: string | null;
-  adminEmail: string;
+  adminEmail: string | null;
+  adminName?: string | null;
+  phone?: string | null;
+  status?: string | null;
+  createdAt?: string | null;
+  lastLoginAt?: string | null;
+  lenderType?: string | null;
+  location?: string | null;
+  profileStatus?: string | null;
+  productCount?: number;
 };
 
 type ListMeta = {
@@ -46,19 +58,41 @@ type ListMeta = {
   totalPages: number;
 };
 
-const avatarTone = (name: string) => {
-  const tones = [
-    "from-[#4C78F5] to-[#1a6fad]",
-    "from-teal-600 to-cyan-600",
-    "from-slate-600 to-slate-800",
-    "from-emerald-600 to-teal-700",
-    "from-sky-600 to-blue-700",
-  ];
-  const index =
-    Math.abs(
-      Array.from(name || "").reduce((sum, ch) => sum + ch.charCodeAt(0), 0),
-    ) % tones.length;
-  return tones[index];
+const TH =
+  "[&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700!";
+
+const formatDate = (value?: string | null) => {
+  if (!value) return "";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const profileTone = (status?: string | null) => {
+  switch (status) {
+    case "COMPLETED":
+      return { label: "Complete", cls: "text-emerald-600" };
+    case "INCOMPLETE":
+      return { label: "Incomplete", cls: "text-amber-600" };
+    default:
+      return { label: "Draft", cls: "text-text-secondary" };
+  }
+};
+
+const buildPageList = (current: number, total: number): (number | "…")[] => {
+  if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | "…")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push("…");
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push("…");
+  pages.push(total);
+  return pages;
 };
 
 const ImpersonateLenders = () => {
@@ -167,72 +201,68 @@ const ImpersonateLenders = () => {
 
   const rangeStart = total === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const rangeEnd = Math.min(currentPage * pageSize, total);
-  const shortOrgId = (id: string) =>
-    id.length <= 12 ? id : `${id.slice(0, 6)}…${id.slice(-4)}`;
+  const activeOnPage = lenders.filter((l) => l.status === "ACTIVE").length;
+  const productsOnPage = lenders.reduce(
+    (sum, l) => sum + (l.productCount ?? 0),
+    0,
+  );
+
+  const stats = [
+    {
+      label: debouncedSearch ? "Matching lenders" : "Total lenders",
+      value: total,
+      icon: LayoutGrid,
+      iconWrap: "bg-brand-50 text-brand-600",
+    },
+    {
+      label: "Active on page",
+      value: activeOnPage,
+      icon: BadgeCheck,
+      iconWrap: "bg-emerald-50 text-emerald-600",
+    },
+    {
+      label: "Products on page",
+      value: productsOnPage,
+      icon: Package,
+      iconWrap: "bg-violet-50 text-violet-600",
+    },
+  ];
 
   return (
-    <div className="w-full space-y-4 text-gray-900 dark:text-gray-100">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#4C78F5] via-[#3A5FD4] to-[#2E4BB0] px-5 py-5 text-white sm:px-6 sm:py-6">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-12 left-1/3 h-36 w-36 rounded-full bg-fuchsia-300/20 blur-2xl" />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="w-full max-w-full space-y-4 overflow-hidden text-text-primary dark:text-slate-100">
+      {/* Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
+            <Landmark className="h-5 w-5" />
+          </span>
           <div className="min-w-0">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white/90 ring-1 ring-white/20">
-              <Landmark className="h-3.5 w-3.5" />
-              View portal
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Lender Portal Access
-            </h1>
-            <p className="mt-1 max-w-xl text-sm text-white/80">
-              Search active lender organizations and open their portal in a new
-              tab to review the live experience.
+            <h1 className="ds-page-title !text-[22px]">Lender Portal Access</h1>
+            <p className="ds-page-subtitle">
+              Search lender organizations and open their portal in a new tab to
+              review the live experience.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => fetchLenders()}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#4C78F5] transition hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <RefreshCcw
-              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-            />
-            {loading ? "Refreshing..." : "Refresh"}
-          </button>
         </div>
+        <button
+          type="button"
+          onClick={() => fetchLenders()}
+          disabled={loading}
+          className="ds-btn-secondary h-9 shrink-0 self-start px-3 text-xs disabled:opacity-60 sm:self-auto"
+        >
+          <RefreshCcw
+            className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}
+          />
+          {loading ? "Refreshing…" : "Refresh"}
+        </button>
       </div>
 
       {/* KPI cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          {
-            label: debouncedSearch ? "Matching lenders" : "Total lenders",
-            value: total,
-            icon: LayoutGrid,
-            iconWrap:
-              "bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300",
-          },
-          {
-            label: "On this page",
-            value: lenders.length,
-            icon: Landmark,
-            iconWrap:
-              "bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300",
-          },
-          {
-            label: "Access mode",
-            value: "Impersonate",
-            icon: Shield,
-            iconWrap:
-              "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-            isText: true,
-          },
-        ].map(({ label, value, icon: Icon, iconWrap, isText }) => (
+        {stats.map(({ label, value, icon: Icon, iconWrap }) => (
           <div
             key={label}
-            className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900"
+            className="flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-3.5 dark:border-slate-700 dark:bg-slate-900"
           >
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconWrap}`}
@@ -240,41 +270,41 @@ const ImpersonateLenders = () => {
               <Icon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-gray-500 dark:text-slate-400">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
                 {label}
               </p>
-              <p
-                className={`font-semibold text-gray-900 dark:text-white ${
-                  isText ? "text-base" : "text-xl tabular-nums"
-                }`}
-              >
-                {loading && !isText ? "—" : value}
-              </p>
+              {loading && lenders.length === 0 ? (
+                <div className="mt-1 h-6 w-10 animate-pulse rounded bg-surface" />
+              ) : (
+                <p className="text-xl font-bold tabular-nums leading-tight text-text-primary dark:text-white">
+                  {value}
+                </p>
+              )}
             </div>
           </div>
         ))}
       </div>
 
       {/* Table card */}
-      <div className="overflow-hidden rounded-xl border border-gray-100 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="flex flex-col gap-3 border-b border-gray-100 p-4 dark:border-slate-800 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-700 dark:bg-slate-900">
+        <div className="flex flex-col gap-3 border-b border-border p-4 dark:border-slate-800 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <h2 className="text-base font-semibold text-gray-900 dark:text-white">
+            <h2 className="text-sm font-semibold text-text-primary dark:text-white">
               Lender organizations
             </h2>
-            <p className="mt-0.5 text-sm text-gray-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-text-secondary">
               {total} lender{total === 1 ? "" : "s"}
               {debouncedSearch ? " matching search" : " available"}
             </p>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-            <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
               <input
                 type="search"
-                placeholder="Search name or email..."
-                className="h-10 w-full rounded-xl border border-gray-200 bg-white py-2 pl-9 pr-9 text-sm text-gray-900 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
+                placeholder="Search name or email…"
+                className="h-10 w-full rounded-xl border border-border bg-white py-2 pl-9 pr-9 text-sm text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -282,7 +312,7 @@ const ImpersonateLenders = () => {
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-gray-400 hover:text-gray-600 dark:hover:text-slate-200"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-text-secondary hover:text-text-primary"
                   aria-label="Clear search"
                 >
                   <X className="h-4 w-4" />
@@ -290,12 +320,12 @@ const ImpersonateLenders = () => {
               ) : null}
             </div>
 
-            <label className="flex items-center gap-2 self-end text-xs text-gray-500 sm:self-auto dark:text-slate-400">
-              Per page
+            <label className="flex items-center gap-2 self-end text-xs text-text-secondary sm:self-auto">
+              Rows per page
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                className="h-10 rounded-xl border border-gray-200 bg-white px-2.5 text-sm font-medium text-gray-700 outline-none transition focus:border-[#4C78F5] focus:ring-2 focus:ring-[#4C78F5]/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+                className="h-10 rounded-xl border border-border bg-white px-2.5 text-sm font-medium text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
                 aria-label="Rows per page"
               >
                 {PAGE_SIZE_OPTIONS.map((size) => (
@@ -309,42 +339,47 @@ const ImpersonateLenders = () => {
         </div>
 
         <div className="custom-scrollbar overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="sticky top-0 z-[1] bg-slate-50/95 backdrop-blur dark:bg-slate-800/90">
-              <tr className="border-b border-gray-200 text-[11px] font-semibold uppercase tracking-[0.08em] text-gray-500 dark:border-slate-700 dark:text-slate-400">
-                <th className="px-5 py-3.5 sm:px-6">Organization</th>
-                <th className="px-5 py-3.5 sm:px-6">Admin email</th>
-                <th className="w-[170px] px-5 py-3.5 text-right sm:px-6">
-                  Action
-                </th>
+          <table className={`ds-table w-full table-fixed ${TH}`}>
+            <thead>
+              <tr>
+                <th className="w-[19%]">Organization</th>
+                <th className="w-[21%]">Admin contact</th>
+                <th className="w-[15%]">Phone &amp; activity</th>
+                <th className="w-[15%]">Lender profile</th>
+                <th className="w-[7%]">Products</th>
+                <th className="w-[10%]">Status</th>
+                <th className="w-[13%] text-right">Action</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
-              {loading ? (
-                <tr>
-                  <td colSpan={3} className="px-6 py-16">
-                    <div className="flex flex-col items-center justify-center gap-3 text-[#4C78F5] dark:text-sky-400">
-                      <Loader2 className="h-8 w-8 animate-spin" />
-                      <p className="text-sm font-medium text-gray-600 dark:text-slate-300">
-                        Loading lender portals…
-                      </p>
-                    </div>
-                  </td>
-                </tr>
+            <tbody
+              className={`divide-y divide-border dark:divide-slate-800 ${
+                loading && lenders.length > 0 ? "opacity-60" : ""
+              }`}
+            >
+              {loading && lenders.length === 0 ? (
+                Array.from({ length: Math.min(pageSize, 5) }).map((_, i) => (
+                  <tr key={`sk-${i}`}>
+                    {Array.from({ length: 7 }).map((__, j) => (
+                      <td key={j}>
+                        <div className="h-4 w-3/4 animate-pulse rounded bg-surface" />
+                      </td>
+                    ))}
+                  </tr>
+                ))
               ) : lenders.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-6 py-16">
+                  <td colSpan={7} className="px-6 py-14">
                     <div className="flex flex-col items-center justify-center text-center">
-                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-50 text-gray-400 dark:bg-slate-800 dark:text-slate-500">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-text-secondary">
                         <SearchX className="h-6 w-6" />
                       </div>
-                      <p className="text-sm font-medium text-gray-800 dark:text-slate-200">
+                      <p className="text-sm font-medium text-text-primary">
                         {debouncedSearch
                           ? "No results found"
                           : "No lenders found"}
                       </p>
-                      <p className="mt-1 max-w-sm text-sm text-gray-500 dark:text-slate-400">
+                      <p className="mt-1 max-w-sm text-sm text-text-secondary">
                         {debouncedSearch
                           ? `Nothing matched "${debouncedSearch}". Try a different name or email.`
                           : "Lender organizations will appear here once available."}
@@ -353,7 +388,7 @@ const ImpersonateLenders = () => {
                         <button
                           type="button"
                           onClick={() => setSearchQuery("")}
-                          className="mt-3 text-sm font-medium text-[#4C78F5] hover:underline dark:text-sky-400"
+                          className="mt-3 text-sm font-medium text-brand-600 hover:underline"
                         >
                           Clear search
                         </button>
@@ -364,20 +399,18 @@ const ImpersonateLenders = () => {
               ) : (
                 lenders.map((lender) => {
                   const isEntering = enteringId === lender.organizationId;
+                  const joined = formatDate(lender.createdAt);
+                  const lastLogin = formatDate(lender.lastLoginAt);
+                  const isActive = lender.status === "ACTIVE";
+                  const profile = profileTone(lender.profileStatus);
                   return (
                     <tr
                       key={lender.organizationId}
-                      className="group relative transition-colors hover:bg-[#4C78F5]/[0.03] dark:hover:bg-slate-800/50"
+                      className="transition-colors hover:bg-brand-25/60 dark:hover:bg-slate-800/50"
                     >
-                      <td className="relative px-5 py-4 sm:px-6">
-                        <span
-                          className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-[#4C78F5] opacity-0 transition group-hover:opacity-80"
-                          aria-hidden
-                        />
-                        <div className="flex items-center gap-3.5">
-                          <div
-                            className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br text-sm font-bold text-white ring-2 ring-white dark:ring-slate-900 ${avatarTone(lender.name)}`}
-                          >
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-500 text-sm font-bold text-white">
                             {lender.profileImage ? (
                               <img
                                 src={`${API_BASE}${lender.profileImage}`}
@@ -389,33 +422,103 @@ const ImpersonateLenders = () => {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate font-semibold text-gray-900 dark:text-white">
+                            <p className="ds-table-title">
                               {lender.name || "Untitled organization"}
                             </p>
-                            <p className="mt-0.5 truncate font-mono text-[11px] text-gray-400">
-                              {shortOrgId(lender.organizationId)}
+                            <p className="ds-table-meta">
+                              {joined ? `Joined ${joined}` : "Join date unavailable"}
                             </p>
                           </div>
                         </div>
                       </td>
 
-                      <td className="px-5 py-4 sm:px-6">
-                        <div className="inline-flex max-w-full items-center gap-2 rounded-xl border border-gray-100 bg-gray-50 px-2.5 py-1.5 text-gray-600 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
-                          <Mail className="h-3.5 w-3.5 shrink-0 text-gray-400" />
-                          <span className="truncate text-sm">
-                            {lender.adminEmail || "—"}
-                          </span>
+                      <td>
+                        <div className="min-w-0">
+                          <p className="ds-table-title">
+                            {lender.adminName || "Admin name not set"}
+                          </p>
+                          <p className="ds-table-meta flex items-center gap-1.5">
+                            <Mail className="h-3 w-3 shrink-0" />
+                            <span className="truncate">
+                              {lender.adminEmail || "No email"}
+                            </span>
+                          </p>
                         </div>
                       </td>
 
-                      <td className="px-5 py-4 text-right sm:px-6">
+                      <td>
+                        <div className="min-w-0">
+                          {lender.phone ? (
+                            <p className="flex items-center gap-1.5 text-sm text-text-primary dark:text-slate-200">
+                              <Phone className="h-3.5 w-3.5 shrink-0 text-text-secondary" />
+                              <span className="truncate">{lender.phone}</span>
+                            </p>
+                          ) : (
+                            <p className="ds-table-muted truncate">
+                              No phone added
+                            </p>
+                          )}
+                          <p className="ds-table-meta">
+                            {lastLogin
+                              ? `Last login ${lastLogin}`
+                              : "Never logged in"}
+                          </p>
+                        </div>
+                      </td>
+
+                      <td>
+                        <div className="min-w-0">
+                          <p className="ds-table-title">
+                            {lender.lenderType || "Type not set"}
+                          </p>
+                          <p className="ds-table-meta flex items-center gap-1.5">
+                            <MapPin className="h-3 w-3 shrink-0" />
+                            <span className="truncate">
+                              {lender.location || "Location not set"}
+                            </span>
+                          </p>
+                        </div>
+                      </td>
+
+                      <td>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-600 ring-1 ring-inset ring-violet-200">
+                          <Package className="h-3 w-3" />
+                          {lender.productCount ?? 0}
+                        </span>
+                      </td>
+
+                      <td>
+                        <div className="min-w-0">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
+                              isActive
+                                ? "bg-emerald-50 text-emerald-600 ring-emerald-200"
+                                : "bg-slate-100 text-slate-600 ring-slate-200"
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                isActive ? "bg-emerald-500" : "bg-slate-400"
+                              }`}
+                            />
+                            {isActive ? "Active" : "Inactive"}
+                          </span>
+                          <p
+                            className={`mt-1 truncate text-[11px] font-medium ${profile.cls}`}
+                          >
+                            {profile.label}
+                          </p>
+                        </div>
+                      </td>
+
+                      <td className="text-right">
                         <button
                           type="button"
                           disabled={Boolean(enteringId)}
                           onClick={() =>
                             handleViewPortal(lender.organizationId)
                           }
-                          className="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-[#4C78F5] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0f4573] disabled:cursor-not-allowed disabled:opacity-60"
+                          className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-500 px-2.5 py-2 text-xs font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           {isEntering ? (
                             <>
@@ -439,14 +542,14 @@ const ImpersonateLenders = () => {
         </div>
 
         {total > 0 ? (
-          <div className="flex flex-col gap-3 border-t border-gray-100 px-5 py-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p className="text-sm text-gray-500 dark:text-slate-400">
+          <div className="flex flex-col gap-3 border-t border-border px-5 py-3.5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-text-secondary">
               Showing{" "}
-              <span className="font-medium text-gray-700 dark:text-slate-200">
+              <span className="font-medium text-text-primary dark:text-slate-200">
                 {rangeStart}–{rangeEnd}
               </span>{" "}
               of{" "}
-              <span className="font-medium text-gray-700 dark:text-slate-200">
+              <span className="font-medium text-text-primary dark:text-slate-200">
                 {total}
               </span>
             </p>
@@ -456,42 +559,36 @@ const ImpersonateLenders = () => {
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                 disabled={currentPage === 1 || loading}
-                className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-sm font-medium text-text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
-                <span className="inline-flex items-center gap-1">
-                  <ChevronLeft className="h-4 w-4" />
-                  Prev
-                </span>
+                <ChevronLeft className="h-4 w-4" />
+                Prev
               </button>
 
-              {Array.from({ length: Math.min(totalPages, 5) }).map((_, i) => {
-                const half = Math.floor(5 / 2);
-                let startPage = 1;
-                if (totalPages <= 5) startPage = 1;
-                else if (currentPage <= half + 1) startPage = 1;
-                else if (currentPage >= totalPages - half)
-                  startPage = totalPages - 4;
-                else startPage = currentPage - half;
-
-                const page = startPage + i;
-                if (page > totalPages) return null;
-
-                return (
+              {buildPageList(currentPage, totalPages).map((page, idx) =>
+                page === "…" ? (
+                  <span
+                    key={`gap-${idx}`}
+                    className="px-1 text-sm text-text-secondary"
+                  >
+                    …
+                  </span>
+                ) : (
                   <button
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
                     disabled={loading}
-                    className={`min-w-8 rounded-lg border px-2.5 py-1.5 text-sm font-medium transition ${
+                    className={`h-8 min-w-8 rounded-lg border px-2.5 text-sm font-medium transition ${
                       page === currentPage
-                        ? "border-[#4C78F5] bg-[#4C78F5] text-white"
-                        : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                        ? "border-brand-500 bg-brand-500 text-white"
+                        : "border-border bg-white text-text-primary hover:bg-surface dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                     }`}
                   >
                     {page}
                   </button>
-                );
-              })}
+                ),
+              )}
 
               <button
                 type="button"
@@ -499,12 +596,10 @@ const ImpersonateLenders = () => {
                   setCurrentPage((p) => Math.min(p + 1, totalPages))
                 }
                 disabled={currentPage >= totalPages || loading}
-                className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white px-2.5 text-sm font-medium text-text-primary transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               >
-                <span className="inline-flex items-center gap-1">
-                  Next
-                  <ChevronRight className="h-4 w-4" />
-                </span>
+                Next
+                <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>

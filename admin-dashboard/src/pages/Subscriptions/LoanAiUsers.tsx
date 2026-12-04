@@ -5,7 +5,6 @@ import {
   FiClock,
   FiExternalLink,
   FiRefreshCw,
-  FiSearch,
   FiUserCheck,
   FiUsers,
 } from "react-icons/fi";
@@ -13,11 +12,17 @@ import SubscriptionNav from "../../components/subscriptions/SubscriptionNav";
 import {
   FilterBar,
   PaginationBar,
+  SearchField,
+  StatCard,
+  StatGrid,
   StatusBadge,
   SubscriptionPageHeader,
   SubscriptionPageShell,
+  SUBSCRIPTION_TABLE_TH,
+  TableCard,
+  TableEmptyRow,
   TableSkeleton,
-  filterControlClass,
+  toolbarSelectClass,
 } from "../../components/subscriptions/SubscriptionUi";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import {
@@ -30,6 +35,22 @@ import {
 } from "../../lib/loanAiUsersApi";
 import { getPackageCodeLabel } from "../../lib/packageDisplay";
 import { openSubscriberDetail } from "../../lib/subscriberNavigation";
+
+const COLUMNS = [
+  { label: "User", width: "26%" },
+  { label: "Registered", width: "14%" },
+  { label: "Last login", width: "14%" },
+  { label: "Status", width: "11%" },
+  { label: "Plan", width: "14%" },
+  { label: "Add-ons", width: "9%" },
+  { label: "Actions", width: "12%" },
+];
+
+const NOT_SET = (text: string) => (
+  <span className="text-[12px] font-medium italic text-text-secondary/70">
+    {text}
+  </span>
+);
 
 export default function LoanAiUsers() {
   const navigate = useNavigate();
@@ -96,27 +117,6 @@ export default function LoanAiUsers() {
     await Promise.all([fetchRows(), loadStats()]);
   };
 
-  const statCards = [
-    {
-      label: "Total signups",
-      value: stats.total,
-      icon: <FiUsers size={18} />,
-      tone: "bg-[#4C78F5]/10 text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300",
-    },
-    {
-      label: "Subscribed",
-      value: stats.subscribed,
-      icon: <FiUserCheck size={18} />,
-      tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300",
-    },
-    {
-      label: "Registered only",
-      value: stats.pending,
-      icon: <FiClock size={18} />,
-      tone: "bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300",
-    },
-  ];
-
   return (
     <SubscriptionPageShell>
       <SubscriptionPageHeader
@@ -127,10 +127,10 @@ export default function LoanAiUsers() {
             type="button"
             onClick={() => void refreshAll()}
             disabled={loading}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="ds-btn-secondary h-9 px-3 text-xs disabled:opacity-60"
           >
             <FiRefreshCw
-              size={15}
+              size={14}
               className={loading ? "animate-spin" : undefined}
             />
             Refresh
@@ -140,112 +140,82 @@ export default function LoanAiUsers() {
 
       <SubscriptionNav />
 
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {statCards.map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div className="flex items-center gap-3">
-              <span
-                className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.tone}`}
-              >
-                {stat.icon}
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                  {stat.label}
-                </p>
-                <p className="text-xl font-bold text-slate-900 dark:text-white">
-                  {stat.value}
-                </p>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <StatGrid>
+        <StatCard
+          label="Total signups"
+          value={stats.total}
+          icon={<FiUsers size={14} />}
+          tone="brand"
+        />
+        <StatCard
+          label="Subscribed"
+          value={stats.subscribed}
+          icon={<FiUserCheck size={14} />}
+          tone="success"
+        />
+        <StatCard
+          label="Registered only"
+          value={stats.pending}
+          icon={<FiClock size={14} />}
+          tone="warning"
+        />
+      </StatGrid>
 
-      <FilterBar>
-        <div className="relative flex-1">
-          <FiSearch
-            className="absolute top-1/2 left-3 -translate-y-1/2 text-slate-400"
-            size={16}
-          />
-          <input
+      <TableCard>
+        <FilterBar embedded>
+          <SearchField
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by name or email..."
-            className={`w-full py-2.5 pr-10 pl-10 ${filterControlClass}`}
+            onChange={setSearch}
+            placeholder="Search by name or email…"
           />
-          {search ? (
-            <button
-              type="button"
-              onClick={() => setSearch("")}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-600"
-              aria-label="Clear search"
-            >
-              Clear
-            </button>
-          ) : null}
-        </div>
-        <select
-          value={filterStatus}
-          onChange={(e) => setFilterStatus(e.target.value)}
-          className={filterControlClass}
-        >
-          <option value="">All users</option>
-          <option value="true">Subscribed</option>
-          <option value="false">Registered only</option>
-        </select>
-      </FilterBar>
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className={`${toolbarSelectClass} lg:ml-auto`}
+          >
+            <option value="">All users</option>
+            <option value="true">Subscribed</option>
+            <option value="false">Registered only</option>
+          </select>
+        </FilterBar>
 
-      {debouncedSearch ? (
-        <p className="mb-4 text-xs text-slate-500">
-          Showing results for &ldquo;{debouncedSearch}&rdquo;
-          {loading ? " — searching..." : ` — ${total} found`}
-        </p>
-      ) : null}
-
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
+        <div className="w-full overflow-x-auto">
+          <table className={`ds-table w-full table-fixed ${SUBSCRIPTION_TABLE_TH}`}>
+            <colgroup>
+              {COLUMNS.map((col) => (
+                <col key={col.label} style={{ width: col.width }} />
+              ))}
+            </colgroup>
+            <thead>
               <tr>
-                <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Registered</th>
-                <th className="px-4 py-3">Last login</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Plan</th>
-                <th className="px-4 py-3">Add-ons</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                {COLUMNS.map((col) => (
+                  <th
+                    key={col.label}
+                    className={col.label === "Actions" ? "text-right!" : undefined}
+                  >
+                    {col.label}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                <TableSkeleton columns={7} />
+              {loading && rows.length === 0 ? (
+                <TableSkeleton columns={COLUMNS.length} />
               ) : rows.length === 0 ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-14 text-center text-slate-500"
-                  >
-                    <div className="mx-auto flex max-w-sm flex-col items-center gap-2">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800">
-                        <FiUsers size={22} />
-                      </span>
-                      <p className="font-medium text-slate-700 dark:text-slate-200">
-                        {debouncedSearch
-                          ? "No users match your search"
-                          : "No Loan AI registrations yet"}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {debouncedSearch
-                          ? "Try a different name or email."
-                          : "New signups from the marketing site will show up here."}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
+                <TableEmptyRow
+                  colSpan={COLUMNS.length}
+                  icon={<FiUsers size={20} />}
+                  title={
+                    debouncedSearch
+                      ? "No users match your search"
+                      : "No Loan AI registrations yet"
+                  }
+                  description={
+                    debouncedSearch
+                      ? "Try a different name or email."
+                      : "New signups from the marketing site will show up here."
+                  }
+                />
               ) : (
                 rows.map((row) => {
                   const addOnCount = Array.isArray(
@@ -253,70 +223,66 @@ export default function LoanAiUsers() {
                   )
                     ? row.subscription.purchasedAddOns.length
                     : 0;
+                  const name = formatUserName(row);
 
                   return (
-                    <tr
-                      key={row.id}
-                      className="border-t border-slate-100 transition hover:bg-slate-50/80 dark:border-slate-800 dark:hover:bg-slate-800/40"
-                    >
-                      <td className="px-4 py-3.5">
+                    <tr key={row.id}>
+                      <td title={`${name} · ${row.email}`}>
                         <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4C78F5]/10 text-xs font-bold text-[#4C78F5] dark:bg-indigo-500/15 dark:text-indigo-300">
-                            {formatUserName(row).charAt(0).toUpperCase() || "U"}
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[11px] font-bold tracking-wide text-white">
+                            {name.charAt(0).toUpperCase() || "U"}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate font-semibold text-slate-900 dark:text-white">
-                              {formatUserName(row)}
-                            </p>
-                            <p className="truncate text-xs text-slate-500">
-                              {row.email}
-                            </p>
+                            <p className="ds-table-title">{name}</p>
+                            <p className="ds-table-meta">{row.email}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-slate-600 dark:text-slate-300">
+                      <td className="ds-table-muted whitespace-nowrap">
                         {formatDate(row.createdAt)}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap text-slate-600 dark:text-slate-300">
-                        {formatDate(row.lastLoginAt)}
+                      <td className="ds-table-muted whitespace-nowrap">
+                        {row.lastLoginAt
+                          ? formatDate(row.lastLoginAt)
+                          : NOT_SET("Never logged in")}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td>
                         {row.hasBrokerSubscription ? (
                           <StatusBadge
                             status={row.subscription?.status || "ACTIVE"}
                           />
                         ) : (
-                          <span className="inline-flex rounded-md bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30">
+                          <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-inset ring-amber-200">
                             Registered
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-slate-700 dark:text-slate-200">
+                      <td>
                         {row.subscription?.package ? (
-                          <div>
-                            <p className="font-medium">
+                          <div className="min-w-0">
+                            <p className="ds-table-title font-medium">
                               {row.subscription.package.name}
                             </p>
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                            <p className="mt-0.5 truncate text-[11px] font-semibold uppercase tracking-wide text-text-secondary">
                               {getPackageCodeLabel(
                                 row.subscription.package.code,
                               )}
                             </p>
                           </div>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          NOT_SET("No plan")
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">
+                      <td>
                         {addOnCount > 0 ? (
-                          <span className="inline-flex rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                          <span className="inline-flex rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
                             {addOnCount} add-on{addOnCount === 1 ? "" : "s"}
                           </span>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          NOT_SET("None")
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-right">
+                      <td className="text-right">
                         {row.organization?.id ? (
                           <button
                             type="button"
@@ -326,13 +292,13 @@ export default function LoanAiUsers() {
                                 row.organization!.id,
                               )
                             }
-                            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#4C78F5]/25 bg-[#4C78F5]/[0.04] px-3 text-xs font-semibold text-[#4C78F5] transition hover:bg-[#4C78F5] hover:text-white dark:border-indigo-500/30 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-600 dark:hover:text-white"
+                            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-border px-3 text-xs font-semibold text-text-secondary transition hover:border-brand-500/30 hover:bg-brand-50 hover:text-brand-600"
                           >
                             View
                             <FiExternalLink size={12} />
                           </button>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          NOT_SET("No organization")
                         )}
                       </td>
                     </tr>
@@ -342,15 +308,17 @@ export default function LoanAiUsers() {
             </tbody>
           </table>
         </div>
-      </div>
 
-      <PaginationBar
-        page={page}
-        totalPages={totalPages}
-        total={total}
-        noun="users"
-        onPageChange={setPage}
-      />
+        <PaginationBar
+          embedded
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          limit={limit}
+          noun="users"
+          onPageChange={setPage}
+        />
+      </TableCard>
     </SubscriptionPageShell>
   );
 }

@@ -70,7 +70,20 @@ const STATUS_FILTERS = [
 ];
 
 const TABLE_COLUMNS = 8;
-const ROWS_PER_PAGE = 8;
+/** Columns collapsed below the xl breakpoint so the table never scrolls sideways. */
+const WIDE_ONLY_COLUMNS = ["Program", "Received"];
+const PAGE_SIZE_OPTIONS = [8, 16, 25, 50, 100];
+const DEFAULT_PAGE_SIZE = 8;
+const PAGE_SIZE_STORAGE_KEY = "admin_loan_pipeline_page_size";
+
+function readStoredPageSize() {
+  try {
+    const stored = Number(localStorage.getItem(PAGE_SIZE_STORAGE_KEY));
+    return PAGE_SIZE_OPTIONS.includes(stored) ? stored : DEFAULT_PAGE_SIZE;
+  } catch {
+    return DEFAULT_PAGE_SIZE;
+  }
+}
 
 /* ================= HELPERS ================= */
 function formatLoanType(code?: string) {
@@ -196,6 +209,7 @@ export default function LoanPipeline() {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(readStoredPageSize);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [totalVolume, setTotalVolume] = useState(0);
@@ -211,7 +225,7 @@ export default function LoanPipeline() {
 
         const params = new URLSearchParams({
           page: String(currentPage),
-          limit: String(ROWS_PER_PAGE),
+          limit: String(pageSize),
         });
         if (debouncedSearch) params.set("search", debouncedSearch);
         if (statusFilter) params.set("status", statusFilter);
@@ -270,12 +284,22 @@ export default function LoanPipeline() {
         setLoading(false);
       }
     },
-    [currentPage, debouncedSearch, statusFilter],
+    [currentPage, pageSize, debouncedSearch, statusFilter],
   );
 
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch, statusFilter]);
+
+  const handlePageSizeChange = (value: number) => {
+    setPageSize(value);
+    setCurrentPage(1);
+    try {
+      localStorage.setItem(PAGE_SIZE_STORAGE_KEY, String(value));
+    } catch {
+      /* ignore storage errors */
+    }
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -453,11 +477,23 @@ export default function LoanPipeline() {
               </button>
             </div>
 
-            <p className="shrink-0 text-[13px] font-medium text-text-secondary">
-              {loading && rows.length === 0
-                ? "…"
-                : `${rows.length} shown${total > rows.length ? "+" : ""}`}
-            </p>
+            <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+              Rows per page
+              <select
+                value={pageSize}
+                disabled={loading}
+                onChange={(event) =>
+                  handlePageSizeChange(Number(event.target.value))
+                }
+                className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-[#4C78F5]/50 focus:ring-2 focus:ring-[#4C78F5]/15 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              >
+                {PAGE_SIZE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border px-4 py-2.5 scrollbar-hide sm:px-5 dark:border-slate-800">
@@ -506,8 +542,8 @@ export default function LoanPipeline() {
             ) : null}
           </div>
 
-          <div className="w-full overflow-x-auto">
-            <table className="ds-table w-full min-w-[980px]">
+          <div className="w-full overflow-x-hidden">
+            <table className="ds-table w-full">
               <thead>
                 <tr>
                   {[
@@ -522,7 +558,11 @@ export default function LoanPipeline() {
                   ].map((label) => (
                     <th
                       key={label}
-                      className={label === "Action" ? "!text-right" : undefined}
+                      className={`${label === "Action" ? "!text-right" : ""} ${
+                        WIDE_ONLY_COLUMNS.includes(label)
+                          ? "hidden xl:table-cell"
+                          : ""
+                      }`}
                     >
                       {label}
                     </th>
@@ -535,7 +575,14 @@ export default function LoanPipeline() {
                   Array.from({ length: 6 }).map((_, i) => (
                     <tr key={i}>
                       {Array.from({ length: TABLE_COLUMNS }).map((__, cell) => (
-                        <td key={cell}>
+                        <td
+                          key={cell}
+                          className={
+                            cell === 1 || cell === 6
+                              ? "hidden xl:table-cell"
+                              : undefined
+                          }
+                        >
                           <div className="h-4 animate-pulse rounded bg-surface dark:bg-slate-800" />
                         </td>
                       ))}
@@ -564,7 +611,7 @@ export default function LoanPipeline() {
                             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4C78F5] text-[11px] font-bold tracking-wide text-white">
                               {getInitials(row.borrowerName)}
                             </span>
-                            <div className="min-w-0">
+                            <div className="min-w-0 max-w-[220px]">
                               <p className="ds-table-title">
                                 {row.borrowerName || "Untitled"}
                               </p>
@@ -575,11 +622,19 @@ export default function LoanPipeline() {
                                   </span>
                                 )}
                               </p>
+                              {!programMissing ? (
+                                <p className="mt-0.5 truncate text-[11px] lowercase text-text-secondary xl:hidden">
+                                  {programLabel}
+                                </p>
+                              ) : null}
                             </div>
                           </div>
                         </td>
 
-                        <td title={programMissing ? undefined : programLabel}>
+                        <td
+                          className="hidden xl:table-cell"
+                          title={programMissing ? undefined : programLabel}
+                        >
                           {programMissing ? (
                             <span className="text-[12px] font-medium italic text-text-secondary/70">
                               Not set
@@ -656,7 +711,7 @@ export default function LoanPipeline() {
                           )}
                         </td>
 
-                        <td className="ds-table-muted whitespace-nowrap">
+                        <td className="ds-table-muted hidden whitespace-nowrap xl:table-cell">
                           {received === "—" ? (
                             <span className="italic text-text-secondary/70">
                               —
@@ -800,12 +855,22 @@ export default function LoanPipeline() {
               </tbody>
             </table>
 
-            {totalPages > 1 ? (
+            {total > 0 ? (
               <div className="flex flex-col gap-3 border-t border-border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 sm:px-5">
-                <p className="text-xs text-text-secondary">
-                  Page {currentPage} of {totalPages} · {total} total
-                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <p className="text-xs text-text-secondary">
+                    Showing{" "}
+                    <span className="font-semibold text-text-primary dark:text-white">
+                      {(currentPage - 1) * pageSize + 1}–
+                      {Math.min(currentPage * pageSize, total)}
+                    </span>{" "}
+                    of {total}
+                  </p>
+                </div>
                 <div className="flex items-center gap-2">
+                  <span className="hidden text-xs text-text-secondary sm:inline">
+                    Page {currentPage} of {totalPages}
+                  </span>
                   <button
                     type="button"
                     disabled={currentPage === 1 || loading}

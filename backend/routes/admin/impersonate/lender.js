@@ -103,13 +103,30 @@ async function listLendersRoute(fastify) {
             select: {
               id: true,
               name: true,
+              status: true,
+              phone: true,
+              createdAt: true,
               users: {
                 where: lenderAdminUserFilter,
                 select: {
                   email: true,
+                  firstName: true,
+                  lastName: true,
+                  phone: true,
+                  lastLoginAt: true,
                 },
+                orderBy: { createdAt: "asc" },
                 take: 1,
               },
+              lenderProfile: {
+                select: {
+                  lenderType: true,
+                  city: true,
+                  state: true,
+                  profileStatus: true,
+                },
+              },
+              _count: { select: { lenderProducts: true } },
             },
             orderBy: {
               createdAt: "desc",
@@ -118,12 +135,32 @@ async function listLendersRoute(fastify) {
           prisma.organization.count({ where }),
         ]);
 
-        const formatted = lenders.map((org) => ({
-          organizationId: org.id,
-          name: org.name,
-          profileImage: null,
-          adminEmail: org.users?.[0]?.email || null,
-        }));
+        const formatted = lenders.map((org) => {
+          const admin = org.users?.[0] || null;
+          const profile = org.lenderProfile || null;
+          const adminName = [admin?.firstName, admin?.lastName]
+            .filter(Boolean)
+            .join(" ")
+            .trim();
+          const location = [profile?.city, profile?.state]
+            .filter(Boolean)
+            .join(", ");
+          return {
+            organizationId: org.id,
+            name: org.name,
+            profileImage: null,
+            status: org.status || null,
+            createdAt: org.createdAt || null,
+            adminEmail: admin?.email || null,
+            adminName: adminName || null,
+            phone: admin?.phone || org.phone || null,
+            lastLoginAt: admin?.lastLoginAt || null,
+            lenderType: profile?.lenderType || null,
+            location: location || null,
+            profileStatus: profile?.profileStatus || null,
+            productCount: org._count?.lenderProducts ?? 0,
+          };
+        });
 
         const totalPages = Math.max(1, Math.ceil(total / limit) || 1);
 

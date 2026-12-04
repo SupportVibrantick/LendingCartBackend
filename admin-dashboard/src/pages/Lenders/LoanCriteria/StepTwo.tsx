@@ -463,7 +463,7 @@ const StepTwo = ({
   );
 
   return (
-    <div className="border border-gray-200 rounded-2xl p-6 shadow-sm bg-white">
+    <div className="rounded-2xl border border-border bg-white p-5 sm:p-6">
       {!pickOneMode && selectedChips.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-4">
           {selectedChips.slice(0, 5).map((p) => (
@@ -485,7 +485,7 @@ const StepTwo = ({
 
       <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-start mb-5">
         <div>
-          <h2 className="font-semibold text-lg flex items-center gap-2 flex-wrap">
+          <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-text-primary">
             Loan Programs Offered
             {!pickOneMode && selectedCount > 0 && (
               <span className="text-xs bg-blue-100 text-blue-600 px-2.5 py-0.5 rounded-full font-medium">
@@ -508,7 +508,7 @@ const StepTwo = ({
             )}
           </h2>
 
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="mt-1 text-[13px] text-text-secondary">
             {description ||
               (pickOneMode
                 ? "Select one loan program to continue. Configured programs stay available."
@@ -556,7 +556,7 @@ const StepTwo = ({
               setCurrentPage(1);
             }}
             placeholder="Search by name, code..."
-            className="w-full sm:w-64 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="h-10 w-full rounded-xl border border-border bg-white px-3.5 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/70 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 sm:w-72"
           />
         </div>
       </div>
@@ -575,11 +575,11 @@ const StepTwo = ({
         <div className="space-y-6">
           {categorizedProducts.map((category) => (
             <section key={category.key} className="space-y-3">
-              <div className="border-b border-slate-200 pb-2">
-                <h3 className="text-sm font-semibold text-slate-800">
+              <div className="flex items-baseline justify-between gap-2 border-b border-border pb-2">
+                <h3 className="text-sm font-semibold text-text-primary">
                   {category.label}
                 </h3>
-                <p className="text-[11px] text-slate-500">
+                <p className="rounded-full bg-brand-25 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
                   {category.products.length} program
                   {category.products.length === 1 ? "" : "s"}
                 </p>
@@ -602,16 +602,16 @@ const StepTwo = ({
                         onClick={() => toggle(item.id)}
                         className={`flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all duration-200 ${
                           isChecked
-                            ? "border-blue-500 bg-blue-50 shadow-sm scale-[1.01]"
-                            : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
+                            ? "border-brand-500 bg-brand-25 ring-2 ring-brand-500/15"
+                            : "border-border bg-white hover:border-brand-300 hover:bg-brand-25"
                         }`}
                       >
                         <span
                           className={`h-2.5 w-2.5 shrink-0 rounded-full ${getColor(
                             item.name,
-                          )} shadow-sm ring-2 ring-white`}
+                          )} ring-2 ring-white`}
                         />
-                        <span className="flex-1 text-xs font-medium text-slate-800">
+                        <span className="flex-1 text-[13px] font-medium text-text-primary">
                           {item.name}
                         </span>
                         {isConfigured ? (
@@ -641,11 +641,11 @@ const StepTwo = ({
   ${
     isChecked
       ? isLocked
-        ? "shadow-sm"
-        : "border-blue-500 bg-blue-50 shadow-sm scale-[1.01]"
+        ? ""
+        : "border-brand-500 bg-brand-25"
       : isConfigured && !configuredSelectable
         ? ""
-        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+        : "border-border hover:border-brand-300 hover:bg-brand-25"
   }`}
                     >
                       <input
@@ -665,7 +665,7 @@ const StepTwo = ({
                       <span
                         className={`h-2.5 w-2.5 rounded-full ${getColor(
                           item.name,
-                        )} shadow-sm ring-2 ring-white`}
+                        )} ring-2 ring-white`}
                       />
 
                       <span className="flex-1 text-xs">{item.name}</span>
@@ -723,7 +723,7 @@ const StepTwo = ({
                   disabled={loadingList}
                   className={`px-3 py-1.5 text-sm rounded-md border ${
                     currentPage === page
-                      ? "bg-[#4C78F5] text-white border-[#4C78F5]"
+                      ? "bg-brand-500 text-white border-brand-500"
                       : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                   }`}
                 >
