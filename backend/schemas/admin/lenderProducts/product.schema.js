@@ -54,10 +54,10 @@ const lenderProductPayloadSchema = z
     minDebtYieldPercent: numberField,
     amortizationYears: z.preprocess((val) => {
       if (val === undefined || val === null || val === "") return undefined;
-      const n = Number(val);
-      if (!Number.isFinite(n)) return val;
-      return Math.round(n);
-    }, z.number().int().optional()),
+      const n = Math.round(Number(val));
+      if (!Number.isFinite(n) || n < 0) return undefined;
+      return n;
+    }, z.number().int().min(0).optional()),
     minUnits: z.number().int().optional(),
     prepaymentStructure: z.string().optional(),
     minPropertiesInPortfolio: z.number().int().optional(),

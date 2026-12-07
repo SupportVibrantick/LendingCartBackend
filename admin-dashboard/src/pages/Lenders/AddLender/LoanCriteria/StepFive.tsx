@@ -738,16 +738,16 @@ const StepFive = ({
       return "Percentage cannot exceed 100%";
     }
 
-    if (key === "maxInvoiceAgeDays" && (numVal <= 0 || numVal > 365)) {
-      return "Max invoice age must be between 1 and 365 days";
+    if (key === "maxInvoiceAgeDays" && (numVal < 0 || numVal > 365)) {
+      return "Max invoice age must be between 0 and 365 days";
     }
 
-    if (key === "paymentTermsExtensionDays" && (numVal <= 0 || numVal > 365)) {
-      return "Payment terms extension must be between 1 and 365 days";
+    if (key === "paymentTermsExtensionDays" && (numVal < 0 || numVal > 365)) {
+      return "Payment terms extension must be between 0 and 365 days";
     }
 
-    if (key === "avgTurnaroundDays" && (numVal <= 0 || numVal > 365)) {
-      return "Avg turnaround must be between 1 and 365 days";
+    if (key === "avgTurnaroundDays" && (numVal < 0 || numVal > 365)) {
+      return "Avg turnaround must be between 0 and 365 days";
     }
 
     if (key === "preferredReturn" && numVal > 100) {
@@ -775,13 +775,13 @@ const StepFive = ({
     }
 
     if (key === "minDscr") {
-      if (numVal <= 0 || numVal > 10) {
+      if (numVal < 0 || numVal > 10) {
         return "Min DSCR must be between 0 and 10";
       }
     }
 
     if (key === "preferredDscr") {
-      if (numVal <= 0 || numVal > 10) {
+      if (numVal < 0 || numVal > 10) {
         return "Preferred DSCR must be between 0 and 10";
       }
     }
@@ -790,12 +790,12 @@ const StepFive = ({
       return "Min debt yield cannot exceed 100%";
     }
 
-    if (key === "amortizationYears" && (numVal <= 0 || numVal > 50)) {
-      return "Amortization must be between 1 and 50 years";
+    if (key === "amortizationYears" && (numVal < 0 || numVal > 50)) {
+      return "Amortization must be between 0 and 50 years";
     }
 
-    if (key === "minUnits" && (numVal <= 0 || numVal > 10000)) {
-      return "Min units must be a positive number";
+    if (key === "minUnits" && (numVal < 0 || numVal > 10000)) {
+      return "Min units must be between 0 and 10000";
     }
 
     return "";
