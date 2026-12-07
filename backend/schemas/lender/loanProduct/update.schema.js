@@ -16,13 +16,13 @@ const experienceSchema = z
     return String(val);
   });
 
-/** Accept float years (e.g. months/12) and persist as whole years. */
+/** Accept float years (e.g. months/12) and persist as whole years. 0 is allowed. */
 const amortizationYearsSchema = z.preprocess((val) => {
   if (val === undefined || val === null || val === "") return undefined;
-  const n = Number(val);
-  if (!Number.isFinite(n)) return val;
-  return Math.round(n);
-}, z.number().int().positive().optional());
+  const n = Math.round(Number(val));
+  if (!Number.isFinite(n) || n < 0) return undefined;
+  return n;
+}, z.number().int().min(0).optional());
 
 const businessTypeSchema = z.object({
   name: z.string(),
@@ -45,11 +45,11 @@ const groupedPropertyTypesSchema = z
 const updateLenderLoanProductSchema = z
   .object({
     // 💰 FINANCIAL
-    minLoanAmount: z.number().positive().optional(),
-    maxLoanAmount: z.number().positive().optional(),
+    minLoanAmount: z.number().min(0).optional(),
+    maxLoanAmount: z.number().min(0).optional(),
 
-    minTermMonths: z.number().int().positive().optional(),
-    maxTermMonths: z.number().int().positive().optional(),
+    minTermMonths: z.number().int().min(0).optional(),
+    maxTermMonths: z.number().int().min(0).optional(),
 
     // ✅ LTV
 maxLtvPercent: z.number().min(0).optional(),
@@ -71,13 +71,13 @@ maxArvPercent: z.number().min(0).optional(),
     extensionAvailable: z.boolean().optional(),
     personalGuaranteeRequired: z.boolean().optional(),
     firstTimeBorrowersAllowed: z.boolean().optional(),
-    minDscr: z.number().positive().optional(),
+    minDscr: z.number().min(0).optional(),
     minDebtYieldPercent: z.number().min(0).optional(),
     amortizationYears: amortizationYearsSchema,
-    minUnits: z.number().int().positive().optional(),
+    minUnits: z.number().int().min(0).optional(),
     prepaymentStructure: z.string().optional(),
-    minPropertiesInPortfolio: z.number().int().positive().optional(),
-    maxPropertiesInPortfolio: z.number().int().positive().optional(),
+    minPropertiesInPortfolio: z.number().int().min(0).optional(),
+    maxPropertiesInPortfolio: z.number().int().min(0).optional(),
     interestOnlyAvailable: z.boolean().optional(),
     shortTermRentalsOk: z.boolean().optional(),
     foreignNationalsAllowed: z.boolean().optional(),
@@ -99,21 +99,21 @@ maxArvPercent: z.number().min(0).optional(),
     startupAllowed: z.boolean().optional(),
     environmentalReportRequired: z.boolean().optional(),
     appraisalRequired: z.boolean().optional(),
-    avgTurnaroundDays: z.number().int().positive().optional(),
+    avgTurnaroundDays: z.number().int().min(0).optional(),
     requiredInjectionPercent: z.number().min(0).max(100).optional(),
     goodwillFinancingAllowed: z.boolean().optional(),
     sellerFinancingAllowed: z.boolean().optional(),
-    preferredDscr: z.number().positive().optional(),
-    maxTermRealEstateMonths: z.number().int().positive().optional(),
-    maxTermWorkingCapitalMonths: z.number().int().positive().optional(),
+    preferredDscr: z.number().min(0).optional(),
+    maxTermRealEstateMonths: z.number().int().min(0).optional(),
+    maxTermWorkingCapitalMonths: z.number().int().min(0).optional(),
     intangibleAssetsAllowed: z.boolean().optional(),
     equipmentIncluded: z.boolean().optional(),
     realEstateIncluded: z.boolean().optional(),
     franchiseAcquisitionAllowed: z.boolean().optional(),
     collateralRequired: z.boolean().optional(),
     collateralAsDownPaymentAllowed: z.boolean().optional(),
-    maxTermEquipmentMonths: z.number().int().positive().optional(),
-    maximumDebtService: z.number().positive().optional(),
+    maxTermEquipmentMonths: z.number().int().min(0).optional(),
+    maximumDebtService: z.number().min(0).optional(),
     businessAcquisitionAllowed: z.boolean().optional(),
     equipmentPurchaseAllowed: z.boolean().optional(),
     businessCreditRequired: z.boolean().optional(),
@@ -133,10 +133,10 @@ maxArvPercent: z.number().min(0).optional(),
     leaseholdImprovementsAllowed: z.boolean().optional(),
     existingBusinessAllowed: z.boolean().optional(),
     ownerOccupiedRequired: z.boolean().optional(),
-    maxTotalProjectAmount: z.number().positive().optional(),
-    maxSba504DebentureAmount: z.number().positive().optional(),
+    maxTotalProjectAmount: z.number().min(0).optional(),
+    maxSba504DebentureAmount: z.number().min(0).optional(),
     jobCreationRequired: z.boolean().optional(),
-    maxUsdaGuaranteeAmount: z.number().positive().optional(),
+    maxUsdaGuaranteeAmount: z.number().min(0).optional(),
     usdaGuaranteePercent: z.number().min(0).max(100).optional(),
     ruralAreaRequired: z.boolean().optional(),
     constructionAllowed: z.boolean().optional(),
@@ -161,11 +161,11 @@ maxArvPercent: z.number().min(0).optional(),
     internationalPosAllowed: z.boolean().optional(),
     saleLeasebackAvailable: z.boolean().optional(),
     discountFeePercent: z.number().min(0).max(100).optional(),
-    maxInvoiceAgeDays: z.number().int().positive().optional(),
+    maxInvoiceAgeDays: z.number().int().min(0).optional(),
     nonRecourseAvailable: z.boolean().optional(),
     governmentInvoicesOk: z.boolean().optional(),
     earlyPaymentDiscountPercent: z.number().min(0).max(100).optional(),
-    paymentTermsExtensionDays: z.number().int().positive().optional(),
+    paymentTermsExtensionDays: z.number().int().min(0).optional(),
     dynamicDiscountingAvailable: z.boolean().optional(),
     reverseFactoringAvailable: z.boolean().optional(),
     minPropertyValueAmount: z.number().min(0).optional(),

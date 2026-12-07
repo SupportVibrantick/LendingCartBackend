@@ -3504,8 +3504,20 @@ export const isSba7aRateSpreadProduct = (productCode?: string | null) =>
 
 const usesYearTerms = (_productCode: string) => false;
 
+/** Convert form criteria values to API numbers. Empty/null → null; 0 is kept. */
+const toApiNumber = (value: unknown): number | null => {
+  if (value === undefined || value === null || value === "") return null;
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+};
+
+const toApiInt = (value: unknown): number | null => {
+  const numeric = toApiNumber(value);
+  return numeric == null ? null : Math.round(numeric);
+};
+
 const toTermMonths = (value: unknown, productCode: string) => {
-  if (value === undefined || value === "") return null;
+  if (value === undefined || value === null || value === "") return null;
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) return null;
   return usesYearTerms(productCode)
@@ -4522,31 +4534,41 @@ export const buildLenderProductCriteriaPayload = (
       criteria.minDebtYield !== ""
         ? Number(criteria.minDebtYield)
         : null,
-    amortizationYears:
-      (sbaExpressProduct ||
-        dscrRentalProduct ||
-        rentalPortfolioProduct ||
-        crePermanentProduct ||
-        agencyMultifamilyProduct ||
-        cmbsProduct ||
-        sba7aRealEstateProduct ||
-        sba504Product ||
-        usdaBiProduct ||
-        cPaceProduct) &&
-      criteria.amortizationYears !== undefined &&
-      criteria.amortizationYears !== ""
-        ? Math.round(Number(criteria.amortizationYears))
-        : null,
-    amortizationMonths:
-      (crePermanentProduct ||
-        agencyMultifamilyProduct ||
-        cmbsProduct ||
-        rentalPortfolioProduct ||
-        cPaceProduct) &&
-      criteria.amortizationYears !== undefined &&
-      criteria.amortizationYears !== ""
-        ? Math.round(Number(criteria.amortizationYears)) * 12
-        : null,
+    amortizationYears: (() => {
+      if (
+        !(
+          sbaExpressProduct ||
+          dscrRentalProduct ||
+          rentalPortfolioProduct ||
+          crePermanentProduct ||
+          agencyMultifamilyProduct ||
+          cmbsProduct ||
+          sba7aRealEstateProduct ||
+          sba504Product ||
+          usdaBiProduct ||
+          cPaceProduct
+        )
+      ) {
+        return null;
+      }
+      const years = toApiInt(criteria.amortizationYears);
+      return years != null && years >= 0 ? years : null;
+    })(),
+    amortizationMonths: (() => {
+      if (
+        !(
+          crePermanentProduct ||
+          agencyMultifamilyProduct ||
+          cmbsProduct ||
+          rentalPortfolioProduct ||
+          cPaceProduct
+        )
+      ) {
+        return null;
+      }
+      const years = toApiInt(criteria.amortizationYears);
+      return years != null && years >= 0 ? years * 12 : null;
+    })(),
     minUnits:
       (agencyMultifamilyProduct || crePermanentProduct) &&
       criteria.minUnits !== undefined &&
@@ -5721,13 +5743,23 @@ export const mapApiProductToCriteriaForm = (product: any) => {
     fico: toFormValue(product.minCreditScore),
     minDscr: toFormValue(product.minDscr),
     minDebtYield: toFormValue(product.minDebtYieldPercent),
-    amortizationYears: toFormValue(
-      product.amortizationYears ??
-        (product.amortizationMonths != null &&
+    amortizationYears: toFormValue((() => {
+      if (
+        product.amortizationYears != null &&
+        product.amortizationYears !== ""
+      ) {
+        const years = Math.round(Number(product.amortizationYears));
+        return Number.isFinite(years) && years >= 0 ? years : "";
+      }
+      if (
+        product.amortizationMonths != null &&
         product.amortizationMonths !== ""
-          ? Math.round(Number(product.amortizationMonths) / 12)
-          : ""),
-    ),
+      ) {
+        const years = Math.round(Number(product.amortizationMonths) / 12);
+        return Number.isFinite(years) && years >= 0 ? years : "";
+      }
+      return "";
+    })()),
     amortizationMonths: toFormValue(
       product.amortizationMonths ??
         (product.amortizationYears != null && product.amortizationYears !== ""
