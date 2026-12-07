@@ -16,6 +16,14 @@ const experienceSchema = z
     return String(val);
   });
 
+/** Accept float years (e.g. months/12) and persist as whole years. */
+const amortizationYearsSchema = z.preprocess((val) => {
+  if (val === undefined || val === null || val === "") return undefined;
+  const n = Number(val);
+  if (!Number.isFinite(n)) return val;
+  return Math.round(n);
+}, z.number().int().positive().optional());
+
 const businessTypeSchema = z.object({
   name: z.string(),
   subTypes: z.array(z.string()).optional(),
@@ -65,7 +73,7 @@ maxArvPercent: z.number().min(0).optional(),
     firstTimeBorrowersAllowed: z.boolean().optional(),
     minDscr: z.number().positive().optional(),
     minDebtYieldPercent: z.number().min(0).optional(),
-    amortizationYears: z.number().int().positive().optional(),
+    amortizationYears: amortizationYearsSchema,
     minUnits: z.number().int().positive().optional(),
     prepaymentStructure: z.string().optional(),
     minPropertiesInPortfolio: z.number().int().positive().optional(),
