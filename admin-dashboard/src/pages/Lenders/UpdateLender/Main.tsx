@@ -321,7 +321,7 @@ export default function Main() {
           ? "Lender and loan product updated successfully"
           : "Lender updated and loan product assigned successfully",
       );
-      navigate("/view-assigned-products");
+      navigate(`/lender-detail/${lenderOrgId}`);
     } catch (err: any) {
       console.error(err);
 
