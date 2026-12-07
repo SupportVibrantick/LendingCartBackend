@@ -244,6 +244,22 @@ async function findContactByEmail(client, email) {
 }
 
 /**
+ * Public lookup for lead gates / conflict checks. Returns null when GHL sync
+ * is disabled or the contact is missing.
+ */
+async function lookupContactByEmail(email) {
+  if (!canSyncContacts()) return null;
+  const normalized = String(email || "")
+    .trim()
+    .toLowerCase();
+  if (!normalized) return null;
+
+  requireContactApiCredentials();
+  const client = createGhlApiClient();
+  return findContactByEmail(client, normalized);
+}
+
+/**
  * If create fails with duplicate, GHL often returns the existing contactId.
 /**
  * If create fails with duplicate, GHL often returns the existing contactId.
@@ -602,4 +618,5 @@ module.exports = {
   getLocationId,
   requireContactApiCredentials,
   addTagsToContact,
+  lookupContactByEmail,
 };

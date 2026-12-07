@@ -42,6 +42,141 @@ function resolvePricingLeadRole(lead) {
   return null;
 }
 
+function oppositePricingLeadRole(role) {
+  const normalized = normalizePricingLeadRole(role);
+  if (normalized === "BROKER") return "LENDER";
+  if (normalized === "LENDER") return "BROKER";
+  return null;
+}
+
+function pricingLeadRoleConflictMessage(existingRole, attemptedRole) {
+  const existingLabel = pricingLeadRoleLabel(existingRole) || "another role";
+  const attemptedLabel = pricingLeadRoleLabel(attemptedRole) || "this role";
+  return `This email is already registered as a ${existingLabel} lead. Please use a different email for ${attemptedLabel}.`;
+}
+
+function extractGhlContactTagNames(contact) {
+  const raw = contact?.tags;
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((tag) => {
+      if (typeof tag === "string") return tag.trim();
+      if (tag && typeof tag === "object") {
+        return String(tag.name || tag.tag || tag.label || "").trim();
+      }
+      return "";
+    })
+    .filter(Boolean);
+}
+
+function ghlContactHasPricingLeadRole(contact, role) {
+  const roleTag = pricingLeadGhlTag(role);
+  if (!roleTag) return false;
+  const tags = extractGhlContactTagNames(contact).map((t) => t.toLowerCase());
+  return tags.includes(roleTag.toLowerCase());
+}
+
+/**
+ * Block same email across opposite broker/lender roles.
+ * Primary: DB leads + org emails. Secondary: GHL contact tags (best-effort).
+ *
+ * @returns {Promise<null|{ statusCode: number, message: string, field: string, existingRole: string }>}
+ */
+async function findPricingLeadRoleConflict(prisma, email, attemptedRole, options = {}) {
+  const { logger, checkGhl = true } = options;
+  const normalizedEmail = String(email || "")
+    .trim()
+    .toLowerCase();
+  const role = normalizePricingLeadRole(attemptedRole);
+  const otherRole = oppositePricingLeadRole(role);
+
+  if (!normalizedEmail || !role || !otherRole) return null;
+
+  const existingLeads = await prisma.loanAiBookDemoLead.findMany({
+    where: {
+      email: { equals: normalizedEmail, mode: "insensitive" },
+      OR: [
+        { source: { in: ["loan-ai-pricing-lead", "loan-ai-leads-landing"] } },
+        { message: { contains: "Role:", mode: "insensitive" } },
+        { company: { in: ["Broker", "Lender"] } },
+      ],
+    },
+    orderBy: { createdAt: "desc" },
+    take: 25,
+    select: {
+      id: true,
+      email: true,
+      company: true,
+      message: true,
+      source: true,
+    },
+  });
+
+  for (const lead of existingLeads) {
+    const existingRole = resolvePricingLeadRole(lead);
+    if (existingRole && existingRole === otherRole) {
+      return {
+        statusCode: 409,
+        message: pricingLeadRoleConflictMessage(existingRole, role),
+        field: "email",
+        existingRole,
+        source: "db_lead",
+      };
+    }
+  }
+
+  const conflictingOrg = await prisma.organization.findFirst({
+    where: {
+      email: { equals: normalizedEmail, mode: "insensitive" },
+      type: otherRole === "BROKER" ? "BROKER" : "LENDER",
+      isDeleted: { not: true },
+    },
+    select: { id: true, type: true },
+  });
+
+  if (conflictingOrg) {
+    return {
+      statusCode: 409,
+      message: pricingLeadRoleConflictMessage(otherRole, role),
+      field: "email",
+      existingRole: otherRole,
+      source: "organization",
+    };
+  }
+
+  if (!checkGhl || !isGhlEnabled() || !ghlService.canSyncContacts()) {
+    return null;
+  }
+
+  try {
+    const contact = await ghlService.lookupContactByEmail(normalizedEmail);
+    if (contact && ghlContactHasPricingLeadRole(contact, otherRole)) {
+      return {
+        statusCode: 409,
+        message: pricingLeadRoleConflictMessage(otherRole, role),
+        field: "email",
+        existingRole: otherRole,
+        source: "ghl_contact",
+      };
+    }
+  } catch (err) {
+    // Soft-fail: never block the form solely because GHL is unreachable.
+    if (logger?.warn) {
+      logger.warn(
+        { err: err.message, email: normalizedEmail },
+        "Pricing lead GHL email conflict check skipped",
+      );
+    } else {
+      console.warn(
+        "Pricing lead GHL email conflict check skipped:",
+        err.message,
+      );
+    }
+  }
+
+  return null;
+}
+
 function toBookDemoGhlPayload(lead) {
   return {
     firstName: lead.firstName || "",
@@ -346,6 +481,9 @@ module.exports = {
   normalizePricingLeadRole,
   pricingLeadRoleLabel,
   pricingLeadGhlTag,
+  resolvePricingLeadRole,
+  oppositePricingLeadRole,
+  findPricingLeadRoleConflict,
   toBookDemoGhlPayload,
   toPricingLeadGhlPayload,
   toAdminManualGhlPayload,

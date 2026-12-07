@@ -11,6 +11,7 @@ const {
   syncPricingLeadToGhlInBackground,
   normalizePricingLeadRole,
   pricingLeadRoleLabel,
+  findPricingLeadRoleConflict,
 } = require("../../../../services/ghl/bookDemoLeadSync");
 
 module.exports = async function (fastify) {
@@ -43,6 +44,7 @@ module.exports = async function (fastify) {
         interestedPlanName,
         planCode,
         planName,
+        source,
       } = req.body || {};
 
       const normalizedRole = normalizePricingLeadRole(role);
@@ -70,11 +72,30 @@ module.exports = async function (fastify) {
         });
       }
 
+      const conflict = await findPricingLeadRoleConflict(
+        prisma,
+        trimmedEmail,
+        normalizedRole,
+        { logger: req.log },
+      );
+      if (conflict) {
+        return reply.status(conflict.statusCode || 409).send({
+          success: false,
+          message: conflict.message,
+          field: conflict.field || "email",
+          existingRole: conflict.existingRole || null,
+        });
+      }
+
       const roleLabel = pricingLeadRoleLabel(normalizedRole);
       const resolvedPlanCode =
         interestedPlanCode?.trim() || planCode?.trim() || null;
       const resolvedPlanName =
         interestedPlanName?.trim() || planName?.trim() || null;
+      const resolvedSource =
+        typeof source === "string" && source.trim()
+          ? source.trim().slice(0, 80)
+          : "loan-ai-pricing-lead";
 
       const lead = await prisma.loanAiBookDemoLead.create({
         data: {
@@ -86,7 +107,7 @@ module.exports = async function (fastify) {
           message: `Role: ${roleLabel}`,
           interestedPlanCode: resolvedPlanCode,
           interestedPlanName: resolvedPlanName,
-          source: "loan-ai-pricing-lead",
+          source: resolvedSource,
           ghlSyncStatus: isGhlEnabled() ? "PENDING" : "SKIPPED",
           ghlLastError: isGhlEnabled() ? null : "GHL_ENABLED=false",
         },
