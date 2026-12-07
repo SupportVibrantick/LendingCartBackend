@@ -4502,7 +4502,7 @@ export const buildLenderProductCriteriaPayload = (
         cPaceProduct) &&
       criteria.amortizationYears !== undefined &&
       criteria.amortizationYears !== ""
-        ? Number(criteria.amortizationYears)
+        ? Math.round(Number(criteria.amortizationYears))
         : null,
     amortizationMonths:
       (crePermanentProduct ||
@@ -4512,7 +4512,7 @@ export const buildLenderProductCriteriaPayload = (
         cPaceProduct) &&
       criteria.amortizationYears !== undefined &&
       criteria.amortizationYears !== ""
-        ? Number(criteria.amortizationYears) * 12
+        ? Math.round(Number(criteria.amortizationYears)) * 12
         : null,
     minUnits:
       (agencyMultifamilyProduct || crePermanentProduct) &&
@@ -5608,13 +5608,13 @@ export const mapApiProductToCriteriaForm = (product: any) => {
       product.amortizationYears ??
         (product.amortizationMonths != null &&
         product.amortizationMonths !== ""
-          ? Number(product.amortizationMonths) / 12
+          ? Math.round(Number(product.amortizationMonths) / 12)
           : ""),
     ),
     amortizationMonths: toFormValue(
       product.amortizationMonths ??
         (product.amortizationYears != null && product.amortizationYears !== ""
-          ? Number(product.amortizationYears) * 12
+          ? Math.round(Number(product.amortizationYears)) * 12
           : ""),
     ),
     minUnits: toFormValue(product.minUnits),

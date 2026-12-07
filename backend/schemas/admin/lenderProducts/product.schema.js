@@ -52,7 +52,12 @@ const lenderProductPayloadSchema = z
     firstTimeBorrowersAllowed: z.boolean().optional(),
     minDscr: numberField,
     minDebtYieldPercent: numberField,
-    amortizationYears: z.number().int().optional(),
+    amortizationYears: z.preprocess((val) => {
+      if (val === undefined || val === null || val === "") return undefined;
+      const n = Number(val);
+      if (!Number.isFinite(n)) return val;
+      return Math.round(n);
+    }, z.number().int().optional()),
     minUnits: z.number().int().optional(),
     prepaymentStructure: z.string().optional(),
     minPropertiesInPortfolio: z.number().int().optional(),
