@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ChevronDown, Settings, FileText, CheckCircle2 } from "lucide-react";
 import toast from "react-hot-toast";
 import {
@@ -845,6 +845,47 @@ const StepFive = ({
       );
     }
 
+    if (fieldType === "choice") {
+      const options = field.options || [];
+      return (
+        <div
+          key={field.key}
+          className="col-span-2 flex flex-col gap-2 rounded-lg border border-gray-200 bg-white px-3 py-3"
+        >
+          <label className="text-xs text-gray-700 font-medium">
+            {field.label}
+            {isRequired && <span className="text-red-500"> *</span>}
+          </label>
+          <div className="flex flex-wrap gap-4">
+            {options.map((option) => {
+              const selected = currentValue === option.value;
+              return (
+                <label
+                  key={option.value}
+                  className="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer"
+                >
+                  <input
+                    type="radio"
+                    name={`${getProductKey(product)}-${field.key}`}
+                    checked={selected}
+                    onChange={() =>
+                      handleChange(
+                        getProductKey(product),
+                        field.key,
+                        option.value,
+                      )
+                    }
+                    className="h-4 w-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                  />
+                  {option.label}
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
     if (fieldType === "textarea") {
       return (
         <div key={field.key} className="col-span-2">
@@ -1093,9 +1134,38 @@ const StepFive = ({
             {isOpen && (
               <div className="p-4 bg-gray-50 border-t">
                 <div className="grid grid-cols-2 gap-4">
-                  {getCriteriaFieldsForProduct(product.code).map((field) =>
-                    renderField(product, field),
-                  )}
+                  {(() => {
+                    const fields = getCriteriaFieldsForProduct(product.code);
+                    const nodes: ReactNode[] = [];
+
+                    for (let i = 0; i < fields.length; i += 1) {
+                      const field = fields[i];
+                      const next = fields[i + 1];
+                      const isTermPair =
+                        field.key === "minTerm" &&
+                        next &&
+                        (next.key === "maxTerm" ||
+                          next.key.startsWith("maxTerm"));
+
+                      if (isTermPair) {
+                        nodes.push(
+                          <div
+                            key={`${field.key}-${next.key}`}
+                            className="col-span-2 grid grid-cols-2 gap-4"
+                          >
+                            {renderField(product, field)}
+                            {renderField(product, next)}
+                          </div>,
+                        );
+                        i += 1;
+                        continue;
+                      }
+
+                      nodes.push(renderField(product, field));
+                    }
+
+                    return nodes;
+                  })()}
                 </div>
 
                 <div className="mt-6">
