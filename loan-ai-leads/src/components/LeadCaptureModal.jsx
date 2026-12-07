@@ -195,6 +195,12 @@ export default function LeadCaptureModal({
         onClose?.();
       }
     } catch (err) {
+      if (err?.field === "email") {
+        setErrors((prev) => ({
+          ...prev,
+          email: err.message || "This email cannot be used for this role",
+        }));
+      }
       toast.error(err.message || "Something went wrong");
     } finally {
       setLoading(false);

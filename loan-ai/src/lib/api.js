@@ -51,10 +51,14 @@ export async function submitPricingLead(payload) {
     },
   );
 
-  const json = await res.json();
+  const json = await res.json().catch(() => ({}));
 
   if (!res.ok || !json.success) {
-    throw new Error(json.message || "Failed to submit lead");
+    const err = new Error(json.message || "Failed to submit lead");
+    err.status = res.status;
+    err.field = json.field || null;
+    err.existingRole = json.existingRole || null;
+    throw err;
   }
 
   return json;
