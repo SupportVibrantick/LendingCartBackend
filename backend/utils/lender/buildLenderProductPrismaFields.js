@@ -652,8 +652,21 @@ function buildLenderProductPrismaFields(item) {
         cPaceProduct) 
         ? toDecimal(item.minDebtYieldPercent)
         : null,
-    amortizationYears: isSbaExpressProduct(code)
-      ? item.amortizationYears ?? null
+    amortizationYears:
+      (isSbaExpressProduct(code) ||
+        isDscrRentalProduct(code) ||
+        rentalPortfolioProduct ||
+        isCrePermanentProduct(code) ||
+        isAgencyMultifamilyProduct(code) ||
+        cmbsProduct ||
+        isSba7aRealEstateProduct(code) ||
+        isSba504Product(code) ||
+        isUsdaBiProduct(code) ||
+        cPaceProduct)
+      ? item.amortizationYears ??
+        (item.amortizationMonths != null
+          ? Math.round(Number(item.amortizationMonths) / 12)
+          : null)
       : null,
     amortizationMonths:
       isCrePermanentProduct(code) ||
@@ -661,7 +674,10 @@ function buildLenderProductPrismaFields(item) {
       cmbsProduct ||
       rentalPortfolioProduct ||
       cPaceProduct
-        ? item.amortizationMonths ?? null
+        ? item.amortizationMonths ??
+          (item.amortizationYears != null
+            ? Number(item.amortizationYears) * 12
+            : null)
         : null,
     minUnits:
       isAgencyMultifamilyProduct(code) || isCrePermanentProduct(code)

@@ -523,11 +523,6 @@ const BRIDGE_CRITERIA_FIELDS: CriteriaField[] = [
     key: "minPropertyValue",
     required: true,
   },
-  {
-    label: "Property Value – Max ($)",
-    key: "maxPropertyValue",
-    required: false,
-  },
   ...RESIDENTIAL_PROPERTY_TYPE_TOGGLES,
   ...CRE_UNIT_COUNT_TOGGLES,
   bridgeToggle("Owner-Occupied", "ownerOccupiedAllowed"),
@@ -594,7 +589,7 @@ const FIX_AND_FLIP_CRITERIA_FIELDS: CriteriaField[] = [
     inputSuffix: "%",
   },
   {
-    label: "Max LTARV (%)",
+    label: "Max ARV (%)",
     key: "maxArv",
     required: true,
     decimal: true,
@@ -614,12 +609,6 @@ const FIX_AND_FLIP_CRITERIA_FIELDS: CriteriaField[] = [
     required: true,
   },
   {
-    label: "Min Industry Experience (Years)",
-    key: "experience",
-    required: true,
-    inputSuffix: "yr",
-  },
-  {
     label: "Min Term (Months)",
     key: "minTerm",
     required: true,
@@ -630,6 +619,19 @@ const FIX_AND_FLIP_CRITERIA_FIELDS: CriteriaField[] = [
     key: "maxTerm",
     required: true,
     termUnit: "months",
+  },
+  {
+    label: "Min Industry Experience (Years)",
+    key: "experience",
+    required: true,
+    inputSuffix: "yr",
+  },
+  {
+    label: "Rehab Funds – Max (%)",
+    key: "rehabFundsMaxPercent",
+    required: true,
+    decimal: true,
+    inputSuffix: "%",
   },
   bridgeToggle("Interest-Only Available", "interestOnlyAvailable"),
   ...RESIDENTIAL_PROPERTY_TYPE_TOGGLES,
@@ -652,13 +654,6 @@ const FIX_AND_FLIP_CRITERIA_FIELDS: CriteriaField[] = [
   bridgeToggle("Bankruptcy", "bankruptcyAllowed"),
   bridgeToggle("Personal Guarantee Required", "personalGuaranteeRequired"),
   bridgeToggle("Rehab Funds Financed", "rehabFundsFinanced"),
-  {
-    label: "Rehab Funds – Max (%)",
-    key: "rehabFundsMaxPercent",
-    required: true,
-    decimal: true,
-    inputSuffix: "%",
-  },
   bridgeToggle("Draw Schedule", "drawScheduleRequired"),
   bridgeToggle("Prepayment Penalty", "prepaymentPenalty"),
   {
@@ -746,6 +741,12 @@ const DSCR_RENTAL_CRITERIA_FIELDS: CriteriaField[] = [
     required: true,
     termUnit: "months",
   },
+  {
+    label: "Min Amortization (in years)",
+    key: "amortizationYears",
+    required: true,
+    inputSuffix: "yr",
+  },
   bridgeToggle("Interest-Only Available", "interestOnlyAvailable"),
   ...RESIDENTIAL_PROPERTY_TYPE_TOGGLES,
   bridgeToggle("Owner-Occupied", "ownerOccupiedAllowed"),
@@ -753,11 +754,6 @@ const DSCR_RENTAL_CRITERIA_FIELDS: CriteriaField[] = [
   bridgeToggle("Purchase", "purchaseAllowed"),
   bridgeToggle("Rate & Term Refinance", "refinanceAllowed"),
   bridgeToggle("Cash-Out Refinance", "cashOutRefinanceAllowed"),
-  {
-    label: "Minimum Rental Income ($)",
-    key: "minRentalIncome",
-    required: true,
-  },
   bridgeToggle("Rental Income Required", "rentalIncomeRequired"),
   bridgeToggle("Short-Term Rental / Airbnb", "shortTermRentalsOk"),
   bridgeToggle("Long-Term Rental", "longTermRentalAllowed"),
@@ -863,10 +859,10 @@ const RENTAL_PORTFOLIO_CRITERIA_FIELDS: CriteriaField[] = [
     termUnit: "months",
   },
   {
-    label: "Amortization (Months)",
-    key: "amortizationMonths",
+    label: "Min Amortization (in years)",
+    key: "amortizationYears",
     required: true,
-    termUnit: "months",
+    inputSuffix: "yr",
   },
   bridgeToggle("Interest-Only Available", "interestOnlyAvailable"),
   bridgeToggle("Purchase", "purchaseAllowed"),
@@ -901,11 +897,6 @@ const RENTAL_PORTFOLIO_CRITERIA_FIELDS: CriteriaField[] = [
     label: "Minimum Property Value ($)",
     key: "minPropertyValue",
     required: true,
-  },
-  {
-    label: "Maximum Property Value ($)",
-    key: "maxPropertyValue",
-    required: false,
   },
   {
     label: "Minimum Portfolio NOI ($)",
@@ -1002,7 +993,7 @@ const CONSTRUCTION_CRITERIA_FIELDS: CriteriaField[] = [
     inputSuffix: "%",
   },
   {
-    label: "Max LTARV (%)",
+    label: "Max ARV (%)",
     key: "maxArv",
     required: true,
     decimal: true,
@@ -1023,11 +1014,6 @@ const CONSTRUCTION_CRITERIA_FIELDS: CriteriaField[] = [
     inputSuffix: "yr",
   },
   {
-    label: "Min Construction Projects Completed",
-    key: "minConstructionProjectsCompleted",
-    required: true,
-  },
-  {
     label: "Min Term (Months)",
     key: "minTerm",
     required: true,
@@ -1038,6 +1024,11 @@ const CONSTRUCTION_CRITERIA_FIELDS: CriteriaField[] = [
     key: "maxTerm",
     required: true,
     termUnit: "months",
+  },
+  {
+    label: "Min Construction Projects Completed",
+    key: "minConstructionProjectsCompleted",
+    required: true,
   },
   bridgeToggle("Interest-Only During Construction", "interestOnlyAvailable"),
   ...RESIDENTIAL_PROPERTY_TYPE_TOGGLES,
@@ -1164,10 +1155,10 @@ const CRE_PERMANENT_CRITERIA_FIELDS: CriteriaField[] = [
     termUnit: "months",
   },
   {
-    label: "Amortization (Months)",
-    key: "amortizationMonths",
+    label: "Min Amortization (in years)",
+    key: "amortizationYears",
     required: true,
-    termUnit: "months",
+    inputSuffix: "yr",
   },
   bridgeToggle("Interest-Only Available", "interestOnlyAvailable"),
   bridgeToggle("Purchase", "purchaseAllowed"),
@@ -1195,7 +1186,6 @@ const CRE_PERMANENT_CRITERIA_FIELDS: CriteriaField[] = [
     inputSuffix: "%",
   },
   { label: "Minimum Property Value ($)", key: "minPropertyValue", required: true },
-  { label: "Maximum Property Value ($)", key: "maxPropertyValue", required: false },
   { label: "Minimum Annual NOI ($)", key: "minAnnualNoi", required: true },
   { label: "Minimum Units – Multifamily", key: "minUnits", required: true },
   { label: "Maximum Units – Multifamily", key: "maxUnits", required: true },
@@ -1305,10 +1295,10 @@ const CMBS_CRITERIA_FIELDS: CriteriaField[] = [
     termUnit: "months",
   },
   {
-    label: "Amortization (Months)",
-    key: "amortizationMonths",
+    label: "Min Amortization (in years)",
+    key: "amortizationYears",
     required: true,
-    termUnit: "months",
+    inputSuffix: "yr",
   },
   bridgeToggle("Interest-Only Available", "interestOnlyAvailable"),
   bridgeToggle("Purchase", "purchaseAllowed"),
@@ -1338,11 +1328,6 @@ const CMBS_CRITERIA_FIELDS: CriteriaField[] = [
     label: "Minimum Property Value ($)",
     key: "minPropertyValue",
     required: true,
-  },
-  {
-    label: "Maximum Property Value ($)",
-    key: "maxPropertyValue",
-    required: false,
   },
   { label: "Minimum Annual NOI ($)", key: "minAnnualNoi", required: true },
   {
@@ -1475,10 +1460,10 @@ const AGENCY_MULTIFAMILY_CRITERIA_FIELDS: CriteriaField[] = [
     termUnit: "months",
   },
   {
-    label: "Amortization (Months)",
-    key: "amortizationMonths",
+    label: "Min Amortization (in years)",
+    key: "amortizationYears",
     required: true,
-    termUnit: "months",
+    inputSuffix: "yr",
   },
   bridgeToggle("Interest-Only Available", "interestOnlyAvailable"),
   bridgeToggle("Purchase", "purchaseAllowed"),
@@ -1509,11 +1494,6 @@ const AGENCY_MULTIFAMILY_CRITERIA_FIELDS: CriteriaField[] = [
     label: "Minimum Property Value ($)",
     key: "minPropertyValue",
     required: true,
-  },
-  {
-    label: "Maximum Property Value ($)",
-    key: "maxPropertyValue",
-    required: false,
   },
   { label: "Minimum Annual NOI ($)", key: "minAnnualNoi", required: true },
   {
@@ -1685,11 +1665,6 @@ const MEZZ_PREFERRED_EQUITY_CRITERIA_FIELDS: CriteriaField[] = [
     label: "Minimum Property Value ($)",
     key: "minPropertyValue",
     required: true,
-  },
-  {
-    label: "Maximum Property Value ($)",
-    key: "maxPropertyValue",
-    required: false,
   },
   {
     label: "Minimum Loan-to-Value (%)",
@@ -2355,6 +2330,12 @@ const SBA_7A_REAL_ESTATE_CRITERIA_FIELDS: CriteriaField[] = [
     helperText: "300 months / 25 years",
   },
   {
+    label: "Min Amortization (in years)",
+    key: "amortizationYears",
+    required: true,
+    inputSuffix: "yr",
+  },
+  {
     label: "Min DSCR",
     key: "minDscr",
     required: true,
@@ -2466,6 +2447,12 @@ const SBA_504_CRITERIA_FIELDS: CriteriaField[] = [
     termUnit: "months",
     inputSuffix: "mo",
     helperText: "120 months / 10 years",
+  },
+  {
+    label: "Min Amortization (in years)",
+    key: "amortizationYears",
+    required: true,
+    inputSuffix: "yr",
   },
   {
     label: "Min DSCR",
@@ -2592,6 +2579,12 @@ const USDA_BI_CRITERIA_FIELDS: CriteriaField[] = [
     helperText: "84 months / 7 years",
   },
   {
+    label: "Min Amortization (in years)",
+    key: "amortizationYears",
+    required: true,
+    inputSuffix: "yr",
+  },
+  {
     label: "Min DSCR",
     key: "minDscr",
     required: true,
@@ -2714,11 +2707,10 @@ const C_PACE_CRITERIA_FIELDS: CriteriaField[] = [
     inputSuffix: "mo",
   },
   {
-    label: "Amortization (Months)",
-    key: "amortizationMonths",
+    label: "Min Amortization (in years)",
+    key: "amortizationYears",
     required: true,
-    termUnit: "months",
-    inputSuffix: "mo",
+    inputSuffix: "yr",
   },
   bridgeToggle("Interest-Only Available", "interestOnlyAvailable"),
   bridgeToggle("Purchase", "purchaseAllowed"),
@@ -2758,11 +2750,6 @@ const C_PACE_CRITERIA_FIELDS: CriteriaField[] = [
     label: "Minimum Property Value ($)",
     key: "minPropertyValue",
     required: true,
-  },
-  {
-    label: "Maximum Property Value ($)",
-    key: "maxPropertyValue",
-    required: false,
   },
   { label: "Minimum Annual NOI ($)", key: "minAnnualNoi", required: true },
   {
@@ -3653,6 +3640,64 @@ const filterCriteriaFieldsForProduct = (
     return true;
   });
 
+const isFullWidthCriteriaField = (field: CriteriaField) =>
+  field.type === "textarea" || field.type === "text" || field.type === "choice";
+
+const isMaxTermFieldKey = (key: string) =>
+  key === "maxTerm" || key.startsWith("maxTerm");
+
+/** Keep Min Term + Max Term on one grid row (left / right). */
+const alignMinMaxTermPairs = (fields: CriteriaField[]): CriteriaField[] => {
+  const out: CriteriaField[] = [];
+  let col = 0;
+  let i = 0;
+
+  while (i < fields.length) {
+    const field = fields[i];
+
+    if (field.type === "toggle") {
+      out.push(...fields.slice(i));
+      break;
+    }
+
+    if (isFullWidthCriteriaField(field)) {
+      out.push(field);
+      col = 0;
+      i += 1;
+      continue;
+    }
+
+    const next = fields[i + 1];
+    if (
+      field.key === "minTerm" &&
+      next &&
+      isMaxTermFieldKey(next.key) &&
+      col % 2 === 1 &&
+      out.length > 0
+    ) {
+      let prevIdx = out.length - 1;
+      while (prevIdx >= 0 && isFullWidthCriteriaField(out[prevIdx])) {
+        prevIdx -= 1;
+      }
+
+      if (prevIdx >= 0 && out[prevIdx].type !== "toggle") {
+        const [moved] = out.splice(prevIdx, 1);
+        col = Math.max(0, col - 1);
+        out.push(field, next, moved);
+        col += 3;
+        i += 2;
+        continue;
+      }
+    }
+
+    out.push(field);
+    col += 1;
+    i += 1;
+  }
+
+  return out;
+};
+
 /** Number/text/choice/textarea first; Yes/No toggles after (stable within each group). */
 const sortCriteriaInputsBeforeToggles = (
   fields: CriteriaField[],
@@ -3663,7 +3708,7 @@ const sortCriteriaInputsBeforeToggles = (
     if (field.type === "toggle") toggles.push(field);
     else inputs.push(field);
   }
-  return [...inputs, ...toggles];
+  return alignMinMaxTermPairs([...inputs, ...toggles]);
 };
 
 export const getCriteriaFieldsForProduct = (
@@ -3810,30 +3855,6 @@ export const validateLoanProductCriteriaStep = (
       }
     }
 
-    if (isBridgeLoanProduct(product.code) || isCrePermanentProduct(product.code) || isAgencyMultifamilyProduct(product.code)) {
-      const hasMinPropertyValue =
-        data.minPropertyValue !== undefined &&
-        data.minPropertyValue !== null &&
-        data.minPropertyValue !== "";
-      const hasMaxPropertyValue =
-        data.maxPropertyValue !== undefined &&
-        data.maxPropertyValue !== null &&
-        data.maxPropertyValue !== "";
-
-      // Max is optional — only compare when both values are filled
-      if (hasMinPropertyValue && hasMaxPropertyValue) {
-        const minPropertyValue = Number(data.minPropertyValue);
-        const maxPropertyValue = Number(data.maxPropertyValue);
-
-        if (
-          Number.isFinite(minPropertyValue) &&
-          Number.isFinite(maxPropertyValue) &&
-          minPropertyValue > maxPropertyValue
-        ) {
-          return `${product.name}: Property value minimum cannot exceed maximum`;
-        }
-      }
-    }
   }
 
   return null;
@@ -3912,6 +3933,7 @@ export const buildLenderProductCriteriaPayload = (
   const sba7aRealEstateProduct = isSba7aRealEstateProduct(productCode);
   const sba504Product = isSba504Product(productCode);
   const usdaBiProduct = isUsdaBiProduct(productCode);
+  const cPaceProduct = isCPaceProduct(productCode);
   const purchaseOrderProduct = isPurchaseOrderFinanceProduct(productCode);
   const equipmentFinanceProduct = isEquipmentFinanceProduct(productCode);
   const arFactoringProduct = isArFactoringProduct(productCode);
@@ -4468,7 +4490,16 @@ export const buildLenderProductCriteriaPayload = (
         ? Number(criteria.minDebtYield)
         : null,
     amortizationYears:
-      sbaExpressProduct &&
+      (sbaExpressProduct ||
+        dscrRentalProduct ||
+        rentalPortfolioProduct ||
+        crePermanentProduct ||
+        agencyMultifamilyProduct ||
+        cmbsProduct ||
+        sba7aRealEstateProduct ||
+        sba504Product ||
+        usdaBiProduct ||
+        cPaceProduct) &&
       criteria.amortizationYears !== undefined &&
       criteria.amortizationYears !== ""
         ? Number(criteria.amortizationYears)
@@ -4477,10 +4508,11 @@ export const buildLenderProductCriteriaPayload = (
       (crePermanentProduct ||
         agencyMultifamilyProduct ||
         cmbsProduct ||
-        rentalPortfolioProduct) &&
-      criteria.amortizationMonths !== undefined &&
-      criteria.amortizationMonths !== ""
-        ? Number(criteria.amortizationMonths)
+        rentalPortfolioProduct ||
+        cPaceProduct) &&
+      criteria.amortizationYears !== undefined &&
+      criteria.amortizationYears !== ""
+        ? Number(criteria.amortizationYears) * 12
         : null,
     minUnits:
       (agencyMultifamilyProduct || crePermanentProduct) &&
@@ -4562,12 +4594,7 @@ export const buildLenderProductCriteriaPayload = (
       criteria.minPropertyValue !== ""
         ? Number(criteria.minPropertyValue)
         : null,
-    maxPropertyValueAmount:
-      (bridgeProduct || creStylePropertyProduct || rentalPortfolioProduct) &&
-      criteria.maxPropertyValue !== undefined &&
-      criteria.maxPropertyValue !== ""
-        ? Number(criteria.maxPropertyValue)
-        : null,
+    maxPropertyValueAmount: null,
     unit1Allowed: usesUnitAllowedFlags
       ? Boolean(criteria.unit1Allowed)
       : false,
@@ -4647,12 +4674,7 @@ export const buildLenderProductCriteriaPayload = (
       criteria.maxLtvCashOut !== ""
         ? Number(criteria.maxLtvCashOut)
         : null,
-    minRentalIncomeAmount:
-      dscrRentalProduct &&
-      criteria.minRentalIncome !== undefined &&
-      criteria.minRentalIncome !== ""
-        ? Number(criteria.minRentalIncome)
-        : null,
+    minRentalIncomeAmount: null,
     rentalIncomeRequired: dscrRentalProduct
       ? Boolean(criteria.rentalIncomeRequired)
       : false,
@@ -5582,7 +5604,13 @@ export const mapApiProductToCriteriaForm = (product: any) => {
     fico: toFormValue(product.minCreditScore),
     minDscr: toFormValue(product.minDscr),
     minDebtYield: toFormValue(product.minDebtYieldPercent),
-    amortizationYears: toFormValue(product.amortizationYears),
+    amortizationYears: toFormValue(
+      product.amortizationYears ??
+        (product.amortizationMonths != null &&
+        product.amortizationMonths !== ""
+          ? Number(product.amortizationMonths) / 12
+          : ""),
+    ),
     amortizationMonths: toFormValue(
       product.amortizationMonths ??
         (product.amortizationYears != null && product.amortizationYears !== ""
@@ -5603,7 +5631,6 @@ export const mapApiProductToCriteriaForm = (product: any) => {
     shortTermRentalsOk: toFormBoolean(product.shortTermRentalsOk),
     foreignNationalsAllowed: toFormBoolean(product.foreignNationalsAllowed),
     minPropertyValue: toFormValue(product.minPropertyValueAmount),
-    maxPropertyValue: toFormValue(product.maxPropertyValueAmount),
     unit1Allowed: toFormBoolean(product.unit1Allowed),
     unit2Allowed: toFormBoolean(product.unit2Allowed),
     unit3Allowed: toFormBoolean(product.unit3Allowed),
@@ -5621,7 +5648,6 @@ export const mapApiProductToCriteriaForm = (product: any) => {
     llcEntityBorrowerAllowed: toFormBoolean(product.llcEntityBorrowerAllowed),
     propertyTypesExcluded: product.propertyTypesExcluded ?? "",
     maxLtvCashOut: toFormValue(product.maxLtvCashOutPercent),
-    minRentalIncome: toFormValue(product.minRentalIncomeAmount),
     rentalIncomeRequired: toFormBoolean(product.rentalIncomeRequired),
     longTermRentalAllowed: toFormBoolean(product.longTermRentalAllowed),
     leaseRequired: toFormBoolean(product.leaseRequired),

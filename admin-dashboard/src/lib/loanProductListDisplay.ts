@@ -295,8 +295,6 @@ const CURRENCY_FIELD_KEYS = new Set([
   "maxProgramSize",
   "minAnnualRevenue",
   "minPropertyValue",
-  "maxPropertyValue",
-  "minRentalIncome",
   "maxTotalProject",
   "maxSba504Debenture",
   "maxUsdaGuarantee",
