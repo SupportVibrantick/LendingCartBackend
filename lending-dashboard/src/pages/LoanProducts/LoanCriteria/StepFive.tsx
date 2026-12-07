@@ -625,18 +625,6 @@ const StepFive = ({
       }
     }
 
-    if (key === "minPropertyValue" && current.maxPropertyValue) {
-      if (numVal > Number(current.maxPropertyValue)) {
-        return "Minimum property value cannot exceed maximum property value";
-      }
-    }
-
-    if (key === "maxPropertyValue" && current.minPropertyValue) {
-      if (numVal < Number(current.minPropertyValue)) {
-        return "Maximum property value cannot be less than minimum property value";
-      }
-    }
-
     // ✅ INTEREST RATE
     if (key === "minRate" && current.maxRate) {
       if (numVal > Number(current.maxRate)) {
