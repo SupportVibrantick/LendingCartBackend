@@ -21,6 +21,7 @@ import {
   formatListTenure,
   formatLoanProductCode,
   formatLoanProductName,
+  groupLoanProductDetailFields,
   resolveProductCode,
 } from "../../lib/loanProductListDisplay";
 import {
@@ -937,15 +938,33 @@ function AssignmentDetailBody({
       >
         {criteriaFields.length ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {criteriaFields.map((field) => (
-              <CriteriaFieldCard
-                key={field.key}
-                label={field.label}
-                value={field.value}
-                fieldType={field.fieldType}
-                fullWidth={field.fullWidth}
-              />
-            ))}
+            {groupLoanProductDetailFields(criteriaFields).map((group) =>
+              group.type === "termPair" ? (
+                <div
+                  key={`${group.min.key}-${group.max.key}`}
+                  className="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2"
+                >
+                  <CriteriaFieldCard
+                    label={group.min.label}
+                    value={group.min.value}
+                    fieldType={group.min.fieldType}
+                  />
+                  <CriteriaFieldCard
+                    label={group.max.label}
+                    value={group.max.value}
+                    fieldType={group.max.fieldType}
+                  />
+                </div>
+              ) : (
+                <CriteriaFieldCard
+                  key={group.field.key}
+                  label={group.field.label}
+                  value={group.field.value}
+                  fieldType={group.field.fieldType}
+                  fullWidth={group.field.fullWidth}
+                />
+              ),
+            )}
           </div>
         ) : (
           <p className="text-xs text-slate-500">

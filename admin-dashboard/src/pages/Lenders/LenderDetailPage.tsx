@@ -29,6 +29,7 @@ import {
   buildLoanProductDetailFields,
   formatLoanProductCode,
   formatLoanProductName,
+  groupLoanProductDetailFields,
   resolveProductCode,
 } from "../../lib/loanProductListDisplay";
 import {
@@ -540,35 +541,52 @@ function ProductCard({
           <SubSection title="Loan criteria" count={criteria.length}>
             {criteria.length ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {criteria.map((field) => {
-                  const display =
-                    field.value === null ||
-                    field.value === undefined ||
-                    field.value === ""
-                      ? "Not set"
-                      : String(field.value);
-                  const isYes = field.fieldType === "toggle" && display === "Yes";
-                  return (
-                    <div
-                      key={field.key}
-                      className={`space-y-1 ${
-                        field.fullWidth ? "sm:col-span-2 lg:col-span-3" : ""
-                      }`}
-                    >
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
-                        {field.label}
-                      </p>
+                {groupLoanProductDetailFields(criteria).map((group) => {
+                  const renderField = (field: (typeof criteria)[number]) => {
+                    const display =
+                      field.value === null ||
+                      field.value === undefined ||
+                      field.value === ""
+                        ? "Not set"
+                        : String(field.value);
+                    const isYes =
+                      field.fieldType === "toggle" && display === "Yes";
+                    return (
                       <div
-                        className={`whitespace-pre-wrap rounded-lg border px-3 py-2 text-xs ${
-                          isYes
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border-border bg-surface text-text-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        key={field.key}
+                        className={`space-y-1 ${
+                          field.fullWidth ? "sm:col-span-2 lg:col-span-3" : ""
                         }`}
                       >
-                        {display}
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                          {field.label}
+                        </p>
+                        <div
+                          className={`whitespace-pre-wrap rounded-lg border px-3 py-2 text-xs ${
+                            isYes
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border-border bg-surface text-text-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                          }`}
+                        >
+                          {display}
+                        </div>
                       </div>
-                    </div>
-                  );
+                    );
+                  };
+
+                  if (group.type === "termPair") {
+                    return (
+                      <div
+                        key={`${group.min.key}-${group.max.key}`}
+                        className="grid grid-cols-1 gap-3 sm:col-span-2 sm:grid-cols-2"
+                      >
+                        {renderField(group.min)}
+                        {renderField(group.max)}
+                      </div>
+                    );
+                  }
+
+                  return renderField(group.field);
                 })}
               </div>
             ) : (
