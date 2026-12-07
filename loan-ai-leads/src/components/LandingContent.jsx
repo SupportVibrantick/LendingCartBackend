@@ -354,16 +354,16 @@ export default function LandingContent({ onOpenLead }) {
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-5">
+          <div className="mt-14 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12 lg:gap-5">
             <motion.article
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45 }}
-              className="group relative overflow-hidden rounded-[1.5rem] border border-[#4B83FF]/20 bg-gradient-to-br from-[#4B83FF]/[0.14] via-white to-[#EAF1FF] p-5 text-left shadow-[0_20px_50px_-30px_rgba(75,131,255,0.45)] sm:p-6 lg:sticky lg:top-28 lg:col-span-5"
+              className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[#4B83FF]/20 bg-gradient-to-br from-[#4B83FF]/[0.14] via-white to-[#EAF1FF] p-5 text-left shadow-[0_20px_50px_-30px_rgba(75,131,255,0.45)] sm:p-6 lg:col-span-5"
             >
               <div className="pointer-events-none absolute -right-8 top-0 h-36 w-36 rounded-full bg-[#4B83FF]/20 blur-3xl" />
-              <div className="relative">
+              <div className="relative flex h-full flex-col">
                 <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4B83FF] text-white shadow-lg shadow-[#4B83FF]/35">
                   <FeaturedIcon size={22} strokeWidth={1.8} aria-hidden />
                 </div>
@@ -395,7 +395,7 @@ export default function LandingContent({ onOpenLead }) {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#4B83FF]/15 pt-4">
+                <div className="mt-auto grid grid-cols-3 gap-2 border-t border-[#4B83FF]/15 pt-4">
                   {[
                     { value: "12+", label: "Programs" },
                     { value: "Auto", label: "Fields" },
@@ -419,31 +419,39 @@ export default function LandingContent({ onOpenLead }) {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
               {secondaryFeatures.map(
-                ({ title, subtitle, description, Icon }, index) => (
-                  <motion.article
-                    key={title}
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.04 }}
-                    className="group relative flex h-full gap-3.5 overflow-hidden rounded-[1.15rem] border border-slate-200 bg-white p-4 text-left shadow-[0_12px_30px_-22px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-0.5 hover:border-[#4B83FF]/40 hover:shadow-[0_18px_40px_-24px_rgba(75,131,255,0.4)]"
-                  >
-                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4B83FF]/10 text-[#4B83FF] ring-1 ring-[#4B83FF]/15 transition group-hover:bg-[#4B83FF] group-hover:text-white">
-                      <Icon size={18} strokeWidth={1.85} aria-hidden />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">
-                        {title}
-                      </h3>
-                      <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4B83FF]">
-                        {subtitle}
-                      </p>
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">
-                        {description}
-                      </p>
-                    </div>
-                  </motion.article>
-                ),
+                ({ title, subtitle, description, Icon }, index) => {
+                  const isLastOdd =
+                    secondaryFeatures.length % 2 === 1 &&
+                    index === secondaryFeatures.length - 1;
+
+                  return (
+                    <motion.article
+                      key={title}
+                      initial={{ opacity: 0, y: 18 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.4, delay: index * 0.04 }}
+                      className={`group relative flex h-full gap-3.5 overflow-hidden rounded-[1.15rem] border border-slate-200 bg-white p-4 text-left shadow-[0_12px_30px_-22px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-0.5 hover:border-[#4B83FF]/40 hover:shadow-[0_18px_40px_-24px_rgba(75,131,255,0.4)] ${
+                        isLastOdd ? "sm:col-span-2" : ""
+                      }`}
+                    >
+                      <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4B83FF]/10 text-[#4B83FF] ring-1 ring-[#4B83FF]/15 transition group-hover:bg-[#4B83FF] group-hover:text-white">
+                        <Icon size={18} strokeWidth={1.85} aria-hidden />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">
+                          {title}
+                        </h3>
+                        <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4B83FF]">
+                          {subtitle}
+                        </p>
+                        <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">
+                          {description}
+                        </p>
+                      </div>
+                    </motion.article>
+                  );
+                },
               )}
             </div>
           </div>

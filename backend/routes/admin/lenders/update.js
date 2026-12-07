@@ -7,6 +7,33 @@ const {
   normalizeEmail,
 } = require("../../../utils/lender/findLenderAdminUser.js");
 
+function normalizePhoneDigits(value) {
+  const digits = String(value || "").replace(/\D/g, "");
+  return digits || "";
+}
+
+/** Common stored variants for the same 10-digit US number. */
+function phoneMatchVariants(digits) {
+  if (!digits) return [];
+  const variants = new Set([digits]);
+  if (digits.length === 10) {
+    variants.add(
+      `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`,
+    );
+    variants.add(`(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`);
+    variants.add(`${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`);
+  }
+  if (digits.length === 11 && digits.startsWith("1")) {
+    const local = digits.slice(1);
+    variants.add(local);
+    variants.add(`+1${local}`);
+    variants.add(
+      `${local.slice(0, 3)}-${local.slice(3, 6)}-${local.slice(6)}`,
+    );
+  }
+  return [...variants];
+}
+
 /**
  * @param {import("fastify").FastifyInstance} fastify
  */
@@ -151,19 +178,27 @@ async function updateLenderRoutes(fastify) {
         }
 
         if (body.organizationPhone) {
-          const exists = await prisma.organization.findFirst({
-            where: {
-              phone: body.organizationPhone,
-              id: { not: lenderOrgId },
-            },
-          });
+          const nextPhone = normalizePhoneDigits(body.organizationPhone);
+          const currentPhone = normalizePhoneDigits(lenderOrg.phone);
 
-          if (exists) {
-            return reply.status(409).send({
-              success: false,
-              message: "Organization phone already exists.",
-              field: "organizationPhone",
+          // Same number (any formatting) → allow update, like email.
+          if (nextPhone && nextPhone !== currentPhone) {
+            const variants = phoneMatchVariants(nextPhone);
+            const exists = await prisma.organization.findFirst({
+              where: {
+                id: { not: lenderOrgId },
+                isDeleted: { not: true },
+                phone: { in: variants },
+              },
             });
+
+            if (exists) {
+              return reply.status(409).send({
+                success: false,
+                message: "Organization phone already exists.",
+                field: "organizationPhone",
+              });
+            }
           }
         }
 
@@ -231,8 +266,11 @@ async function updateLenderRoutes(fastify) {
           if (body.organizationEmail)
             orgUpdates.email = body.organizationEmail.trim();
 
-          if (body.organizationPhone)
-            orgUpdates.phone = body.organizationPhone;
+          if (body.organizationPhone) {
+            orgUpdates.phone =
+              normalizePhoneDigits(body.organizationPhone) ||
+              body.organizationPhone;
+          }
 
           if (body.organizationStatus)
             orgUpdates.status = body.organizationStatus;
