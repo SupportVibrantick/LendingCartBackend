@@ -7,9 +7,10 @@ const toNumberOrNull = (value) => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-const toPositiveNumberOrNull = (value) => {
+/** Keep 0 (valid criteria); only drop null/NaN/negative. */
+const toNonNegativeNumberOrNull = (value) => {
   const parsed = toNumberOrNull(value);
-  return parsed && parsed > 0 ? parsed : null;
+  return parsed !== null && parsed >= 0 ? parsed : null;
 };
 
 const DECIMAL_PRODUCT_FIELDS = [
@@ -203,25 +204,33 @@ function formatLenderProductListItem(product) {
     code: p.loanProduct?.code || p.loanProductCode || null,
     name: p.loanProduct?.name || null,
     minLoanAmount: toNumberOrNull(p.minLoanAmount),
-    maxLoanAmount: toPositiveNumberOrNull(p.maxLoanAmount),
-    minTermMonths: toPositiveNumberOrNull(p.minTermMonths),
-    maxTermMonths: toPositiveNumberOrNull(p.maxTermMonths),
-    minCreditScore: toPositiveNumberOrNull(p.minCreditScore),
-    avgTurnaroundDays: toPositiveNumberOrNull(p.avgTurnaroundDays),
-    amortizationYears: toPositiveNumberOrNull(p.amortizationYears),
-    amortizationMonths: toPositiveNumberOrNull(p.amortizationMonths),
-    minUnits: toPositiveNumberOrNull(p.minUnits),
-    maxUnits: toPositiveNumberOrNull(p.maxUnits),
-    minPropertiesInPortfolio: toPositiveNumberOrNull(p.minPropertiesInPortfolio),
-    maxPropertiesInPortfolio: toPositiveNumberOrNull(p.maxPropertiesInPortfolio),
-    minTimeInBusinessMonths: toPositiveNumberOrNull(p.minTimeInBusinessMonths),
-    maxTermRealEstateMonths: toPositiveNumberOrNull(p.maxTermRealEstateMonths),
-    maxTermEquipmentMonths: toPositiveNumberOrNull(p.maxTermEquipmentMonths),
-    maxTermWorkingCapitalMonths: toPositiveNumberOrNull(
+    maxLoanAmount: toNonNegativeNumberOrNull(p.maxLoanAmount),
+    minTermMonths: toNonNegativeNumberOrNull(p.minTermMonths),
+    maxTermMonths: toNonNegativeNumberOrNull(p.maxTermMonths),
+    minCreditScore: toNonNegativeNumberOrNull(p.minCreditScore),
+    avgTurnaroundDays: toNonNegativeNumberOrNull(p.avgTurnaroundDays),
+    amortizationYears: toNonNegativeNumberOrNull(p.amortizationYears),
+    amortizationMonths: toNonNegativeNumberOrNull(p.amortizationMonths),
+    minUnits: toNonNegativeNumberOrNull(p.minUnits),
+    maxUnits: toNonNegativeNumberOrNull(p.maxUnits),
+    minPropertiesInPortfolio: toNonNegativeNumberOrNull(
+      p.minPropertiesInPortfolio,
+    ),
+    maxPropertiesInPortfolio: toNonNegativeNumberOrNull(
+      p.maxPropertiesInPortfolio,
+    ),
+    minTimeInBusinessMonths: toNonNegativeNumberOrNull(
+      p.minTimeInBusinessMonths,
+    ),
+    maxTermRealEstateMonths: toNonNegativeNumberOrNull(
+      p.maxTermRealEstateMonths,
+    ),
+    maxTermEquipmentMonths: toNonNegativeNumberOrNull(p.maxTermEquipmentMonths),
+    maxTermWorkingCapitalMonths: toNonNegativeNumberOrNull(
       p.maxTermWorkingCapitalMonths,
     ),
-    maxInvoiceAgeDays: toPositiveNumberOrNull(p.maxInvoiceAgeDays),
-    paymentTermsExtensionDays: toPositiveNumberOrNull(
+    maxInvoiceAgeDays: toNonNegativeNumberOrNull(p.maxInvoiceAgeDays),
+    paymentTermsExtensionDays: toNonNegativeNumberOrNull(
       p.paymentTermsExtensionDays,
     ),
     businessTypes: toGroupedSelectionMap(p.businessTypes, "name"),

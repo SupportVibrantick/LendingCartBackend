@@ -22,6 +22,23 @@ function buildLenderProductUpdateFields(item, productCode) {
     }
   }
 
+  // Keep years/months paired so view-details never falls back to a stale months value.
+  if (
+    inputKeys.has("amortizationYears") ||
+    inputKeys.has("amortizationMonths")
+  ) {
+    if (
+      Object.prototype.hasOwnProperty.call(fullPayload, "amortizationYears")
+    ) {
+      updateData.amortizationYears = fullPayload.amortizationYears;
+    }
+    if (
+      Object.prototype.hasOwnProperty.call(fullPayload, "amortizationMonths")
+    ) {
+      updateData.amortizationMonths = fullPayload.amortizationMonths;
+    }
+  }
+
   return updateData;
 }
 

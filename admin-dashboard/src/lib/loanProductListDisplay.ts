@@ -284,6 +284,39 @@ export type LoanProductDetailRow = {
   fullWidth?: boolean;
 };
 
+export type LoanProductDetailGroup =
+  | { type: "field"; field: LoanProductDetailRow }
+  | {
+      type: "termPair";
+      min: LoanProductDetailRow;
+      max: LoanProductDetailRow;
+    };
+
+const isMaxTermDetailKey = (key: string) =>
+  key === "maxTerm" || key.startsWith("maxTerm");
+
+/** Keep Min Term + Max Term as one left/right row in detail grids. */
+export const groupLoanProductDetailFields = (
+  fields: LoanProductDetailRow[],
+): LoanProductDetailGroup[] => {
+  const groups: LoanProductDetailGroup[] = [];
+
+  for (let i = 0; i < fields.length; i += 1) {
+    const field = fields[i];
+    const next = fields[i + 1];
+
+    if (field.key === "minTerm" && next && isMaxTermDetailKey(next.key)) {
+      groups.push({ type: "termPair", min: field, max: next });
+      i += 1;
+      continue;
+    }
+
+    groups.push({ type: "field", field });
+  }
+
+  return groups;
+};
+
 const DETAIL_EMPTY = "-";
 
 const CURRENCY_FIELD_KEYS = new Set([
@@ -361,7 +394,12 @@ const formatDetailFieldValue = (
     return String(raw);
   }
 
-  if (suffix === "yr" || field.label.includes("(years)")) {
+  if (
+    suffix === "yr" ||
+    field.label.includes("(years)") ||
+    field.label.includes("(in years)") ||
+    field.label.includes("(Years)")
+  ) {
     return `${raw} years`;
   }
 

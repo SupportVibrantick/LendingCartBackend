@@ -20,6 +20,7 @@ import {
   formatLoanProductCode,
   formatLoanProductName,
   formatPercentValue,
+  groupLoanProductDetailFields,
   resolveProductCode,
 } from "../../lib/loanProductListDisplay";
 import { canManageLoanProducts } from "../../lib/lenderPermissions";
@@ -891,13 +892,28 @@ export default function AlloanProducts() {
                 value={formatLoanProductName(viewDetails)}
               />
 
-              {buildLoanProductDetailFields(viewDetails, formatAmount).map(
-                (field, index) => (
+              {groupLoanProductDetailFields(
+                buildLoanProductDetailFields(viewDetails, formatAmount),
+              ).map((group, index) =>
+                group.type === "termPair" ? (
                   <div
-                    key={`${field.label}-${index}`}
-                    className={field.fullWidth ? "col-span-2" : undefined}
+                    key={`${group.min.key}-${group.max.key}`}
+                    className="col-span-2 grid grid-cols-2 gap-4"
                   >
-                    <Detail label={field.label} value={field.value} />
+                    <Detail label={group.min.label} value={group.min.value} />
+                    <Detail label={group.max.label} value={group.max.value} />
+                  </div>
+                ) : (
+                  <div
+                    key={`${group.field.key}-${index}`}
+                    className={
+                      group.field.fullWidth ? "col-span-2" : undefined
+                    }
+                  >
+                    <Detail
+                      label={group.field.label}
+                      value={group.field.value}
+                    />
                   </div>
                 ),
               )}

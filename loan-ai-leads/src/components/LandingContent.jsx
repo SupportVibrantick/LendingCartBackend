@@ -354,29 +354,29 @@ export default function LandingContent({ onOpenLead }) {
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
+          <div className="mt-14 grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:gap-5">
             <motion.article
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45 }}
-              className="group relative overflow-hidden rounded-[1.5rem] border border-[#4B83FF]/20 bg-gradient-to-br from-[#4B83FF]/[0.12] via-white to-slate-50 p-6 text-left shadow-[0_20px_50px_-30px_rgba(75,131,255,0.45)] sm:p-8 lg:col-span-5"
+              className="group relative overflow-hidden rounded-[1.5rem] border border-[#4B83FF]/20 bg-gradient-to-br from-[#4B83FF]/[0.14] via-white to-[#EAF1FF] p-5 text-left shadow-[0_20px_50px_-30px_rgba(75,131,255,0.45)] sm:p-6 lg:sticky lg:top-28 lg:col-span-5"
             >
-              <div className="pointer-events-none absolute -right-8 top-0 h-40 w-40 rounded-full bg-[#4B83FF]/20 blur-3xl" />
-              <div className="relative flex h-full flex-col">
-                <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#4B83FF] text-white shadow-lg shadow-[#4B83FF]/35">
-                  <FeaturedIcon size={26} strokeWidth={1.8} aria-hidden />
+              <div className="pointer-events-none absolute -right-8 top-0 h-36 w-36 rounded-full bg-[#4B83FF]/20 blur-3xl" />
+              <div className="relative">
+                <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#4B83FF] text-white shadow-lg shadow-[#4B83FF]/35">
+                  <FeaturedIcon size={22} strokeWidth={1.8} aria-hidden />
                 </div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#4B83FF]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4B83FF]">
                   {featured.subtitle}
                 </p>
-                <h3 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+                <h3 className="mt-1.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
                   {featured.title}
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
                   {featured.description}
                 </p>
-                <ul className="mt-6 space-y-2.5">
+                <ul className="mt-5 space-y-2">
                   {[
                     "Program-aware fields",
                     "Built-in deal math",
@@ -384,10 +384,10 @@ export default function LandingContent({ onOpenLead }) {
                   ].map((item) => (
                     <li
                       key={item}
-                      className="flex items-center gap-2 text-sm text-slate-700"
+                      className="flex items-center gap-2 rounded-xl border border-[#4B83FF]/12 bg-white/80 px-3 py-2 text-sm text-slate-700"
                     >
                       <CheckCircle2
-                        size={16}
+                        size={15}
                         className="shrink-0 text-[#4B83FF]"
                         aria-hidden
                       />
@@ -395,10 +395,29 @@ export default function LandingContent({ onOpenLead }) {
                     </li>
                   ))}
                 </ul>
+                <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#4B83FF]/15 pt-4">
+                  {[
+                    { value: "12+", label: "Programs" },
+                    { value: "Auto", label: "Fields" },
+                    { value: "Live", label: "Math" },
+                  ].map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="rounded-xl bg-[#4B83FF]/10 px-2 py-2.5 text-center"
+                    >
+                      <p className="text-sm font-bold text-[#4B83FF]">
+                        {stat.value}
+                      </p>
+                      <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                        {stat.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </motion.article>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-span-7">
               {secondaryFeatures.map(
                 ({ title, subtitle, description, Icon }, index) => (
                   <motion.article
@@ -407,20 +426,22 @@ export default function LandingContent({ onOpenLead }) {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.4, delay: index * 0.04 }}
-                    className="group relative overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white p-5 text-left shadow-[0_12px_30px_-22px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-1 hover:border-[#4B83FF]/40 hover:shadow-[0_18px_40px_-24px_rgba(75,131,255,0.4)]"
+                    className="group relative flex h-full gap-3.5 overflow-hidden rounded-[1.15rem] border border-slate-200 bg-white p-4 text-left shadow-[0_12px_30px_-22px_rgba(15,23,42,0.35)] transition duration-300 hover:-translate-y-0.5 hover:border-[#4B83FF]/40 hover:shadow-[0_18px_40px_-24px_rgba(75,131,255,0.4)]"
                   >
-                    <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#4B83FF]/10 text-[#4B83FF] ring-1 ring-[#4B83FF]/15 transition group-hover:bg-[#4B83FF] group-hover:text-white">
-                      <Icon size={20} strokeWidth={1.85} aria-hidden />
+                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#4B83FF]/10 text-[#4B83FF] ring-1 ring-[#4B83FF]/15 transition group-hover:bg-[#4B83FF] group-hover:text-white">
+                      <Icon size={18} strokeWidth={1.85} aria-hidden />
                     </div>
-                    <h3 className="text-[15px] font-semibold tracking-tight text-slate-900">
-                      {title}
-                    </h3>
-                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#4B83FF]">
-                      {subtitle}
-                    </p>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                      {description}
-                    </p>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[14px] font-semibold tracking-tight text-slate-900">
+                        {title}
+                      </h3>
+                      <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4B83FF]">
+                        {subtitle}
+                      </p>
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">
+                        {description}
+                      </p>
+                    </div>
                   </motion.article>
                 ),
               )}
