@@ -1,9 +1,15 @@
 const ghlService = require("../../modules/ghl/ghl.service");
 const { isGhlEnabled } = require("../../config/env");
 
-/** Exact GHL workflow tags — do not rename. */
-const GHL_TAG_BROKER_LEAD = "la-lead-captured broker (Sakshi)";
-const GHL_TAG_LENDER_LEAD = "newlead- loanai- lender (Preety)";
+/**
+ * Exact GHL workflow Contact Tag triggers — must match automation filters.
+ * Override via env if GHL renames the tags.
+ */
+const GHL_TAG_BROKER_LEAD =
+  process.env.GHL_BROKER_LEAD_TAG?.trim() || "new lead- broker";
+const GHL_TAG_LENDER_LEAD =
+  process.env.GHL_LENDER_LEAD_TAG?.trim() ||
+  "newlead- loanai- lender (Preety)";
 
 const PRICING_LEAD_ROLES = {
   BROKER: "Broker",
