@@ -76,7 +76,7 @@ jobs:
             echo "Building Landing Page..."
             cd ../loan-ai
             npm ci
-            npm run build
+            VITE_API_BASE=https://api.loanautomation.ai VITE_BROKER_DASHBOARD_URL=https://broker.loanautomation.ai npm run build
             sudo install -d -o ubuntu -g ubuntu /var/www/loan-ai
             sudo cp -a dist/. /var/www/loan-ai/
 
