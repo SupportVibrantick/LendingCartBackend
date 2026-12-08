@@ -258,6 +258,14 @@ async function syncLeadModelToGhl(
   if (!model) throw new Error(`Unknown model: ${modelName}`);
 
   if (!isGhlEnabled()) {
+    if (logger?.warn) {
+      logger.warn(
+        { leadId: lead.id, modelName },
+        "GHL lead sync skipped (GHL_ENABLED=false)",
+      );
+    } else {
+      console.warn("GHL lead sync skipped (GHL_ENABLED=false)", lead.id);
+    }
     return model.update({
       where: { id: lead.id },
       data: {
@@ -269,12 +277,18 @@ async function syncLeadModelToGhl(
   }
 
   if (!ghlService.canSyncContacts()) {
+    const reason =
+      "GHL contact sync requires GHL_API_KEY + GHL_LOCATION_ID";
+    if (logger?.error) {
+      logger.error({ leadId: lead.id, modelName }, reason);
+    } else {
+      console.error(reason, lead.id);
+    }
     return model.update({
       where: { id: lead.id },
       data: {
         ghlSyncStatus: "FAILED",
-        ghlLastError:
-          "GHL contact sync requires GHL_API_KEY + GHL_LOCATION_ID",
+        ghlLastError: reason,
         ghlSyncedAt: null,
       },
     });
@@ -322,6 +336,19 @@ async function syncLeadModelToGhl(
           console.error("GHL lead opportunity failed:", msg);
         }
       }
+    }
+
+    if (logger?.info) {
+      logger.info(
+        {
+          leadId: lead.id,
+          ghlContactId: result.ghlContactId || null,
+          tag: pricingLeadGhlTag(resolvePricingLeadRole(lead)),
+          created: result.created,
+          updated: result.updated,
+        },
+        "GHL lead contact synced",
+      );
     }
 
     return model.update({
