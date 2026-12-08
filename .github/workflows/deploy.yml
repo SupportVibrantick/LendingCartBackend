@@ -93,7 +93,7 @@ jobs:
             cd ../loan-ai
 
             npm ci
-            npm run build
+            VITE_API_BASE=https://api.loanautomation.ai VITE_BROKER_DASHBOARD_URL=https://broker.loanautomation.ai npm run build
 
             mkdir -p /var/www/loan-ai
             rm -rf /var/www/loan-ai/*

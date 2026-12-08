@@ -15,7 +15,6 @@ import {
   syncLoanAiCheckout,
 } from "../lib/loanAiAuth";
 import { getCheckoutUserMessage } from "../lib/checkoutErrors";
-import { getBrokerSignInUrl } from "../lib/brokerAuth";
 import {
   clearStoredCheckoutUrl,
   getStoredCheckoutId,
@@ -121,8 +120,6 @@ export default function CheckoutResult() {
       searchParams.get("popup") === "blocked" ||
       searchParams.has("popup-blocked"),
   );
-
-  const brokerSignInUrl = getBrokerSignInUrl();
 
   const markActiveAndNavigate = useCallback(
     (updated) => {
@@ -280,6 +277,14 @@ export default function CheckoutResult() {
       return;
     }
 
+    if (!subscriptionActive) {
+      toast(
+        "Subscription is still activating. Wait a few seconds, then try again.",
+      );
+      void verifySubscription?.();
+      return;
+    }
+
     setOpeningSetup(true);
     try {
       const json = await fetchBrokerSetupLink(token);
@@ -290,14 +295,13 @@ export default function CheckoutResult() {
       if (!url) {
         throw new Error("Password setup link was not returned");
       }
-      window.location.href = url;
+      // Full navigation to broker set-password (do not fall back to /signin).
+      window.location.assign(url);
     } catch (err) {
       toast.error(
         err?.message ||
-          "Could not open password setup. Try again in a moment.",
+          "Could not open password setup. Wait for activation and try again.",
       );
-      // Fallback: broker sign-in if setup link fails
-      window.open(brokerSignInUrl, "_blank", "noopener,noreferrer");
       setOpeningSetup(false);
     }
   };
@@ -490,13 +494,20 @@ export default function CheckoutResult() {
         <button
           type="button"
           className={primaryBtn}
-          disabled={openingSetup}
+          disabled={openingSetup || verifying || !subscriptionActive}
           onClick={() => void openBrokerPasswordSetup()}
+          title={
+            !subscriptionActive
+              ? "Wait until subscription activation finishes"
+              : undefined
+          }
         >
           <ExternalLink className="h-4 w-4" />
           {openingSetup
             ? "Opening password setup…"
-            : "Set password & open dashboard"}
+            : verifying || !subscriptionActive
+              ? "Waiting for activation…"
+              : "Set password & open dashboard"}
         </button>
         {!isAuthenticated ? (
           <button
