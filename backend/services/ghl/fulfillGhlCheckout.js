@@ -28,6 +28,10 @@ const {
   syncSubscriptionLeadToGhlInBackground,
 } = require("./syncSubscriptionLeadToGhl");
 const {
+  notifyBrokerPlanSuccessToGhlInBackground,
+  buildPlanSuccessPayloadFromCheckout,
+} = require("./notifyBrokerPlanSuccessToGhl");
+const {
   sendLoanAiPurchaseConfirmationEmail,
 } = require("../emails/loanAiPurchaseConfirmationEmail");
 
@@ -740,6 +744,14 @@ async function fulfillPaidGhlCheckout(prisma, io, checkout, paymentMeta = {}) {
 
   // Paid subscriber → GHL contact (lead) with plan tags. Non-blocking.
   syncSubscriptionLeadToGhlInBackground(prisma, fresh, { stage: "paid" });
+
+  // Fire Starter / Pro / Elite GHL inbound webhooks (workflow triggers). Non-blocking.
+  notifyBrokerPlanSuccessToGhlInBackground(
+    buildPlanSuccessPayloadFromCheckout(fresh, {
+      provider: paymentMeta.provider || fresh.metadata?.provider || null,
+      ghlContactId: updatedCheckout.ghlContactId || ghlContactId || null,
+    }),
+  );
 
   return {
     alreadyProcessed: false,

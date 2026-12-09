@@ -23,6 +23,7 @@ const files = [
   "tests/ghl/checkoutErrors.test.js",
   "tests/ghl/webhookLifecycle.test.js",
   "tests/ghl/webhookExtractIds.test.js",
+  "tests/ghl/brokerPlanSuccessWebhook.test.js",
   "tests/ghl/checkoutContactsReuse.test.js",
   "tests/ghl/paymentsLiveMode.test.js",
   "tests/ghl/oauthEncryption.test.js",
