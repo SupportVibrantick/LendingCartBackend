@@ -12,15 +12,17 @@ import {
 
 const AuthContext = createContext(null);
 
-// Retry configuration for subscription verification after checkout
-const SUBSCRIPTION_VERIFY_MAX_RETRIES = 6;
-const SUBSCRIPTION_VERIFY_BASE_DELAY_MS = 2000; // 2s, 4s, 8s, 16s, 32s, 64s = ~2 min total
+// Short retries only — CheckoutResult already polls; avoid nested multi-minute waits.
+const SUBSCRIPTION_VERIFY_MAX_RETRIES = 3;
+const SUBSCRIPTION_VERIFY_BASE_DELAY_MS = 1500; // 1.5s, 3s, 6s
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => getStoredLoanAiUser());
   const [token, setToken] = useState(() => getStoredLoanAiToken());
   const [loading, setLoading] = useState(Boolean(getStoredLoanAiToken()));
   const refreshInProgress = useRef(false);
+  const refreshUserPromiseRef = useRef(null);
+  const subscriptionVerifyPromiseRef = useRef(null);
 
   const REFRESH_MAX_RETRIES = 3;
   const REFRESH_BASE_DELAY_MS = 500;
@@ -114,19 +116,28 @@ export function AuthProvider({ children }) {
 
   const refreshUser = useCallback(async () => {
     if (!token) return null;
-    if (refreshInProgress.current) {
-      console.log("[Auth] refreshUser already in progress, skipping duplicate call");
-      return null;
+    // Prefer awaiting any in-flight /me (never return null mid-poll).
+    if (subscriptionVerifyPromiseRef.current) {
+      return subscriptionVerifyPromiseRef.current;
     }
-    refreshInProgress.current = true;
-    try {
-      const json = await fetchWithRetry(() => fetchLoanAiMe(token));
-      setUser(json.data);
-      localStorage.setItem("loan_ai_user", JSON.stringify(json.data));
-      return json.data;
-    } finally {
-      refreshInProgress.current = false;
+    if (refreshUserPromiseRef.current) {
+      return refreshUserPromiseRef.current;
     }
+
+    refreshUserPromiseRef.current = (async () => {
+      refreshInProgress.current = true;
+      try {
+        const json = await fetchWithRetry(() => fetchLoanAiMe(token));
+        setUser(json.data);
+        localStorage.setItem("loan_ai_user", JSON.stringify(json.data));
+        return json.data;
+      } finally {
+        refreshInProgress.current = false;
+        refreshUserPromiseRef.current = null;
+      }
+    })();
+
+    return refreshUserPromiseRef.current;
   }, [token, fetchWithRetry]);
 
   /**
@@ -136,42 +147,46 @@ export function AuthProvider({ children }) {
    */
   const refreshUserAndVerifySubscription = useCallback(async () => {
     if (!token) return null;
-    if (refreshInProgress.current) {
-      console.log("[Auth] refreshUserAndVerifySubscription already in progress, skipping duplicate call");
-      return null;
+    // Coalesce concurrent callers (CheckoutResult poll + sync) onto one promise.
+    if (subscriptionVerifyPromiseRef.current) {
+      return subscriptionVerifyPromiseRef.current;
     }
-    refreshInProgress.current = true;
 
-    try {
-      for (let attempt = 0; attempt <= SUBSCRIPTION_VERIFY_MAX_RETRIES; attempt++) {
+    subscriptionVerifyPromiseRef.current = (async () => {
+      refreshInProgress.current = true;
+      try {
+        for (
+          let attempt = 0;
+          attempt <= SUBSCRIPTION_VERIFY_MAX_RETRIES;
+          attempt++
+        ) {
+          const json = await fetchWithRetry(() => fetchLoanAiMe(token));
+          const userData = json.data;
+
+          if (userData.hasBrokerSubscription && userData.subscribedPackageId) {
+            setUser(userData);
+            localStorage.setItem("loan_ai_user", JSON.stringify(userData));
+            return userData;
+          }
+
+          if (attempt < SUBSCRIPTION_VERIFY_MAX_RETRIES) {
+            const delay =
+              SUBSCRIPTION_VERIFY_BASE_DELAY_MS * Math.pow(2, attempt);
+            await sleep(delay);
+          }
+        }
+
         const json = await fetchWithRetry(() => fetchLoanAiMe(token));
-        const userData = json.data;
-
-        // Check if subscription is active
-        if (userData.hasBrokerSubscription && userData.subscribedPackageId) {
-          console.log("[Auth] Subscription verified active on attempt", attempt + 1);
-          setUser(userData);
-          localStorage.setItem("loan_ai_user", JSON.stringify(userData));
-          return userData;
-        }
-
-        console.log(`[Auth] Subscription not yet active (attempt ${attempt + 1}/${SUBSCRIPTION_VERIFY_MAX_RETRIES + 1}), hasBrokerSubscription=`, userData.hasBrokerSubscription);
-
-        if (attempt < SUBSCRIPTION_VERIFY_MAX_RETRIES) {
-          const delay = SUBSCRIPTION_VERIFY_BASE_DELAY_MS * Math.pow(2, attempt);
-          console.log(`[Auth] Waiting ${delay}ms before retry...`);
-          await sleep(delay);
-        }
+        setUser(json.data);
+        localStorage.setItem("loan_ai_user", JSON.stringify(json.data));
+        return json.data;
+      } finally {
+        refreshInProgress.current = false;
+        subscriptionVerifyPromiseRef.current = null;
       }
+    })();
 
-      // Final attempt - return whatever we got
-      const json = await fetchWithRetry(() => fetchLoanAiMe(token));
-      setUser(json.data);
-      localStorage.setItem("loan_ai_user", JSON.stringify(json.data));
-      return json.data;
-    } finally {
-      refreshInProgress.current = false;
-    }
+    return subscriptionVerifyPromiseRef.current;
   }, [token, fetchWithRetry, sleep]);
 
   const value = useMemo(
