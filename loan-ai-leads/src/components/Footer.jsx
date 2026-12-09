@@ -51,6 +51,25 @@ const Footer = () => {
             />
           </a>
 
+{/* Stripe secure payments badge */}
+<div className="mb-3 flex items-center justify-center gap-3 text-[11px] text-[#6b7280] sm:text-[12px] dark:text-slate-400">
+  <span>Secure payments powered by</span>
+  <a
+    href="https://stripe.com"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Stripe"
+    className="inline-flex transition hover:opacity-90"
+  >
+    <img
+      src="/stripeLogo.webp"
+      alt="Stripe"
+      className="h-10 w-auto rounded-md object-contain shadow-sm sm:h-10"
+      loading="lazy"
+    />
+  </a>
+</div>
+
           <p className="text-[11px] leading-snug text-[#6b7280] sm:text-[12px] dark:text-slate-400">
             © {year}. CLM &amp; Loan Automation. All rights reserved.{" "}
             <span className="text-[#9ca3af]" aria-hidden>
