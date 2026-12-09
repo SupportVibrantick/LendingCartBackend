@@ -99,6 +99,7 @@ export default function CheckoutResult() {
   const {
     isAuthenticated,
     token,
+    refreshUser,
     refreshUserAndVerifySubscription,
     loading: authLoading,
   } = useAuth();
@@ -168,19 +169,17 @@ export default function CheckoutResult() {
 
     setVerifying(true);
     let attempt = 0;
-    const maxAttempts = status === STATUS.pending ? 24 : 8;
+    // Success: ~40s of light /me + sync; pending: longer wait for invoice tab.
+    const maxAttempts = status === STATUS.pending ? 24 : 16;
 
     while (attempt < maxAttempts) {
-      // Local/dev: webhooks often never arrive — poll Stripe/GHL via sync.
-      // Stripe success redirects include session_id; sync immediately on first attempt.
-      const shouldSync =
-        (status === STATUS.success && attempt === 0) ||
-        (status === STATUS.pending && attempt > 0 && attempt % 2 === 0);
+      // Webhooks can lag — keep re-syncing every other attempt (not only the first).
+      const shouldSync = attempt % 2 === 0;
       if (shouldSync) {
         try {
           const synced = await syncPaymentFromProvider();
           if (synced?.alreadyPaid || synced?.paymentStatus === "PAID") {
-            const updated = await refreshUserAndVerifySubscription?.();
+            const updated = await refreshUser?.();
             if (updated?.hasBrokerSubscription) {
               markActiveAndNavigate(updated);
               return;
@@ -192,7 +191,8 @@ export default function CheckoutResult() {
       }
 
       try {
-        const updated = await refreshUserAndVerifySubscription?.();
+        // Single /me — AuthContext verify has its own retries; nesting made this feel stuck.
+        const updated = await refreshUser?.();
         if (updated?.hasBrokerSubscription) {
           markActiveAndNavigate(updated);
           return;
@@ -210,7 +210,7 @@ export default function CheckoutResult() {
   }, [
     status,
     isAuthenticated,
-    refreshUserAndVerifySubscription,
+    refreshUser,
     syncPaymentFromProvider,
     markActiveAndNavigate,
   ]);
@@ -482,8 +482,11 @@ export default function CheckoutResult() {
             <div>
               <p className={infoTitleClass}>Almost there</p>
               <p className={infoMutedClass}>
-                Activation can take a minute after payment. Use the email link
-                we sent, or refresh this page shortly.
+                Activation can take a minute after payment. Tap{" "}
+                <strong className="text-slate-800 dark:text-slate-200">
+                  Check activation again
+                </strong>{" "}
+                — we will also email you when ready.
               </p>
             </div>
           </div>
@@ -491,24 +494,34 @@ export default function CheckoutResult() {
       </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <button
-          type="button"
-          className={primaryBtn}
-          disabled={openingSetup || verifying || !subscriptionActive}
-          onClick={() => void openBrokerPasswordSetup()}
-          title={
-            !subscriptionActive
-              ? "Wait until subscription activation finishes"
-              : undefined
-          }
-        >
-          <ExternalLink className="h-4 w-4" />
-          {openingSetup
-            ? "Opening password setup…"
-            : verifying || !subscriptionActive
-              ? "Waiting for activation…"
+        {subscriptionActive ? (
+          <button
+            type="button"
+            className={primaryBtn}
+            disabled={openingSetup}
+            onClick={() => void openBrokerPasswordSetup()}
+          >
+            <ExternalLink className="h-4 w-4" />
+            {openingSetup
+              ? "Opening password setup…"
               : "Set password & open dashboard"}
-        </button>
+          </button>
+        ) : verifying ? (
+          <button type="button" className={primaryBtn} disabled>
+            <ExternalLink className="h-4 w-4" />
+            Waiting for activation…
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={primaryBtn}
+            disabled={syncing}
+            onClick={() => void handleAlreadyPaid()}
+          >
+            <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
+            {syncing ? "Confirming activation…" : "Check activation again"}
+          </button>
+        )}
         {!isAuthenticated ? (
           <button
             type="button"
