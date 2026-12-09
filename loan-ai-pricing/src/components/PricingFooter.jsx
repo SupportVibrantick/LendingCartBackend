@@ -65,9 +65,9 @@ export default function PricingFooter() {
               className="inline-flex transition hover:opacity-90"
             >
               <img
-                src="/stripeLogo.webp"
+                src="/stripeLogo.jpg"
                 alt="Stripe"
-                className="h-10 w-auto rounded-md object-contain shadow-sm"
+                className="h-7 w-auto rounded-md object-contain shadow-sm"
                 loading="lazy"
               />
             </a>
