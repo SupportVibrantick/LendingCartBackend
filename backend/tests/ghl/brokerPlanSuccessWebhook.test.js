@@ -87,6 +87,29 @@ describe("notifyBrokerPlanSuccessToGhl", () => {
     assert.equal(payload.email, "buyer@example.com");
     assert.equal(payload.checkoutId, "chk_1");
     assert.equal(payload.provider, "stripe");
+    assert.equal(payload.isUpgrade, false);
+  });
+
+  it("builds upgrade payload from PLAN_UPGRADE checkout metadata", () => {
+    const {
+      buildPlanSuccessPayloadFromCheckout,
+    } = require("../../services/ghl/notifyBrokerPlanSuccessToGhl");
+    const payload = buildPlanSuccessPayloadFromCheckout({
+      id: "chk_upg",
+      billingCycle: "YEARLY",
+      package: { code: "ELITE" },
+      loanAiUser: { email: "broker@example.com", firstName: "Bo" },
+      metadata: {
+        type: "PLAN_UPGRADE",
+        fromPackageCode: "PRO",
+        toPackageCode: "ELITE",
+        provider: "stripe",
+      },
+    });
+    assert.equal(payload.isUpgrade, true);
+    assert.equal(payload.packageCode, "ELITE");
+    assert.equal(payload.fromPackageCode, "PRO");
+    assert.equal(payload.email, "broker@example.com");
   });
 
   it("skips notify when URL unset", async () => {

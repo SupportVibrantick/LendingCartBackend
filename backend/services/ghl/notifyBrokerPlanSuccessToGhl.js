@@ -3,7 +3,7 @@ const { commonLogs } = require("../logger/contextLogger");
 
 /**
  * Outbound: Loan AI paid plan → GHL Inbound Webhook (Starter / Pro / Elite success workflows).
- * Used by loan-ai + loan-ai-pricing Stripe/GHL checkout fulfillment.
+ * Fired on first purchase AND mid-cycle plan upgrades (broker settings → Upgrade).
  *
  * Env (Inbound Webhook URL from each GHL workflow trigger):
  *   GHL_STARTER_SUCCESS_WEBHOOK_URL  — BASIC / Starter
@@ -11,6 +11,7 @@ const { commonLogs } = require("../logger/contextLogger");
  *   GHL_ELITE_SUCCESS_WEBHOOK_URL    — ELITE
  *
  * Comma-separated URLs allowed (live + copy workflows).
+ * Payload includes is_upgrade + from_package_code when fulfillment is PLAN_UPGRADE.
  */
 
 const PLAN_SUCCESS_EVENTS = Object.freeze({
@@ -113,6 +114,8 @@ async function postPlanSuccessWebhook(url, payload, log) {
  * @param {string} [input.billingCycle]
  * @param {string} [input.provider] stripe | ghl
  * @param {string} [input.ghlContactId]
+ * @param {boolean} [input.isUpgrade]
+ * @param {string} [input.fromPackageCode]
  * @param {import("fastify").FastifyBaseLogger | Console} [logger]
  */
 async function notifyBrokerPlanSuccessToGhl(input = {}, { logger } = {}) {
@@ -139,6 +142,8 @@ async function notifyBrokerPlanSuccessToGhl(input = {}, { logger } = {}) {
     return { skipped: true, reason: "MISSING_EMAIL", packageCode };
   }
 
+  const fromPackageCode = normalizePackageCode(input.fromPackageCode);
+  const isUpgrade = Boolean(input.isUpgrade) || Boolean(fromPackageCode);
   const event = PLAN_SUCCESS_EVENTS[packageCode];
   const payload = {
     event,
@@ -162,6 +167,15 @@ async function notifyBrokerPlanSuccessToGhl(input = {}, { logger } = {}) {
       .toLowerCase() || null,
     checkout_id: input.checkoutId ? String(input.checkoutId) : null,
     ghl_contact_id: input.ghlContactId ? String(input.ghlContactId) : null,
+    is_upgrade: isUpgrade,
+    from_package_code: fromPackageCode,
+    from_plan: fromPackageCode
+      ? fromPackageCode === "BASIC"
+        ? "starter"
+        : fromPackageCode === "PRO"
+          ? "pro"
+          : "elite"
+      : null,
     paid_at: new Date().toISOString(),
   };
 
@@ -212,8 +226,16 @@ function buildPlanSuccessPayloadFromCheckout(checkout, overrides = {}) {
       ? checkout.metadata
       : {};
 
+  const isUpgrade =
+    overrides.isUpgrade === true ||
+    String(meta.type || "").toUpperCase() === "PLAN_UPGRADE";
+
   return {
-    packageCode: pkg.code || meta.packageCode || overrides.packageCode,
+    packageCode:
+      overrides.packageCode ||
+      meta.toPackageCode ||
+      pkg.code ||
+      meta.packageCode,
     email: meta.organizationEmail || user.email || overrides.email,
     firstName: meta.firstName || user.firstName || "",
     lastName: meta.lastName || user.lastName || "",
@@ -223,6 +245,9 @@ function buildPlanSuccessPayloadFromCheckout(checkout, overrides = {}) {
     billingCycle: checkout?.billingCycle || meta.billingCycle || null,
     provider: overrides.provider || meta.provider || null,
     ghlContactId: checkout?.ghlContactId || overrides.ghlContactId || null,
+    isUpgrade,
+    fromPackageCode:
+      overrides.fromPackageCode || meta.fromPackageCode || null,
   };
 }
 

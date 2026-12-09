@@ -390,6 +390,23 @@ async function fulfillPaidGhlCheckout(prisma, io, checkout, paymentMeta = {}) {
           isPlanUpgrade: true,
         });
 
+        // Same Starter/Pro/Elite GHL inbound webhooks as first purchase (destination plan).
+        syncSubscriptionLeadToGhlInBackground(prisma, fresh, {
+          stage: "paid",
+        });
+        notifyBrokerPlanSuccessToGhlInBackground(
+          buildPlanSuccessPayloadFromCheckout(fresh, {
+            provider:
+              paymentMeta.provider || fresh.metadata?.provider || null,
+            ghlContactId:
+              updatedCheckoutEarly.ghlContactId || ghlContactId || null,
+            isUpgrade: true,
+            fromPackageCode: checkoutMeta.fromPackageCode || null,
+            packageCode:
+              checkoutMeta.toPackageCode || fresh.package?.code || null,
+          }),
+        );
+
         return {
           alreadyProcessed: false,
           planUpgrade: true,
