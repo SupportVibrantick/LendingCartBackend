@@ -1,5 +1,11 @@
 import { Home } from "lucide-react";
 
+const paymentMethods = [
+  { name: "Apple Pay", src: "/applepay.png" },
+  { name: "Link", src: "/linkpay.png" },
+  { name: "Amazon Pay", src: "/amazonpay.png" },
+];
+
 const Footer = () => {
   const year = new Date().getFullYear();
 
@@ -47,28 +53,25 @@ const Footer = () => {
             <img
               src="/loanAutomation.jpeg"
               alt="Loan Automation"
-              className="h-12 w-12 rounded-full object-cover shadow-[0_0_16px_rgba(34,211,238,0.3)] ring-2 ring-cyan-300/80 sm:h-14 sm:w-14 dark:ring-[#4B83FF]/70"
+              className="h-12 w-12 rounded-full object-cover shadow-[0_0_16px_rgba(34,211,238,0.3)] ring-2 ring-cyan-300/80 sm:h-18 sm:w-18 dark:ring-[#4B83FF]/70"
             />
           </a>
 
-{/* Stripe secure payments badge */}
-<div className="mb-3 flex items-center justify-center gap-3 text-[11px] text-[#6b7280] sm:text-[12px] dark:text-slate-400">
-  <span>Secure payments powered by</span>
-  <a
-    href="https://stripe.com"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Stripe"
-    className="inline-flex transition hover:opacity-90"
-  >
-    <img
-      src="/stripeLogo.jpg"
-      alt="Stripe"
-      className="h-7 w-auto rounded-md object-contain shadow-sm"
-      loading="lazy"
-    />
-  </a>
-</div>
+          {/* Payment methods (inline) */}
+          <div
+            className="mb-3 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+            aria-label="Accepted payment methods"
+          >
+            {paymentMethods.map((method) => (
+              <img
+                key={method.name}
+                src={method.src}
+                alt={method.name}
+                className="h-8 w-auto rounded-md object-contain shadow-sm sm:h-9"
+                loading="lazy"
+              />
+            ))}
+          </div>
 
           <p className="text-[11px] leading-snug text-[#6b7280] sm:text-[12px] dark:text-slate-400">
             © {year}. CLM &amp; Loan Automation. All rights reserved.{" "}
