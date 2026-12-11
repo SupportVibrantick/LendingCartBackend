@@ -90,6 +90,16 @@ function statusClass(status?: string) {
   }
 }
 
+function formatLenderContactName(lender: {
+  adminFirstName?: string | null;
+  adminLastName?: string | null;
+}) {
+  return [lender.adminFirstName, lender.adminLastName]
+    .map((part) => String(part || "").trim())
+    .filter(Boolean)
+    .join(" ");
+}
+
 export default function LenderAllLendersPage() {
   const [lenders, setLenders] = useState<Lender[]>([]);
   const [loading, setLoading] = useState(false);
@@ -1804,6 +1814,7 @@ export default function LenderAllLendersPage() {
                     {lenders.map((l) => {
                       const id = String(l.id);
                       const isSelected = selectedIds.includes(id);
+                      const contactName = formatLenderContactName(l);
                       return (
                         <tr
                           key={l.id}
@@ -1841,8 +1852,16 @@ export default function LenderAllLendersPage() {
                               </div>
                               <div className="min-w-0">
                                 <p className="ds-table-title max-w-[220px]" title={l.name}>
-                                  {l.name}
+                                  {l.name || "Unnamed lender"}
                                 </p>
+                                {contactName ? (
+                                  <p
+                                    className="ds-table-meta max-w-[220px]"
+                                    title={contactName}
+                                  >
+                                    {contactName}
+                                  </p>
+                                ) : null}
                                 {l.email ? (
                                   <p className="ds-table-meta max-w-[220px] md:hidden" title={l.email}>
                                     {l.email}
