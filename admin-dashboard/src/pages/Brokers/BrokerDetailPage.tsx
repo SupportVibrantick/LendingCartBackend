@@ -33,7 +33,9 @@ import {
   Phone,
   Plus,
   RefreshCw,
+  Repeat2,
   Search,
+  Shield,
   ChevronLeft,
   ChevronRight,
   Trash2,
@@ -45,6 +47,12 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import PageMeta from "../../components/common/PageMeta";
+import AssignSubscriptionModal from "../../components/subscriptions/AssignSubscriptionModal";
+import { useAdminPermissions } from "../../context/AdminPermissionsContext";
+import {
+  openSubscriberChangePlan,
+  openSubscriberPermissions,
+} from "../../lib/subscriberNavigation";
 import ViewBrokerContactModal from "./ViewBrokerContactModal";
 import ViewBrokerClientModal from "./ViewBrokerClientModal";
 import { openLoanPipelineDetail } from "../../lib/loanPipelineNavigation";
@@ -594,6 +602,9 @@ export default function BrokerDetailPage() {
     return getActiveBrokerId();
   }, [location.state]);
   const navigate = useNavigate();
+  const { can } = useAdminPermissions();
+  const canManageSubscribers = can("MANAGE_SUBSCRIBERS");
+  const [assignPlanOpen, setAssignPlanOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>(() => {
     const tab = (location.state as { tab?: TabKey } | null)?.tab;
     return tab ?? "overview";
@@ -3512,7 +3523,27 @@ export default function BrokerDetailPage() {
   const renderSubscription = () => {
     if (!subscription?.subscription) {
       return (
-        <EmptyTab message="This broker does not have an active subscription assigned." />
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-white px-6 py-14 text-center dark:border-slate-700 dark:bg-slate-900">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
+            <Wallet size={22} />
+          </div>
+          <p className="mb-1 text-base font-semibold text-text-primary dark:text-white">
+            No active subscription
+          </p>
+          <p className="mb-5 max-w-sm text-sm text-text-secondary">
+            Assign a plan to unlock broker portal access, permissions, and billing for this organization.
+          </p>
+          {canManageSubscribers ? (
+            <button
+              type="button"
+              onClick={() => setAssignPlanOpen(true)}
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
+            >
+              <Plus size={16} />
+              Assign plan
+            </button>
+          ) : null}
+        </div>
       );
     }
 
@@ -3561,6 +3592,43 @@ export default function BrokerDetailPage() {
 
     return (
       <div className="space-y-4">
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-900">
+          <div>
+            <p className="text-sm font-semibold text-text-primary dark:text-white">
+              Plan management
+            </p>
+            <p className="text-xs text-text-secondary">
+              Change this broker&apos;s package or edit enabled permissions.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                if (!brokerId) return;
+                openSubscriberPermissions(navigate, brokerId);
+              }}
+              className="inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-white px-3.5 text-sm font-semibold text-text-primary transition hover:bg-surface dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+            >
+              <Shield size={15} className="text-brand-500" />
+              Permissions
+            </button>
+            {canManageSubscribers ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!brokerId) return;
+                  openSubscriberChangePlan(navigate, brokerId);
+                }}
+                className="inline-flex h-9 items-center gap-2 rounded-xl bg-brand-500 px-3.5 text-sm font-semibold text-white transition hover:bg-brand-600"
+              >
+                <Repeat2 size={15} />
+                Change plan
+              </button>
+            ) : null}
+          </div>
+        </div>
+
         <div className="rounded-2xl border border-border bg-white p-5 dark:border-slate-700 dark:bg-slate-900">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 items-start gap-3.5">
@@ -4441,6 +4509,20 @@ export default function BrokerDetailPage() {
           formatSource={formatLenderSource}
         />
       )}
+
+      {assignPlanOpen && brokerId && broker ? (
+        <AssignSubscriptionModal
+          broker={{
+            id: brokerId,
+            name: resolveBrokerOrganizationName(broker),
+            email: broker.email || undefined,
+          }}
+          onClose={() => setAssignPlanOpen(false)}
+          onAssigned={() => {
+            void loadTabData("subscription");
+          }}
+        />
+      ) : null}
 
       {assignLenderOpen && brokerId && (
         <AssignBrokerLenderModal
