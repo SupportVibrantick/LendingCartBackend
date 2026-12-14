@@ -36,7 +36,7 @@ type ReminderType =
 
 type RecipientType = "CLIENT" | "LENDER";
 
-type IntervalUnit = "MINUTES" | "HOURS" | "DAYS";
+type IntervalUnit = "DAYS";
 
 type ReminderStatus = "ACTIVE" | "PAUSED" | "COMPLETED" | "STOPPED";
 
@@ -74,7 +74,8 @@ type ReminderRow = {
   reminderType: ReminderType;
   applicationLenderId: string | null;
   intervalValue: number;
-  intervalUnit: IntervalUnit;
+  /** API may still return legacy MINUTES/HOURS on older schedules. */
+  intervalUnit: string;
   intervalLabel: string;
   status: ReminderStatus;
   customMessage: string | null;
@@ -150,11 +151,11 @@ const CLIENT_REMINDER_TYPES: {
 ];
 
 const INTERVAL_PRESETS = [
-  { label: "Every 15 minutes", value: 15, unit: "MINUTES" as IntervalUnit },
-  { label: "Every hour", value: 1, unit: "HOURS" as IntervalUnit },
-  { label: "Every 6 hours", value: 6, unit: "HOURS" as IntervalUnit },
   { label: "Every day", value: 1, unit: "DAYS" as IntervalUnit },
+  { label: "Every 2 days", value: 2, unit: "DAYS" as IntervalUnit },
   { label: "Every 3 days", value: 3, unit: "DAYS" as IntervalUnit },
+  { label: "Every 5 days", value: 5, unit: "DAYS" as IntervalUnit },
+  { label: "Every week", value: 7, unit: "DAYS" as IntervalUnit },
 ];
 
 function formatDateTime(value: string | null) {
@@ -1215,8 +1216,6 @@ export default function DocumentReminderPanel({
                       }
                       className={fieldClass}
                     >
-                      <option value="MINUTES">Minutes</option>
-                      <option value="HOURS">Hours</option>
                       <option value="DAYS">Days</option>
                     </select>
                   </div>
