@@ -7,6 +7,13 @@ const {
   logPaymentStatusChanged,
   logSubscriptionStatusChanged,
 } = require("./ghlPaymentLogger");
+const {
+  notifyBrokerPlanFailureToGhlInBackground,
+  buildPlanFailurePayloadFromCheckout,
+} = require("./notifyBrokerPlanFailureToGhl");
+const {
+  syncSubscriptionLeadToGhlInBackground,
+} = require("./syncSubscriptionLeadToGhl");
 
 /**
  * Existing project access policy (verifyBrokerSubscription / assertBrokerSubscriptionAccess):
@@ -99,12 +106,17 @@ async function handleGhlPaymentSuccess(prisma, io, checkout, paymentMeta = {}) {
 /**
  * Payment failed → do not grant broker access.
  * Checkout stays FAILED; any PENDING org subscription is marked FAILED.
+ * Also notifies GHL Failed Payment inbound webhook (once per first failure).
  */
-async function handleGhlPaymentFailure(prisma, checkout, reason) {
+async function handleGhlPaymentFailure(prisma, checkout, reason, options = {}) {
+  const failureReason = reason || "GHL payment failed";
+  const alreadyFailed =
+    checkout?.paymentStatus === "FAILED" || checkout?.status === "FAILED";
+
   const updatedCheckout = await markCheckoutPaymentFailed(
     prisma,
     checkout,
-    reason || "GHL payment failed",
+    failureReason,
   );
 
   let organizationSubscriptionId = null;
@@ -132,13 +144,39 @@ async function handleGhlPaymentFailure(prisma, checkout, reason) {
     previousStatus: checkout?.paymentStatus || "PENDING",
     paymentStatus: "FAILED",
     status: "FAILED",
-    reason: reason || "payment_failed",
+    reason: failureReason || "payment_failed",
   });
+
+  // Fire CRM notify + lead tag once (idempotent on replay of already-FAILED).
+  if (!alreadyFailed && checkout?.id) {
+    const full =
+      checkout.loanAiUser && checkout.package
+        ? checkout
+        : await prisma.loanAiGhlCheckout.findUnique({
+            where: { id: checkout.id },
+            include: { loanAiUser: true, package: true },
+          });
+
+    if (full) {
+      const meta =
+        full.metadata && typeof full.metadata === "object" ? full.metadata : {};
+      notifyBrokerPlanFailureToGhlInBackground(
+        buildPlanFailurePayloadFromCheckout(full, {
+          reason: failureReason,
+          provider: options.provider || meta.provider || null,
+        }),
+      );
+      syncSubscriptionLeadToGhlInBackground(prisma, full, {
+        stage: "failed",
+      });
+    }
+  }
 
   return {
     action: "payment_failed",
     checkoutId: updatedCheckout?.id || checkout?.id,
     organizationSubscriptionId,
+    notified: !alreadyFailed,
   };
 }
 

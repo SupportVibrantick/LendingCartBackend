@@ -4,6 +4,7 @@
  * Stages:
  *  - checkout_started : user opened Stripe/GHL checkout for a plan
  *  - paid             : payment confirmed + subscription fulfilled
+ *  - failed           : payment declined / checkout expired without pay
  *
  * Independent of GHL invoice mirroring (needs no GHL price/product mapping),
  * so the lead reaches GHL even when invoice mirroring is skipped.
@@ -21,6 +22,13 @@ const STAGES = {
   paid: {
     leadType: "Subscription Paid",
     tags: ["subscription-paid", "loan-ai-customer"],
+  },
+  failed: {
+    leadType: "Subscription Payment Failed",
+    tags: [
+      "subscription-payment-failed",
+      "loan-automation-discontinue",
+    ],
   },
 };
 
@@ -94,7 +102,7 @@ function buildSubscriptionLeadPayload(checkout, stage) {
 /**
  * @param {object} prisma
  * @param {object} checkout LoanAiGhlCheckout with `loanAiUser` and `package` included
- * @param {{ stage?: "checkout_started"|"paid", logger?: any }} [options]
+ * @param {{ stage?: "checkout_started"|"paid"|"failed", logger?: any }} [options]
  */
 async function syncSubscriptionLeadToGhl(prisma, checkout, options = {}) {
   const { stage = "paid", logger } = options;

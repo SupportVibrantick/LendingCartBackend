@@ -22,6 +22,170 @@ const {
 const {
   applyCommissionAchWebhook,
 } = require("./commissionAchPayout.service");
+const {
+  handleGhlPaymentFailure,
+  handleGhlSubscriptionPastDue,
+} = require("../ghl/ghlSubscriptionLifecycle");
+
+async function findCheckoutFromStripeSession(prisma, session) {
+  const checkoutId =
+    session?.client_reference_id ||
+    session?.metadata?.lendingCartCheckoutId ||
+    session?.metadata?.checkoutId ||
+    null;
+  const sessionId = session?.id || null;
+
+  if (checkoutId) {
+    const byId = await prisma.loanAiGhlCheckout.findUnique({
+      where: { id: String(checkoutId) },
+      include: { loanAiUser: true, package: true },
+    });
+    if (byId) return byId;
+  }
+
+  if (!sessionId) return null;
+
+  return prisma.loanAiGhlCheckout.findFirst({
+    where: {
+      OR: [
+        { ghlInvoiceId: String(sessionId) },
+        {
+          metadata: {
+            path: ["stripeSessionId"],
+            equals: String(sessionId),
+          },
+        },
+      ],
+    },
+    include: { loanAiUser: true, package: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+/**
+ * checkout.session.expired — user abandoned Stripe Checkout without paying.
+ */
+async function handleStripeCheckoutSessionExpired(prisma, session) {
+  const checkout = await findCheckoutFromStripeSession(prisma, session);
+  if (!checkout) {
+    return {
+      action: "stripe_checkout_expired_unmatched",
+      sessionId: session?.id || null,
+    };
+  }
+
+  if (
+    checkout.paymentStatus === "PAID" ||
+    checkout.status === "COMPLETED" ||
+    checkout.status === "PAID"
+  ) {
+    return {
+      action: "stripe_checkout_expired_skipped",
+      reason: "already_paid",
+      checkoutId: checkout.id,
+    };
+  }
+
+  const result = await handleGhlPaymentFailure(
+    prisma,
+    checkout,
+    `Stripe checkout session expired (${session?.id || "unknown"})`,
+    { provider: "stripe" },
+  );
+
+  return {
+    action: "stripe_checkout_expired",
+    sessionId: session?.id || null,
+    ...result,
+  };
+}
+
+/**
+ * invoice.payment_failed — renewal decline or first invoice fail after checkout.
+ * Open Loan AI checkouts → FAILED + GHL notify.
+ * Existing ACTIVE/TRIAL org subs → PAST_DUE (blocks access until paid).
+ */
+async function handleStripeInvoicePaymentFailed(prisma, invoice) {
+  const stripeSubscriptionId =
+    typeof invoice?.subscription === "string"
+      ? invoice.subscription
+      : invoice?.subscription?.id || null;
+  const stripeInvoiceId = invoice?.id || null;
+
+  let checkout = null;
+  const checkoutId =
+    invoice?.metadata?.lendingCartCheckoutId ||
+    invoice?.metadata?.checkoutId ||
+    null;
+  if (checkoutId) {
+    checkout = await prisma.loanAiGhlCheckout.findUnique({
+      where: { id: String(checkoutId) },
+      include: { loanAiUser: true, package: true },
+    });
+  }
+
+  if (!checkout && stripeSubscriptionId) {
+    const sub = await prisma.organizationSubscription.findFirst({
+      where: { stripeSubscriptionId },
+      include: { ghlCheckout: { include: { loanAiUser: true, package: true } } },
+      orderBy: { createdAt: "desc" },
+    });
+    if (sub?.ghlCheckout) {
+      checkout = sub.ghlCheckout;
+    }
+
+    // Renewal / mid-life decline: mark PAST_DUE when already entitled
+    if (sub && ["ACTIVE", "TRIAL", "PAST_DUE"].includes(sub.status)) {
+      const pastDue = await handleGhlSubscriptionPastDue(prisma, {
+        checkout: checkout || null,
+        ids: {
+          ghlSubscriptionId: stripeSubscriptionId,
+          ghlInvoiceId: stripeInvoiceId,
+        },
+      });
+      return {
+        action: "stripe_invoice_payment_failed_past_due",
+        stripeInvoiceId,
+        stripeSubscriptionId,
+        ...pastDue,
+      };
+    }
+  }
+
+  if (checkout) {
+    if (
+      checkout.paymentStatus === "PAID" ||
+      checkout.status === "COMPLETED" ||
+      checkout.status === "PAID"
+    ) {
+      return {
+        action: "stripe_invoice_payment_failed_skipped",
+        reason: "checkout_already_paid",
+        checkoutId: checkout.id,
+        stripeInvoiceId,
+      };
+    }
+
+    const result = await handleGhlPaymentFailure(
+      prisma,
+      checkout,
+      `Stripe invoice payment failed (${stripeInvoiceId || "unknown"})`,
+      { provider: "stripe" },
+    );
+    return {
+      action: "stripe_invoice_payment_failed",
+      stripeInvoiceId,
+      stripeSubscriptionId,
+      ...result,
+    };
+  }
+
+  return {
+    action: "stripe_invoice_payment_failed_unmatched",
+    stripeInvoiceId,
+    stripeSubscriptionId,
+  };
+}
 
 async function findOrgSubByStripeIds(prisma, { stripeSubscriptionId, stripeCustomerId }) {
   if (stripeSubscriptionId) {
@@ -234,6 +398,14 @@ async function processStripeWebhookEvent(prisma, event, io = null) {
     return fulfillStripeCheckoutSession(prisma, io, object);
   }
 
+  if (type === "checkout.session.expired") {
+    return handleStripeCheckoutSessionExpired(prisma, object);
+  }
+
+  if (type === "invoice.payment_failed") {
+    return handleStripeInvoicePaymentFailed(prisma, object);
+  }
+
   if (
     type === "payout.paid"
     || type === "payout.failed"
@@ -307,6 +479,9 @@ async function processStripeWebhookEvent(prisma, event, io = null) {
 
 module.exports = {
   findOrgSubByStripeIds,
+  findCheckoutFromStripeSession,
+  handleStripeCheckoutSessionExpired,
+  handleStripeInvoicePaymentFailed,
   handleStripeSubscriptionDeleted,
   attachStripeIdsToClmSubscription,
   processStripeWebhookEvent,
