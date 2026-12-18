@@ -3,6 +3,65 @@
  */
 const { requireLoMarketplaceView } = require("../../../services/broker/loanOfficerAccess");
 
+/**
+ * Marketplace-listable lender profiles:
+ * - isVisible (opted into discovery), OR
+ * - profileStatus COMPLETED (complete profiles should always appear)
+ *
+ * Older/admin/invite paths sometimes left COMPLETED + isVisible=false,
+ * which previously hid those lenders from Discover.
+ */
+function buildLenderProfileFilter({
+  loanProduct,
+  state,
+  fundingMax,
+  minAmount,
+  maxAmount,
+  industry,
+  eligibleOnly,
+}) {
+  const filters = [];
+
+  if (eligibleOnly) {
+    filters.push({ profileStatus: "COMPLETED" });
+  } else {
+    filters.push({
+      OR: [{ isVisible: true }, { profileStatus: "COMPLETED" }],
+    });
+  }
+
+  if (loanProduct) {
+    filters.push({ loanTypes: { has: loanProduct } });
+  }
+  if (state) {
+    filters.push({
+      statesSupported: {
+        contains: state,
+        mode: "insensitive",
+      },
+    });
+  }
+  if (Number.isFinite(fundingMax) && fundingMax > 0) {
+    filters.push({ fundingSpeedDays: { lte: fundingMax } });
+  }
+  if (Number.isFinite(minAmount) && minAmount > 0) {
+    filters.push({ maxFunding: { gte: minAmount } });
+  }
+  if (Number.isFinite(maxAmount) && maxAmount > 0) {
+    filters.push({ minFunding: { lte: maxAmount } });
+  }
+  if (industry) {
+    filters.push({
+      industries: {
+        contains: industry,
+        mode: "insensitive",
+      },
+    });
+  }
+
+  return { is: { AND: filters } };
+}
+
 async function findBrokerLendersRoutes(fastify) {
   fastify.get(
     "/",
@@ -89,6 +148,16 @@ async function findBrokerLendersRoutes(fastify) {
 
         const connectedLenderIds = connected.map(c => c.lenderOrgId);
 
+        // Heal legacy rows: COMPLETED profiles should be marketplace-visible.
+        // Some invite/admin paths left isVisible=false after completion.
+        await prisma.lenderProfile.updateMany({
+          where: {
+            profileStatus: "COMPLETED",
+            isVisible: false,
+          },
+          data: { isVisible: true },
+        });
+
         /* ===============================
            4. SEARCH FILTER
         =============================== */
@@ -140,39 +209,15 @@ async function findBrokerLendersRoutes(fastify) {
           status: "ACTIVE",
           isDeleted: { not: true },
 
-          lenderProfile: {
-            isVisible: true,
-            ...(loanProduct && {
-              loanTypes: { has: loanProduct },
-            }),
-            ...(state && {
-              statesSupported: {
-                contains: state,
-                mode: "insensitive",
-              },
-            }),
-            ...(Number.isFinite(fundingMax) &&
-              fundingMax > 0 && {
-                fundingSpeedDays: { lte: fundingMax },
-              }),
-            ...(Number.isFinite(minAmount) &&
-              minAmount > 0 && {
-                maxFunding: { gte: minAmount },
-              }),
-            ...(Number.isFinite(maxAmount) &&
-              maxAmount > 0 && {
-                minFunding: { lte: maxAmount },
-              }),
-            ...(industry && {
-              industries: {
-                contains: industry,
-                mode: "insensitive",
-              },
-            }),
-            ...(eligibleOnly && {
-              profileStatus: "COMPLETED",
-            }),
-          },
+          lenderProfile: buildLenderProfileFilter({
+            loanProduct,
+            state,
+            fundingMax,
+            minAmount,
+            maxAmount,
+            industry,
+            eligibleOnly,
+          }),
 
           ...(connectedLenderIds.length && {
             id: { notIn: connectedLenderIds },

@@ -60,8 +60,12 @@ async function lenderProfileRoutes(fastify) {
           type: "LENDER",
           status: "ACTIVE",
           isDeleted: { not: true },
+          // Match Discover list: COMPLETED profiles must remain viewable
+          // even when isVisible was never flipped true.
           lenderProfile: {
-            isVisible: true,
+            is: {
+              OR: [{ isVisible: true }, { profileStatus: "COMPLETED" }],
+            },
           },
         },
         select: {
