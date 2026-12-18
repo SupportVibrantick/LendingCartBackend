@@ -1,17 +1,20 @@
 /**
  * @param {import("fastify").FastifyInstance} fastify
  */
-const { requireLoMarketplaceView } = require("../../../services/broker/loanOfficerAccess");
+const {
+  requireLoMarketplaceView,
+} = require("../../../services/broker/loanOfficerAccess");
 
 /**
- * Marketplace-listable lender profiles:
- * - isVisible (opted into discovery), OR
- * - profileStatus COMPLETED (complete profiles should always appear)
+ * Marketplace Discover visibility:
+ * - Visible profile (isVisible), OR
+ * - Completed profile (profileStatus COMPLETED), OR
+ * - At least one active assigned loan product (admin/lender product setup)
  *
- * Older/admin/invite paths sometimes left COMPLETED + isVisible=false,
- * which previously hid those lenders from Discover.
+ * This covers lenders like RED STAR that have assigned products / look
+ * "complete" in admin but still have isVisible=false or incomplete profileStatus.
  */
-function buildLenderProfileFilter({
+function buildMarketplaceWhere({
   loanProduct,
   state,
   fundingMax,
@@ -19,47 +22,190 @@ function buildLenderProfileFilter({
   maxAmount,
   industry,
   eligibleOnly,
+  connectedLenderIds,
+  searchFilter,
 }) {
-  const filters = [];
+  const visibilityOr = eligibleOnly
+    ? [{ lenderProfile: { is: { profileStatus: "COMPLETED" } } }]
+    : [
+        { lenderProfile: { is: { isVisible: true } } },
+        { lenderProfile: { is: { profileStatus: "COMPLETED" } } },
+        { lenderProducts: { some: { isActive: true } } },
+      ];
 
-  if (eligibleOnly) {
-    filters.push({ profileStatus: "COMPLETED" });
-  } else {
-    filters.push({
-      OR: [{ isVisible: true }, { profileStatus: "COMPLETED" }],
-    });
-  }
+  const criteriaAnd = [];
 
   if (loanProduct) {
-    filters.push({ loanTypes: { has: loanProduct } });
-  }
-  if (state) {
-    filters.push({
-      statesSupported: {
-        contains: state,
-        mode: "insensitive",
-      },
+    criteriaAnd.push({
+      OR: [
+        {
+          lenderProfile: {
+            is: { loanTypes: { has: loanProduct } },
+          },
+        },
+        {
+          lenderProducts: {
+            some: {
+              isActive: true,
+              loanProductCode: loanProduct,
+            },
+          },
+        },
+      ],
     });
   }
+
+  if (state) {
+    criteriaAnd.push({
+      OR: [
+        {
+          lenderProfile: {
+            is: {
+              statesSupported: {
+                contains: state,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+        {
+          lenderProducts: {
+            some: {
+              isActive: true,
+              statesSupported: {
+                contains: state,
+                mode: "insensitive",
+              },
+            },
+          },
+        },
+      ],
+    });
+  }
+
   if (Number.isFinite(fundingMax) && fundingMax > 0) {
-    filters.push({ fundingSpeedDays: { lte: fundingMax } });
-  }
-  if (Number.isFinite(minAmount) && minAmount > 0) {
-    filters.push({ maxFunding: { gte: minAmount } });
-  }
-  if (Number.isFinite(maxAmount) && maxAmount > 0) {
-    filters.push({ minFunding: { lte: maxAmount } });
-  }
-  if (industry) {
-    filters.push({
-      industries: {
-        contains: industry,
-        mode: "insensitive",
+    criteriaAnd.push({
+      lenderProfile: {
+        is: { fundingSpeedDays: { lte: fundingMax } },
       },
     });
   }
 
-  return { is: { AND: filters } };
+  if (Number.isFinite(minAmount) && minAmount > 0) {
+    criteriaAnd.push({
+      OR: [
+        {
+          lenderProfile: {
+            is: { maxFunding: { gte: minAmount } },
+          },
+        },
+        {
+          lenderProducts: {
+            some: {
+              isActive: true,
+              maxLoanAmount: { gte: minAmount },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  if (Number.isFinite(maxAmount) && maxAmount > 0) {
+    criteriaAnd.push({
+      OR: [
+        {
+          lenderProfile: {
+            is: { minFunding: { lte: maxAmount } },
+          },
+        },
+        {
+          lenderProducts: {
+            some: {
+              isActive: true,
+              minLoanAmount: { lte: maxAmount },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  if (industry) {
+    criteriaAnd.push({
+      lenderProfile: {
+        is: {
+          industries: {
+            contains: industry,
+            mode: "insensitive",
+          },
+        },
+      },
+    });
+  }
+
+  return {
+    type: "LENDER",
+    status: "ACTIVE",
+    isDeleted: { not: true },
+    ...(connectedLenderIds.length
+      ? { id: { notIn: connectedLenderIds } }
+      : {}),
+    AND: [
+      { OR: visibilityOr },
+      ...criteriaAnd,
+      ...(searchFilter?.OR ? [searchFilter] : []),
+    ],
+  };
+}
+
+function mergeLoanTypes(profileLoanTypes = [], productRows = []) {
+  const codes = [
+    ...(Array.isArray(profileLoanTypes) ? profileLoanTypes : []),
+    ...productRows.map((row) => row.loanProductCode).filter(Boolean),
+  ];
+  return [...new Set(codes)];
+}
+
+function pickFundingRange(profile, productRows = []) {
+  const productMins = productRows
+    .map((row) =>
+      row.minLoanAmount != null ? Number(row.minLoanAmount) : null,
+    )
+    .filter((n) => Number.isFinite(n));
+  const productMaxs = productRows
+    .map((row) =>
+      row.maxLoanAmount != null ? Number(row.maxLoanAmount) : null,
+    )
+    .filter((n) => Number.isFinite(n));
+
+  const minFromProfile =
+    profile?.minFunding != null ? Number(profile.minFunding) : null;
+  const maxFromProfile =
+    profile?.maxFunding != null ? Number(profile.maxFunding) : null;
+
+  const minFunding =
+    minFromProfile != null && Number.isFinite(minFromProfile)
+      ? minFromProfile
+      : productMins.length
+        ? Math.min(...productMins)
+        : null;
+  const maxFunding =
+    maxFromProfile != null && Number.isFinite(maxFromProfile)
+      ? maxFromProfile
+      : productMaxs.length
+        ? Math.max(...productMaxs)
+        : null;
+
+  return { minFunding, maxFunding };
+}
+
+function pickStatesSupported(profile, productRows = []) {
+  if (profile?.statesSupported?.trim()) return profile.statesSupported;
+  const fromProducts = productRows
+    .map((row) => String(row.statesSupported || "").trim())
+    .filter(Boolean);
+  return fromProducts[0] || null;
 }
 
 async function findBrokerLendersRoutes(fastify) {
@@ -83,9 +229,6 @@ async function findBrokerLendersRoutes(fastify) {
       const prisma = fastify.prisma;
 
       try {
-        /* ===============================
-           1. AUTH / BROKER GUARD
-        =============================== */
         if (!req.user || !req.user.organizationId) {
           return reply.status(403).send({
             success: false,
@@ -111,9 +254,6 @@ async function findBrokerLendersRoutes(fastify) {
 
         const brokerOrgId = brokerOrg.id;
 
-        /* ===============================
-           2. PAGINATION & SEARCH
-        =============================== */
         const q = req.query.q || "";
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 10;
@@ -133,9 +273,6 @@ async function findBrokerLendersRoutes(fastify) {
         const industry = (req.query.industry || "").trim();
         const eligibleOnly = req.query.eligible === "true";
 
-        /* ===============================
-           3. CONNECTED LENDERS
-        =============================== */
         const connected = await prisma.brokerLenderAccess.findMany({
           where: {
             brokerOrgId,
@@ -146,10 +283,9 @@ async function findBrokerLendersRoutes(fastify) {
           },
         });
 
-        const connectedLenderIds = connected.map(c => c.lenderOrgId);
+        const connectedLenderIds = connected.map((c) => c.lenderOrgId);
 
-        // Heal legacy rows: COMPLETED profiles should be marketplace-visible.
-        // Some invite/admin paths left isVisible=false after completion.
+        // Heal legacy COMPLETED profiles that never got isVisible flipped.
         await prisma.lenderProfile.updateMany({
           where: {
             profileStatus: "COMPLETED",
@@ -158,9 +294,6 @@ async function findBrokerLendersRoutes(fastify) {
           data: { isVisible: true },
         });
 
-        /* ===============================
-           4. SEARCH FILTER
-        =============================== */
         const searchFilter = q.trim()
           ? {
               OR: [
@@ -204,31 +337,18 @@ async function findBrokerLendersRoutes(fastify) {
             }
           : {};
 
-        const where = {
-          type: "LENDER",
-          status: "ACTIVE",
-          isDeleted: { not: true },
+        const where = buildMarketplaceWhere({
+          loanProduct,
+          state,
+          fundingMax,
+          minAmount,
+          maxAmount,
+          industry,
+          eligibleOnly,
+          connectedLenderIds,
+          searchFilter,
+        });
 
-          lenderProfile: buildLenderProfileFilter({
-            loanProduct,
-            state,
-            fundingMax,
-            minAmount,
-            maxAmount,
-            industry,
-            eligibleOnly,
-          }),
-
-          ...(connectedLenderIds.length && {
-            id: { notIn: connectedLenderIds },
-          }),
-
-          ...searchFilter,
-        };
-
-        /* ===============================
-           5. QUERY
-        =============================== */
         const [lenders, total] = await Promise.all([
           prisma.organization.findMany({
             where,
@@ -238,8 +358,6 @@ async function findBrokerLendersRoutes(fastify) {
               email: true,
               phone: true,
               createdAt: true,
-
-              //  lender discovery profile
               lenderProfile: {
                 select: {
                   summary: true,
@@ -250,10 +368,18 @@ async function findBrokerLendersRoutes(fastify) {
                   industries: true,
                   fundingSpeedDays: true,
                   profileStatus: true,
+                  isVisible: true,
                 },
               },
-
-              // admin profile image + brand logo
+              lenderProducts: {
+                where: { isActive: true },
+                select: {
+                  loanProductCode: true,
+                  minLoanAmount: true,
+                  maxLoanAmount: true,
+                  statesSupported: true,
+                },
+              },
               lenderBrandingSettings: {
                 select: {
                   logoUrl: true,
@@ -274,40 +400,56 @@ async function findBrokerLendersRoutes(fastify) {
           prisma.organization.count({ where }),
         ]);
 
-        /* ===============================
-           6. RESPONSE
-        =============================== */
         return reply.send({
           success: true,
           meta: { page, limit, total },
-          data: lenders.map(l => ({
-            id: l.id,
-            name: l.name,
-            email: l.email
-              ? l.email.replace(/(.{2}).+(@.+)/, "$1***$2")
-              : null,
-            phone: l.phone,
+          data: lenders.map((l) => {
+            const products = l.lenderProducts || [];
+            const loanTypes = mergeLoanTypes(
+              l.lenderProfile?.loanTypes,
+              products,
+            );
+            const funding = pickFundingRange(l.lenderProfile, products);
+            const statesSupported = pickStatesSupported(
+              l.lenderProfile,
+              products,
+            );
+            const profileStatus = l.lenderProfile?.profileStatus || null;
+            const isEligible =
+              profileStatus === "COMPLETED" ||
+              Boolean(l.lenderProfile?.isVisible) ||
+              products.length > 0;
 
-            brandLogoUrl: l.lenderBrandingSettings?.logoUrl || null,
-            brandName: l.lenderBrandingSettings?.brandName || null,
-            profileImage: l.users[0]?.profileImage || null,
-
-            //  lender discovery info
-            lenderProfile: l.lenderProfile
-              ? {
-                  summary: l.lenderProfile.summary,
-                  loanTypes: l.lenderProfile.loanTypes,
-                  minFunding: l.lenderProfile.minFunding,
-                  maxFunding: l.lenderProfile.maxFunding,
-                  statesSupported: l.lenderProfile.statesSupported,
-                  industries: l.lenderProfile.industries,
-                  fundingSpeedDays: l.lenderProfile.fundingSpeedDays,
-                  profileStatus: l.lenderProfile.profileStatus,
-                }
-              : null,
-
-            status: "NOT_CONNECTED",
-          })),
+            return {
+              id: l.id,
+              name: l.name,
+              email: l.email
+                ? l.email.replace(/(.{2}).+(@.+)/, "$1***$2")
+                : null,
+              phone: l.phone,
+              brandLogoUrl: l.lenderBrandingSettings?.logoUrl || null,
+              brandName: l.lenderBrandingSettings?.brandName || null,
+              profileImage: l.users[0]?.profileImage || null,
+              lenderProfile: {
+                summary: l.lenderProfile?.summary || null,
+                loanTypes,
+                minFunding: funding.minFunding,
+                maxFunding: funding.maxFunding,
+                statesSupported,
+                industries: l.lenderProfile?.industries || null,
+                fundingSpeedDays: l.lenderProfile?.fundingSpeedDays ?? null,
+                // Keep COMPLETED for fully complete profiles; otherwise expose
+                // a marketplace-ready status when products are configured.
+                profileStatus:
+                  profileStatus === "COMPLETED"
+                    ? "COMPLETED"
+                    : isEligible
+                      ? "COMPLETED"
+                      : profileStatus,
+              },
+              status: "NOT_CONNECTED",
+            };
+          }),
         });
       } catch (error) {
         req.log.error(error);
@@ -316,7 +458,7 @@ async function findBrokerLendersRoutes(fastify) {
           message: "Server error while searching lenders",
         });
       }
-    }
+    },
   );
 }
 

@@ -60,13 +60,18 @@ async function lenderProfileRoutes(fastify) {
           type: "LENDER",
           status: "ACTIVE",
           isDeleted: { not: true },
-          // Match Discover list: COMPLETED profiles must remain viewable
-          // even when isVisible was never flipped true.
-          lenderProfile: {
-            is: {
-              OR: [{ isVisible: true }, { profileStatus: "COMPLETED" }],
+          // Match Discover list visibility (profile visible/completed OR
+          // at least one active assigned loan product).
+          OR: [
+            {
+              lenderProfile: {
+                is: {
+                  OR: [{ isVisible: true }, { profileStatus: "COMPLETED" }],
+                },
+              },
             },
-          },
+            { lenderProducts: { some: { isActive: true } } },
+          ],
         },
         select: {
           id: true,
@@ -131,7 +136,7 @@ async function lenderProfileRoutes(fastify) {
         },
       });
 
-      if (!lender || !lender.lenderProfile) {
+      if (!lender) {
         return reply.code(404).send({
           success: false,
           message: "Lender profile not found",
@@ -202,25 +207,35 @@ async function lenderProfileRoutes(fastify) {
           profileImage: lender.users[0]?.profileImage || null,
           products: activeProducts,
           profile: {
-            summary: p.summary,
-            loanTypes: p.loanTypes,
-            minFunding: p.minFunding,
-            maxFunding: p.maxFunding,
-            statesSupported: p.statesSupported,
-            industries: p.industries,
-            fundingSpeedDays: p.fundingSpeedDays,
-            profileStatus: p.profileStatus,
-            lendingCriteria: p.lendingCriteria,
-            lendingGuidelines: p.lendingGuidelines,
-            creditRequirements: p.creditRequirements,
-            propertyRequirements: p.propertyRequirements,
-            website: p.website,
-            nmls: p.nmls,
-            address: p.address,
-            city: p.city,
-            state: p.state,
-            zip: p.zip,
-            lenderType: p.lenderType,
+            summary: p?.summary || null,
+            loanTypes: [
+              ...new Set([
+                ...(Array.isArray(p?.loanTypes) ? p.loanTypes : []),
+                ...activeProducts.map((row) => row.loanProductCode).filter(Boolean),
+              ]),
+            ],
+            minFunding: p?.minFunding ?? null,
+            maxFunding: p?.maxFunding ?? null,
+            statesSupported: p?.statesSupported || null,
+            industries: p?.industries || null,
+            fundingSpeedDays: p?.fundingSpeedDays ?? null,
+            profileStatus:
+              p?.profileStatus === "COMPLETED"
+                ? "COMPLETED"
+                : activeProducts.length > 0
+                  ? "COMPLETED"
+                  : p?.profileStatus || null,
+            lendingCriteria: p?.lendingCriteria || null,
+            lendingGuidelines: p?.lendingGuidelines || null,
+            creditRequirements: p?.creditRequirements || null,
+            propertyRequirements: p?.propertyRequirements || null,
+            website: p?.website || null,
+            nmls: p?.nmls || null,
+            address: p?.address || null,
+            city: p?.city || null,
+            state: p?.state || null,
+            zip: p?.zip || null,
+            lenderType: p?.lenderType || null,
           },
         },
       });
