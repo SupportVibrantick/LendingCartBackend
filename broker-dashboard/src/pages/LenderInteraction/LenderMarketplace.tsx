@@ -52,6 +52,10 @@ import {
   type IncomingLenderInvite,
   type LenderInvite,
 } from "../../lib/lenderMarketplaceApi";
+import {
+  fetchLoanProductOptions,
+  type LoanProductOption,
+} from "../../lib/documentTypesApi";
 import { hasPermission } from "../../lib/brokerPermissions";
 import { isLoanOfficerPortalPath } from "../../lib/portalAuth";
 import {
@@ -91,34 +95,6 @@ const EMPTY_DISCOVER_FILTERS: DiscoverFilters = {
   industry: "",
   eligible: false,
 };
-
-const LOAN_PRODUCT_FILTER_OPTIONS = [
-  { value: "", label: "Any product" },
-  { value: "FIX_AND_FLIP_LOAN_1_TO_4_UNITS", label: "Fix And Flip 1-4 Units" },
-  { value: "DSCR_LOAN_1_TO_4_UNITS", label: "DSCR 1-4 Units" },
-  {
-    value: "BRIDGE_LOAN_1_TO_4_UNITS",
-    label: "Bridge Loan (1-4 Units Residential)",
-  },
-  {
-    value: "CONSTRUCTION_LOAN_1_TO_4_UNITS",
-    label: "Construction (1-4 Units Residential)",
-  },
-  {
-    value: "RENTAL_PORTFOLIO",
-    label: "Rental Portfolio (1-4 Units Residential)",
-  },
-  { value: "BRIDGE_LOAN", label: "Bridge Loan (CRE & Multifamily)" },
-  { value: "CONSTRUCTION_LOAN", label: "Construction (CRE & Multifamily)" },
-  {
-    value: "RENTAL_PORTFOLIO_CRE",
-    label: "Rental Portfolio (CRE & Multifamily)",
-  },
-  { value: "SBA_7A_WORKING_CAPITAL", label: "SBA 7(a) Working Capital" },
-  { value: "CRE_PERMANENT_LOAN", label: "CRE Permanent Loan" },
-  { value: "CMBS", label: "CMBS" },
-  { value: "WORKING_CAPITAL", label: "Working Capital" },
-];
 
 const US_STATE_OPTIONS = [
   "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
@@ -210,6 +186,9 @@ export default function LenderMarketplace() {
     EMPTY_DISCOVER_FILTERS,
   );
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [loanProductOptions, setLoanProductOptions] = useState<
+    LoanProductOption[]
+  >([]);
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [profileLender, setProfileLender] = useState<DiscoverLender | null>(
     null,
@@ -270,6 +249,25 @@ export default function LenderMarketplace() {
     }
     setSearchParams(params, { replace: true });
   }, [mainTab, debouncedDiscoverQ, networkFilter]);
+
+  /* ---- Full loan product catalog for Discover filters ---- */
+  useEffect(() => {
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const products = await fetchLoanProductOptions({
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) {
+          setLoanProductOptions(products);
+        }
+      } catch (err: any) {
+        if (err?.name === "AbortError") return;
+        setLoanProductOptions([]);
+      }
+    })();
+    return () => controller.abort();
+  }, []);
 
   /* ---- Debounced discover search ---- */
   useEffect(() => {
@@ -1187,6 +1185,7 @@ export default function LenderMarketplace() {
       {filtersOpen && (
         <DiscoverFiltersDrawer
           draft={draftFilters}
+          loanProductOptions={loanProductOptions}
           onChange={setDraftFilters}
           onClose={() => setFiltersOpen(false)}
           onApply={applyDiscoverFilters}
@@ -1686,12 +1685,14 @@ function TableSkeleton({ rows, cols }: { rows: number; cols: number }) {
 
 function DiscoverFiltersDrawer({
   draft,
+  loanProductOptions,
   onChange,
   onClose,
   onApply,
   onClear,
 }: {
   draft: DiscoverFilters;
+  loanProductOptions: LoanProductOption[];
   onChange: (next: DiscoverFilters) => void;
   onClose: () => void;
   onApply: () => void;
@@ -1700,6 +1701,19 @@ function DiscoverFiltersDrawer({
   function update<K extends keyof DiscoverFilters>(key: K, value: DiscoverFilters[K]) {
     onChange({ ...draft, [key]: value });
   }
+
+  const productFilterOptions = useMemo(
+    () => [
+      { value: "", label: "Any product" },
+      ...loanProductOptions
+        .filter((product) => Boolean(product.code))
+        .map((product) => ({
+          value: product.code,
+          label: product.name || formatLoanTypeLabel(product.code),
+        })),
+    ],
+    [loanProductOptions],
+  );
 
   return (
     <div className="fixed inset-0 z-[1100] flex justify-end">
@@ -1735,7 +1749,7 @@ function DiscoverFiltersDrawer({
               onChange={(e) => update("loanProduct", e.target.value)}
               className={`w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900 ${FOCUS}`}
             >
-              {LOAN_PRODUCT_FILTER_OPTIONS.map((opt) => (
+              {productFilterOptions.map((opt) => (
                 <option key={opt.value || "any"} value={opt.value}>
                   {opt.label}
                 </option>
