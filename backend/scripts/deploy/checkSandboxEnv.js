@@ -91,9 +91,9 @@ function findProblems(env, prod) {
   if (prod) {
     const same = (key) => value(key) && value(key) === String(prod[key] || "").trim();
 
+    // A test-mode Stripe key may be shared; live keys are rejected above.
     for (const key of [
       "JWT_SECRET",
-      "STRIPE_SECRET_KEY",
       "STRIPE_WEBHOOK_SECRET",
       "GHL_API_KEY",
       "GHL_AGENCY_PRIVATE_TOKEN",
