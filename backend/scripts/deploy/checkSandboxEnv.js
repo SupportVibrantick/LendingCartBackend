@@ -99,6 +99,8 @@ function findProblems(env, prod) {
       "GHL_AGENCY_PRIVATE_TOKEN",
       "S3_BUCKET",
     ]) {
+      // SANDBOX_ALLOW_GHL=true means the GHL account is shared on purpose.
+      if (key.startsWith("GHL_") && value("SANDBOX_ALLOW_GHL") === "true") continue;
       if (same(key)) problems.push(`${key} is identical to production`);
     }
 
