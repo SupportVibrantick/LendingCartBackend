@@ -1,0 +1,91 @@
+name: Deploy LendingCart Sandbox
+
+on:
+  push:
+    branches:
+      - sandbox
+  workflow_dispatch:
+
+concurrency:
+  group: lendingcart-aws-sandbox
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy sandbox to AWS EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.AWS_DEPLOY_HOST }}
+          username: ${{ secrets.AWS_DEPLOY_USER }}
+          key: ${{ secrets.AWS_DEPLOY_SSH_KEY }}
+          port: ${{ secrets.AWS_DEPLOY_PORT }}
+          command_timeout: 40m
+          script: |
+            set -euo pipefail
+
+            APP_DIR="/home/ubuntu/lendingcart-sandbox"
+            PROD_DIR="${{ secrets.AWS_DEPLOY_PATH }}"
+            WEB_ROOT="/var/www/sandbox"
+
+            if [ ! -d "$APP_DIR/.git" ] || [ ! -f "$APP_DIR/backend/.env" ]; then
+              echo "Sandbox is not set up on the server yet. See deploy/sandbox/SETUP.md"
+              exit 1
+            fi
+            if [ "$(realpath "$APP_DIR")" = "$(realpath "$PROD_DIR")" ]; then
+              echo "Sandbox and production directories are the same. Aborting."
+              exit 1
+            fi
+
+            export NVM_DIR="/home/ubuntu/.nvm"
+            . "$NVM_DIR/nvm.sh"
+            nvm use --silent 22
+
+            cd "$APP_DIR"
+            git fetch origin sandbox
+            git checkout -f -B sandbox origin/sandbox
+
+            echo "Installing backend and checking sandbox .env..."
+            cd backend
+            npm ci
+            node scripts/deploy/checkSandboxEnv.js "$PROD_DIR/backend/.env"
+            npx prisma generate
+            npx prisma migrate deploy
+
+            # These override any .env file in the frontend folders.
+            export VITE_API_BASE=https://sandbox-api.loanautomation.ai
+            export VITE_SOCKET_URL=https://sandbox-api.loanautomation.ai
+            export VITE_WS_BASE=https://sandbox-api.loanautomation.ai
+            export VITE_ADMIN_URI=https://sandbox-admin.loanautomation.ai
+            export VITE_BROKER_URI=https://sandbox-broker.loanautomation.ai
+            export VITE_BROKER_DASHBOARD_URL=https://sandbox-broker.loanautomation.ai
+            export VITE_LENDER_URI=https://sandbox-lender.loanautomation.ai
+            export VITE_EMBED_APP_URL=https://sandbox-app.loanautomation.ai
+
+            # Low priority so builds do not slow down production on the same server.
+            build_site() {
+              echo "Building $1..."
+              cd "$APP_DIR/$1"
+              npm ci
+              nice -n 15 npm run build
+              sudo install -d -o ubuntu -g ubuntu "$WEB_ROOT/$2"
+              sudo cp -a dist/. "$WEB_ROOT/$2/"
+            }
+
+            build_site admin-dashboard admin
+            build_site broker-dashboard broker
+            build_site lending-dashboard lender
+            build_site loan-ai site
+            build_site loan-application-embeded embed
+
+            echo "Starting sandbox processes..."
+            cd "$APP_DIR/backend"
+            pm2 startOrReload ecosystem.sandbox.config.cjs --update-env
+            pm2 save
+
+            sleep 8
+            curl -fsS http://127.0.0.1:3102/ >/dev/null
+
+            echo "Sandbox deployment completed."
