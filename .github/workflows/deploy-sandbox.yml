@@ -72,6 +72,8 @@ jobs:
               nice -n 15 npm run build
               sudo install -d -o ubuntu -g ubuntu "$WEB_ROOT/$2"
               sudo cp -a dist/. "$WEB_ROOT/$2/"
+              # The server disk is shared with production; npm ci recreates these.
+              rm -rf node_modules dist
             }
 
             build_site admin-dashboard admin
