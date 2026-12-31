@@ -10,6 +10,9 @@ const {
 const {
   syncLenderProductDocuments,
 } = require("../../../utils/lender/syncLenderProductDocuments");
+const {
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
 
 async function createLenderProductRoutes(fastify) {
   fastify.post(
@@ -216,6 +219,8 @@ async function createLenderProductRoutes(fastify) {
 
           return results;
         });
+
+        await syncLenderProfileFromProducts(prisma, data.lenderOrgId);
 
         return reply.status(201).send({
           success: true,

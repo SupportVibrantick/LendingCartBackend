@@ -6,6 +6,10 @@ const {
   getPurgeAt,
   getDeletedLenderRetentionDays,
 } = require("../../../services/lenders/purgeExpiredDeletedLenders");
+const {
+  syncLenderProfileFromProducts,
+  syncLenderProfilesFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
 
 /**
  * @param {import("fastify").FastifyInstance} fastify
@@ -165,6 +169,11 @@ async function listLendersRoutes(fastify) {
         const retentionDays = getDeletedLenderRetentionDays();
         const now = new Date();
 
+        const syncedProfiles = await syncLenderProfilesFromProducts(
+          prisma,
+          lenders.map((org) => org.id),
+        );
+
         const results = lenders.map((org) => {
             const adminUser = adminMap[org.id] || null;
             const brokerAccess = org.brokerLenderAccessAsLender?.[0];
@@ -172,6 +181,7 @@ async function listLendersRoutes(fastify) {
               archived && org.deletedAt
                 ? getPurgeAt(org.deletedAt, now)
                 : null;
+            const syncedProfile = syncedProfiles.get(org.id);
 
             return {
               id: org.id,
@@ -194,7 +204,10 @@ async function listLendersRoutes(fastify) {
 
               brokerOrgId: brokerAccess?.brokerOrgId || null,
               brokerName: brokerAccess?.broker?.name || null,
-              profileStatus: org.lenderProfile?.profileStatus || "DRAFT",
+              profileStatus:
+                syncedProfile?.profileStatus ||
+                org.lenderProfile?.profileStatus ||
+                "DRAFT",
 
               createdAt: org.createdAt,
             };
@@ -281,6 +294,11 @@ async function listLendersRoutes(fastify) {
           return reply
             .status(404)
             .send({ success: false, message: "Lender not found" });
+        }
+
+        const syncedProfile = await syncLenderProfileFromProducts(prisma, id);
+        if (syncedProfile) {
+          org.lenderProfile = syncedProfile;
         }
 
         const [users, totalProducts, activeProducts, statusGroups, recent] =

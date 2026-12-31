@@ -5,6 +5,9 @@ const {
   buildLenderProductPrismaFields,
 } = require("../../../utils/lender/buildLenderProductPrismaFields");
 const { stripNullValues } = require("../../../utils/common/stripNullValues");
+const {
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
 
 /**
  * @param {import("fastify").FastifyInstance} fastify
@@ -152,6 +155,8 @@ async function createLenderLoanProductRoutes(fastify) {
         const created = await prisma.$transaction(
           createPayload.map((entry) => prisma.lenderProduct.create({ data: entry })),
         );
+
+        await syncLenderProfileFromProducts(prisma, lenderOrgId);
 
         return reply.status(201).send({
           success: true,
