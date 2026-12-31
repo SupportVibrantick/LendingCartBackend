@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { MdModeEdit, MdDelete } from "react-icons/md";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { TiPlus } from "react-icons/ti";
 import EditLenderModal from "./EditLenderModal";
 import TransferLenderPortalModal from "./TransferLenderPortalModal";
@@ -26,6 +26,8 @@ import {
   X,
   Trash2,
   RotateCcw,
+  MoreVertical,
+  Pencil,
 } from "lucide-react";
 import Swal from "sweetalert2";
 Swal.mixin({
@@ -188,6 +190,9 @@ export default function LenderAllLendersPage() {
   const [listView, setListView] = useState<"lenders" | "archived" | "invites">(
     "lenders",
   );
+  const [profileFilter, setProfileFilter] = useState<
+    "ALL" | "DRAFT" | "INCOMPLETE" | "COMPLETED"
+  >("ALL");
   const [tabCounts, setTabCounts] = useState({
     lenders: 0,
     deleted: 0,
@@ -195,6 +200,13 @@ export default function LenderAllLendersPage() {
   });
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [bulkLoading, setBulkLoading] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; left: number }>({
+    top: 0,
+    left: 0,
+  });
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const MENU_WIDTH = 208;
 
   const publicPartnerLink = (() => {
     const lenderBase = String(
@@ -290,11 +302,57 @@ export default function LenderAllLendersPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, pageSize]);
+  }, [debouncedSearch, pageSize, profileFilter]);
 
   useEffect(() => {
     setSelectedIds([]);
-  }, [listView, currentPage, debouncedSearch, pageSize]);
+    setOpenMenuId(null);
+  }, [listView, currentPage, debouncedSearch, pageSize, profileFilter]);
+
+  useEffect(() => {
+    if (!openMenuId) return;
+
+    const onPointerDown = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.closest?.("[data-lender-menu-trigger]")) return;
+      if (menuRef.current && !menuRef.current.contains(target)) {
+        setOpenMenuId(null);
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenMenuId(null);
+    };
+
+    const onRepositionClose = () => setOpenMenuId(null);
+
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onRepositionClose);
+    window.addEventListener("scroll", onRepositionClose, true);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onRepositionClose);
+      window.removeEventListener("scroll", onRepositionClose, true);
+    };
+  }, [openMenuId]);
+
+  const openRowMenu = (lenderId: string, anchor: HTMLElement) => {
+    const rect = anchor.getBoundingClientRect();
+    const estimatedHeight = listView === "archived" ? 96 : 188;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUp = spaceBelow < estimatedHeight + 8;
+    const top = openUp
+      ? Math.max(8, rect.top - estimatedHeight - 4)
+      : rect.bottom + 4;
+    const left = Math.min(
+      Math.max(8, rect.right - MENU_WIDTH),
+      window.innerWidth - MENU_WIDTH - 8,
+    );
+    setMenuPos({ top, left });
+    setOpenMenuId((prev) => (prev === lenderId ? null : lenderId));
+  };
 
   function getAuthHeaders(): Record<string, string> {
     try {
@@ -433,6 +491,7 @@ export default function LenderAllLendersPage() {
         });
         if (debouncedSearch) params.set("search", debouncedSearch);
         if (listView === "archived") params.set("archived", "true");
+        if (profileFilter !== "ALL") params.set("profileStatus", profileFilter);
 
         const res = await fetch(
           `${API_BASE}/admin/lenders/read?${params.toString()}`,
@@ -484,7 +543,7 @@ export default function LenderAllLendersPage() {
         setLoading(false);
       }
     },
-    [API_BASE, currentPage, debouncedSearch, listView, pageSize],
+    [API_BASE, currentPage, debouncedSearch, listView, pageSize, profileFilter],
   );
 
   /** After delete/restore: clamp page if emptied, then refetch list + tab counts. */
@@ -1381,10 +1440,32 @@ export default function LenderAllLendersPage() {
     [lenders],
   );
 
+  const activeMenuLender = useMemo(
+    () => lenders.find((lender) => String(lender.id) === openMenuId) || null,
+    [lenders, openMenuId],
+  );
+
   const isDeletedView = listView === "archived";
   const isSearchEmpty =
     debouncedSearch !== "" && lenders.length === 0 && !loading;
-  const isTotalEmpty = debouncedSearch === "" && total === 0 && !loading;
+  const isFilterEmpty =
+    debouncedSearch === "" &&
+    profileFilter !== "ALL" &&
+    total === 0 &&
+    !loading;
+  const isTotalEmpty =
+    debouncedSearch === "" &&
+    profileFilter === "ALL" &&
+    total === 0 &&
+    !loading;
+  const profileFilterLabel =
+    profileFilter === "COMPLETED"
+      ? "Complete"
+      : profileFilter === "INCOMPLETE"
+        ? "Incomplete"
+        : profileFilter === "DRAFT"
+          ? "Draft"
+          : "All";
 
   const InfoTip = ({ text }: { text: string }) => (
     <div className="relative group cursor-pointer">
@@ -1610,6 +1691,28 @@ export default function LenderAllLendersPage() {
               </div>
 
               <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
+                Profile
+                <select
+                  value={profileFilter}
+                  onChange={(e) =>
+                    setProfileFilter(
+                      e.target.value as
+                        | "ALL"
+                        | "DRAFT"
+                        | "INCOMPLETE"
+                        | "COMPLETED",
+                    )
+                  }
+                  className="h-10 cursor-pointer rounded-xl border border-border bg-white px-3 text-sm font-semibold text-text-primary outline-none transition focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                >
+                  <option value="ALL">All</option>
+                  <option value="DRAFT">Draft</option>
+                  <option value="INCOMPLETE">Incomplete</option>
+                  <option value="COMPLETED">Complete</option>
+                </select>
+              </label>
+
+              <label className="flex shrink-0 items-center gap-2 text-[13px] font-medium text-text-secondary">
                 Rows per page
                 <select
                   value={pageSize}
@@ -1690,6 +1793,26 @@ export default function LenderAllLendersPage() {
                   </button>
                 )}
               </div>
+            ) : isFilterEmpty ? (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                  <SearchX size={26} />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  No {profileFilterLabel.toLowerCase()} profiles
+                </h3>
+                <p className="mt-1.5 max-w-md text-sm text-slate-500 dark:text-slate-400">
+                  No {isDeletedView ? "deleted " : ""}lenders currently have a{" "}
+                  {profileFilterLabel.toLowerCase()} profile.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setProfileFilter("ALL")}
+                  className="mt-5 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  Show all profiles
+                </button>
+              </div>
             ) : isSearchEmpty ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
                 <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
@@ -1704,6 +1827,9 @@ export default function LenderAllLendersPage() {
                   <span className="font-semibold text-slate-800 dark:text-slate-200">
                     “{query}”
                   </span>
+                  {profileFilter !== "ALL"
+                    ? ` with a ${profileFilterLabel.toLowerCase()} profile`
+                    : ""}
                   . Try a different name, email, or phone.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
@@ -2006,66 +2132,29 @@ export default function LenderAllLendersPage() {
                             ) : null}
                           </td>
                           <td onClick={(e) => e.stopPropagation()}>
-                            <div className="flex items-center justify-end gap-1">
+                            <div className="flex items-center justify-end">
                               <button
                                 type="button"
-                                onClick={() => navigate(`/lender-detail/${l.id}`)}
-                                className="rounded-lg border border-transparent p-2 text-slate-400 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-600"
-                                title="View Lender Details"
-                                aria-label="View lender details"
+                                data-lender-menu-trigger="true"
+                                disabled={!!rowLoadingId}
+                                title="More actions"
+                                aria-label={`More actions for ${l.name}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openRowMenu(id, e.currentTarget);
+                                }}
+                                className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition disabled:opacity-50 ${
+                                  openMenuId === id
+                                    ? "border-brand-200 bg-brand-25 text-brand-600"
+                                    : "border-transparent text-slate-400 hover:bg-surface hover:text-text-primary"
+                                }`}
                               >
-                                <Eye size={15} />
+                                {rowLoadingId === l.id ? (
+                                  <RefreshCcw size={15} className="animate-spin" />
+                                ) : (
+                                  <MoreVertical size={16} />
+                                )}
                               </button>
-                              {isDeletedView ? (
-                                <button
-                                  type="button"
-                                  disabled={!!rowLoadingId}
-                                  onClick={() => handleRestore(l)}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-brand-500/20 bg-brand-500/5 px-2.5 py-1.5 text-xs font-semibold text-brand-500 transition hover:bg-brand-500/10 disabled:opacity-50"
-                                  title="Restore Lender"
-                                >
-                                  {rowLoadingId === l.id ? (
-                                    <RefreshCcw size={14} className="animate-spin" />
-                                  ) : (
-                                    <RotateCcw size={14} />
-                                  )}
-                                  Restore
-                                </button>
-                              ) : (
-                                <>
-                                  <button
-                                    type="button"
-                                    disabled={!!rowLoadingId}
-                                    onClick={() => setTransferringLender(l)}
-                                    className="rounded-lg border border-transparent p-2 text-slate-400 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
-                                    title="Transfer Lender Portal"
-                                  >
-                                    <ArrowRightLeft size={15} />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={!!rowLoadingId}
-                                    onClick={() => navigate(`/update-lender/${l.id}`)}
-                                    className="rounded-lg border border-transparent p-2 text-slate-400 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
-                                    title="Edit Lender"
-                                  >
-                                    <MdModeEdit size={15} />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    disabled={!!rowLoadingId}
-                                    onClick={() => handleDelete(l)}
-                                    className="rounded-lg border border-transparent p-2 text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                                    title="Delete Lender"
-                                  >
-                                    {rowLoadingId === l.id ? (
-                                      <RefreshCcw size={15} className="animate-spin" />
-                                    ) : (
-                                      <MdDelete size={15} />
-                                    )}
-                                  </button>
-                                </>
-                              )}
                             </div>
                           </td>
                         </tr>
@@ -2139,6 +2228,89 @@ export default function LenderAllLendersPage() {
                 ) : null}
               </div>
             )}
+
+            {activeMenuLender &&
+              createPortal(
+                <div
+                  ref={menuRef}
+                  style={{
+                    position: "fixed",
+                    top: menuPos.top,
+                    left: menuPos.left,
+                    width: MENU_WIDTH,
+                  }}
+                  className="z-[9999] overflow-hidden rounded-xl border border-border bg-white py-1 dark:border-slate-700 dark:bg-slate-900"
+                  onMouseDown={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpenMenuId(null);
+                      navigate(`/lender-detail/${activeMenuLender.id}`);
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-text-primary transition hover:bg-brand-50 hover:text-brand-600"
+                  >
+                    <Eye size={14} className="text-brand-500" />
+                    View details
+                  </button>
+                  {isDeletedView ? (
+                    <button
+                      type="button"
+                      disabled={!!rowLoadingId}
+                      onClick={() => {
+                        setOpenMenuId(null);
+                        handleRestore(activeMenuLender);
+                      }}
+                      className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-text-primary transition hover:bg-brand-50 hover:text-brand-600 disabled:opacity-60"
+                    >
+                      <RotateCcw size={14} className="text-brand-500" />
+                      Restore
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        disabled={!!rowLoadingId}
+                        onClick={() => {
+                          setOpenMenuId(null);
+                          setTransferringLender(activeMenuLender);
+                        }}
+                        className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-text-primary transition hover:bg-brand-50 hover:text-brand-600 disabled:opacity-60"
+                      >
+                        <ArrowRightLeft size={14} className="text-brand-500" />
+                        Transfer portal
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!!rowLoadingId}
+                        onClick={() => {
+                          setOpenMenuId(null);
+                          navigate(`/update-lender/${activeMenuLender.id}`);
+                        }}
+                        className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-text-primary transition hover:bg-brand-50 hover:text-brand-600 disabled:opacity-60"
+                      >
+                        <Pencil size={14} className="text-brand-500" />
+                        Edit
+                      </button>
+                      <div className="my-1 border-t border-border dark:border-slate-800" />
+                      <button
+                        type="button"
+                        disabled={!!rowLoadingId}
+                        onClick={() => {
+                          setOpenMenuId(null);
+                          handleDelete(activeMenuLender);
+                        }}
+                        className="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-left text-[13px] font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-60 dark:hover:bg-red-950/40"
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
+                    </>
+                  )}
+                </div>,
+                document.body,
+              )}
+
             {/* Add Lender Modal */}
             {isAddOpen && (
               <div className="fixed inset-0 z-500000 flex items-center justify-center bg-black/40 backdrop-blur-sm">
