@@ -40,6 +40,7 @@ type LoanProductRow = {
   minCreditScore?: number | null;
   minDscr?: number | null;
   interestRateRange?: string | null;
+  statesSupported?: string | null;
   isActive?: boolean;
 };
 
@@ -177,6 +178,7 @@ export default function LenderProfileView() {
         maxFunding,
         statesSupported,
         profileStatus,
+        loanProducts,
       }),
     [
       summary,
@@ -185,6 +187,7 @@ export default function LenderProfileView() {
       maxFunding,
       statesSupported,
       profileStatus,
+      loanProducts,
     ],
   );
 

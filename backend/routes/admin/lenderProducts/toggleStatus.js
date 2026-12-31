@@ -1,4 +1,8 @@
 // routes/admin/lenderProducts/toggleStatus.js
+const {
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
+
 async function toggleStatusRoutes(fastify) {
   fastify.patch(
     "/:id/status",
@@ -28,6 +32,8 @@ async function toggleStatusRoutes(fastify) {
           where: { id },
           data: { isActive: !product.isActive },
         });
+
+        await syncLenderProfileFromProducts(prisma, product.lenderOrgId);
 
         return reply.send({
           success: true,

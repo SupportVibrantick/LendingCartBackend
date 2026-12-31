@@ -1,3 +1,11 @@
+export type LenderProfileCompletionProduct = {
+  code?: string | null;
+  minLoanAmount?: number | null;
+  maxLoanAmount?: number | null;
+  statesSupported?: string | null;
+  isActive?: boolean;
+};
+
 export type LenderProfileCompletionInput = {
   summary?: string | null;
   loanTypes?: string[] | null;
@@ -5,10 +13,21 @@ export type LenderProfileCompletionInput = {
   maxFunding?: string | number | null;
   statesSupported?: string | null;
   profileStatus?: string | null;
+  loanProducts?: LenderProfileCompletionProduct[] | null;
 };
 
 export function isLenderProfileComplete(status?: string | null) {
   return status === "COMPLETED";
+}
+
+function toPositiveNumber(value?: string | number | null) {
+  if (value === null || value === undefined || value === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+function hasStates(value?: string | null) {
+  return Boolean(String(value || "").trim());
 }
 
 /** Fields required before a profile can be marked complete. */
@@ -16,17 +35,43 @@ export function getProfileCompletionGaps(
   profile: LenderProfileCompletionInput,
 ) {
   const gaps: string[] = [];
+  const activeProducts = (profile.loanProducts || []).filter(
+    (product) => product.isActive !== false,
+  );
+  const hasLoanProgram =
+    (Array.isArray(profile.loanTypes) && profile.loanTypes.length > 0) ||
+    activeProducts.length > 0;
+  const minFunding =
+    toPositiveNumber(profile.minFunding) ||
+    activeProducts
+      .map((product) => toPositiveNumber(product.minLoanAmount))
+      .filter((value): value is number => value !== null)
+      .sort((a, b) => a - b)[0] ||
+    null;
+  const maxFunding =
+    toPositiveNumber(profile.maxFunding) ||
+    activeProducts
+      .map((product) => toPositiveNumber(product.maxLoanAmount))
+      .filter((value): value is number => value !== null)
+      .sort((a, b) => b - a)[0] ||
+    null;
+  const statesSupported =
+    String(profile.statesSupported || "").trim() ||
+    activeProducts
+      .map((product) => String(product.statesSupported || "").trim())
+      .find(Boolean) ||
+    "";
 
-  if (!Array.isArray(profile.loanTypes) || profile.loanTypes.length === 0) {
+  if (!hasLoanProgram) {
     gaps.push("At least one loan program");
   }
-  if (!profile.minFunding) {
+  if (!minFunding) {
     gaps.push("Minimum loan amount");
   }
-  if (!profile.maxFunding) {
+  if (!maxFunding) {
     gaps.push("Maximum loan amount");
   }
-  if (!String(profile.statesSupported || "").trim()) {
+  if (!hasStates(statesSupported)) {
     gaps.push("States served");
   }
 
