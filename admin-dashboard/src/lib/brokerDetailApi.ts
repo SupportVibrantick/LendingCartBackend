@@ -311,6 +311,22 @@ export async function deleteBrokerOrganization(orgId: string) {
   });
 }
 
+export async function deleteBrokerOrganizationsBulk(ids: string[]) {
+  return adminFetch<{
+    success: boolean;
+    message?: string;
+    data?: {
+      requested: number;
+      deleted: Array<{ id: string; name: string; retentionDays: number }>;
+      failed: Array<{ id: string; message: string }>;
+      retentionDays: number;
+    };
+  }>(`/admin/brokers/delete/bulk`, {
+    method: "POST",
+    body: JSON.stringify({ ids }),
+  });
+}
+
 export async function restoreBrokerOrganization(orgId: string) {
   return adminFetch<{ success: boolean; message?: string }>(
     `/admin/brokers/restore/${orgId}`,
@@ -319,6 +335,21 @@ export async function restoreBrokerOrganization(orgId: string) {
       body: JSON.stringify({}),
     },
   );
+}
+
+export async function restoreBrokerOrganizationsBulk(ids: string[]) {
+  return adminFetch<{
+    success: boolean;
+    message?: string;
+    data?: {
+      requested: number;
+      restored: Array<{ id: string; name: string }>;
+      failed: Array<{ id: string; message: string }>;
+    };
+  }>(`/admin/brokers/restore/bulk`, {
+    method: "POST",
+    body: JSON.stringify({ ids }),
+  });
 }
 
 export async function changeBrokerOrganizationStatus(

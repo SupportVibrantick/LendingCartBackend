@@ -95,6 +95,39 @@ async function softDeleteBrokerOrg(prisma, brokerOrgId, actor = {}) {
   };
 }
 
+/**
+ * Soft-delete many brokers. Continues on per-id failures.
+ *
+ * @param {import("@prisma/client").PrismaClient} prisma
+ * @param {string[]} ids
+ * @param {{ userId?: string|null, orgId?: string|null }} [actor]
+ */
+async function softDeleteBrokersBulk(prisma, ids, actor = {}) {
+  const uniqueIds = [...new Set((ids || []).map(String).filter(Boolean))];
+  const deleted = [];
+  const failed = [];
+
+  for (const id of uniqueIds) {
+    try {
+      const row = await softDeleteBrokerOrg(prisma, id, actor);
+      deleted.push(row);
+    } catch (error) {
+      failed.push({
+        id,
+        message: error?.message || "Could not delete broker.",
+      });
+    }
+  }
+
+  return {
+    requested: uniqueIds.length,
+    deleted,
+    failed,
+    retentionDays: getDeletedBrokerRetentionDays(),
+  };
+}
+
 module.exports = {
   softDeleteBrokerOrg,
+  softDeleteBrokersBulk,
 };
