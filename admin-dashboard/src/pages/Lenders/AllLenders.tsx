@@ -53,6 +53,7 @@ type Lender = {
   retentionDays?: number | null;
   brokerName?: string;
   profileImage?: string | null;
+  profileStatus?: string | null;
 
   brokerOrgId?: string;
 
@@ -87,6 +88,29 @@ function statusClass(status?: string) {
       return "bg-yellow-100 text-yellow-800 border-yellow-200 dark:bg-yellow-500/10 dark:text-yellow-300 dark:border-yellow-500/40";
     default:
       return "bg-gray-100 text-gray-800 border-gray-200 dark:bg-slate-600/30 dark:text-slate-100 dark:border-slate-500";
+  }
+}
+
+function profileStatusMeta(status?: string | null) {
+  switch (status) {
+    case "COMPLETED":
+      return {
+        label: "Complete",
+        className:
+          "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300",
+      };
+    case "INCOMPLETE":
+      return {
+        label: "Incomplete",
+        className:
+          "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300",
+      };
+    default:
+      return {
+        label: "Draft",
+        className:
+          "border-slate-200 bg-slate-100 text-slate-600 dark:border-slate-600 dark:bg-slate-700/40 dark:text-slate-200",
+      };
   }
 }
 
@@ -445,6 +469,7 @@ export default function LenderAllLendersPage() {
           brokerName: o.brokerName,
           createdAt: o.createdAt,
           profileImage: null,
+          profileStatus: o.profileStatus || "DRAFT",
         }));
 
         setLenders(normalized);
@@ -1804,6 +1829,7 @@ export default function LenderAllLendersPage() {
                       <th className="hidden md:table-cell">Contact</th>
                       <th className="hidden xl:table-cell">Broker</th>
                       <th>Status</th>
+                      <th className="hidden md:table-cell">Profile</th>
                       <th className="hidden lg:table-cell">
                         {isDeletedView ? "Deleted" : "Created"}
                       </th>
@@ -1867,6 +1893,11 @@ export default function LenderAllLendersPage() {
                                     {l.email}
                                   </p>
                                 ) : null}
+                                <span
+                                  className={`mt-1 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide md:hidden ${profileStatusMeta(l.profileStatus).className}`}
+                                >
+                                  {profileStatusMeta(l.profileStatus).label}
+                                </span>
                               </div>
                             </div>
                           </td>
@@ -1939,6 +1970,13 @@ export default function LenderAllLendersPage() {
                                 </>
                               )}
                             </button>
+                          </td>
+                          <td className="hidden md:table-cell">
+                            <span
+                              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${profileStatusMeta(l.profileStatus).className}`}
+                            >
+                              {profileStatusMeta(l.profileStatus).label}
+                            </span>
                           </td>
                           <td className="hidden lg:table-cell">
                             <span className="text-sm text-text-secondary">
