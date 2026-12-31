@@ -29,7 +29,6 @@ function resolveLenderProfileStatus({
   maxFunding,
   statesSupported,
   existingStatus = "DRAFT",
-  markProfileComplete = false,
 } = {}) {
   const types = Array.isArray(loanTypes) ? loanTypes.filter(Boolean) : [];
   const min = toPositiveNumber(minFunding);
@@ -47,11 +46,7 @@ function resolveLenderProfileStatus({
     return "INCOMPLETE";
   }
 
-  if (markProfileComplete || existingStatus === "COMPLETED") {
-    return "COMPLETED";
-  }
-
-  return "INCOMPLETE";
+  return "COMPLETED";
 }
 
 function sameLoanTypes(left, right) {
@@ -127,7 +122,6 @@ async function syncLenderProfileFromProducts(
     maxFunding,
     statesSupported,
     existingStatus: profile?.profileStatus || "DRAFT",
-    markProfileComplete,
   });
   const isVisible = profileStatus === "COMPLETED";
 
