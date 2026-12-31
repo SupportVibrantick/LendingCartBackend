@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { TiPlus } from "react-icons/ti";
 import Swal from "sweetalert2";
 import { Eye, EyeOff } from "lucide-react";
@@ -13,10 +13,15 @@ import {
   normalizeLoWebsiteUrl,
 } from "../../lib/brokerLoanOfficerForm";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { confirmBrokerDelete } from "../../lib/confirmBrokerDelete";
+import {
+  confirmBrokerBulkDelete,
+  confirmBrokerDelete,
+} from "../../lib/confirmBrokerDelete";
 import {
   deleteBrokerOrganization,
+  deleteBrokerOrganizationsBulk,
   restoreBrokerOrganization,
+  restoreBrokerOrganizationsBulk,
 } from "../../lib/brokerDetailApi";
 
 Swal.mixin({
@@ -151,6 +156,8 @@ export default function BrokersPage() {
   const [listView, setListView] = useState<"brokers" | "archived">("brokers");
   const [deletedCount, setDeletedCount] = useState(0);
   const [rowLoadingId, setRowLoadingId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [bulkLoading, setBulkLoading] = useState(false);
 
   // Admins modal & editing state
   const [showAdminsFor, setShowAdminsFor] = useState<Broker | null>(null);
@@ -170,6 +177,10 @@ export default function BrokersPage() {
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedQuery, pageSize, listView]);
+
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [listView, currentPage, debouncedQuery, pageSize]);
 
   function getAuthHeaders(): Record<string, string> {
     try {
@@ -646,6 +657,56 @@ export default function BrokersPage() {
     debouncedQuery !== "" && brokers.length === 0 && !loading;
   const isTotalEmpty = debouncedQuery === "" && total === 0 && !loading;
 
+  const pageIds = useMemo(
+    () =>
+      brokers
+        .filter(
+          (broker) =>
+            !isDeletedView || broker.daysUntilRestoreEnds !== 0,
+        )
+        .map((broker) => String(broker.id)),
+    [brokers, isDeletedView],
+  );
+  const allPageSelected =
+    pageIds.length > 0 && pageIds.every((id) => selectedIds.includes(id));
+  const somePageSelected =
+    pageIds.some((id) => selectedIds.includes(id)) && !allPageSelected;
+  const selectedBrokers = brokers.filter((broker) =>
+    selectedIds.includes(broker.id),
+  );
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const toggleSelectAllPage = () => {
+    if (allPageSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !pageIds.includes(id)));
+      return;
+    }
+    setSelectedIds((prev) => [...new Set([...prev, ...pageIds])]);
+  };
+
+  const refreshAfterBrokerMutation = async (removedCount: number) => {
+    const nextTotal = Math.max(0, total - Math.max(0, removedCount));
+    const nextPages = Math.max(
+      1,
+      Math.ceil(nextTotal / Math.max(pageSize, 1)) || 1,
+    );
+    const nextPage = Math.min(currentPage, nextPages);
+
+    setSelectedIds([]);
+    if (nextPage !== currentPage) {
+      setCurrentPage(nextPage);
+    }
+    await Promise.all([
+      nextPage === currentPage ? fetchBrokers() : Promise.resolve(),
+      fetchDeletedCount(),
+    ]);
+  };
+
   const handleDeleteBroker = async (broker: Broker) => {
     const confirmed = await confirmBrokerDelete(
       broker.name,
@@ -656,7 +717,7 @@ export default function BrokersPage() {
     setRowLoadingId(broker.id);
     try {
       await deleteBrokerOrganization(broker.id);
-      await Promise.all([fetchBrokers(), fetchDeletedCount()]);
+      await refreshAfterBrokerMutation(1);
       await Swal.fire({
         icon: "success",
         title: "Broker deleted",
@@ -692,7 +753,7 @@ export default function BrokersPage() {
     setRowLoadingId(broker.id);
     try {
       await restoreBrokerOrganization(broker.id);
-      await Promise.all([fetchBrokers(), fetchDeletedCount()]);
+      await refreshAfterBrokerMutation(1);
       await Swal.fire({
         icon: "success",
         title: "Broker restored",
@@ -708,6 +769,111 @@ export default function BrokersPage() {
       });
     } finally {
       setRowLoadingId(null);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (isDeletedView || selectedBrokers.length === 0 || bulkLoading) return;
+
+    const confirmed = await confirmBrokerBulkDelete(
+      selectedBrokers.map((broker) => broker.name),
+      selectedBrokers[0]?.retentionDays || 90,
+    );
+    if (!confirmed) return;
+
+    setBulkLoading(true);
+    try {
+      const json = await deleteBrokerOrganizationsBulk(
+        selectedBrokers.map((broker) => broker.id),
+      );
+      const deletedCountNow = Array.isArray(json?.data?.deleted)
+        ? json.data.deleted.length
+        : selectedBrokers.length;
+      const failedCount = Number(json?.data?.failed?.length || 0);
+
+      await refreshAfterBrokerMutation(deletedCountNow);
+
+      await Swal.fire({
+        icon: failedCount ? "warning" : "success",
+        title: failedCount ? "Partially deleted" : "Brokers deleted",
+        text: failedCount
+          ? `${deletedCountNow} deleted, ${failedCount} failed. Restore from Deleted if they come back.`
+          : `${deletedCountNow} broker${
+              deletedCountNow === 1 ? "" : "s"
+            } deleted. Information is kept for 90 days.`,
+        confirmButtonColor: "#4C78F5",
+      });
+    } catch (err: any) {
+      await Swal.fire({
+        icon: "error",
+        title: "Could not delete",
+        text: err?.message || "Could not delete brokers. Try again.",
+        confirmButtonColor: "#4C78F5",
+      });
+    } finally {
+      setBulkLoading(false);
+    }
+  };
+
+  const handleBulkRestore = async () => {
+    if (!isDeletedView || selectedBrokers.length === 0 || bulkLoading) return;
+
+    const restorable = selectedBrokers.filter(
+      (broker) => broker.daysUntilRestoreEnds !== 0,
+    );
+    if (restorable.length === 0) return;
+
+    const count = restorable.length;
+    const names = restorable
+      .slice(0, 8)
+      .map((broker) => broker.name)
+      .join(", ");
+    const extra = count > 8 ? ` and ${count - 8} more` : "";
+
+    const result = await Swal.fire({
+      title: `Restore ${count} broker${count === 1 ? "" : "s"}?`,
+      text: `${names}${extra} will return to All Brokers and logins will be re-enabled.`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#4C78F5",
+      cancelButtonColor: "#94a3b8",
+      confirmButtonText: `Restore ${count}`,
+      cancelButtonText: "Cancel",
+      customClass: { popup: "swal-high-z" },
+    });
+    if (!result.isConfirmed) return;
+
+    setBulkLoading(true);
+    try {
+      const json = await restoreBrokerOrganizationsBulk(
+        restorable.map((broker) => broker.id),
+      );
+      const restoredCount = Array.isArray(json?.data?.restored)
+        ? json.data.restored.length
+        : restorable.length;
+      const failedCount = Number(json?.data?.failed?.length || 0);
+
+      await refreshAfterBrokerMutation(restoredCount);
+
+      await Swal.fire({
+        icon: failedCount ? "warning" : "success",
+        title: failedCount ? "Partially restored" : "Brokers restored",
+        text: failedCount
+          ? `${restoredCount} restored, ${failedCount} failed.`
+          : `${restoredCount} broker${
+              restoredCount === 1 ? "" : "s"
+            } restored to the active list.`,
+        confirmButtonColor: "#4C78F5",
+      });
+    } catch (err: any) {
+      await Swal.fire({
+        icon: "error",
+        title: "Could not restore",
+        text: err?.message || "Could not restore brokers. Try again.",
+        confirmButtonColor: "#4C78F5",
+      });
+    } finally {
+      setBulkLoading(false);
     }
   };
 
@@ -995,10 +1161,99 @@ export default function BrokersPage() {
             </div>
           </div>
         ) : (
+          <>
+          {brokers.length > 0 ? (
+            <div className="mb-3 flex flex-col gap-2 rounded-2xl border border-border bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={allPageSelected}
+                  ref={(el) => {
+                    if (el) el.indeterminate = somePageSelected;
+                  }}
+                  onChange={toggleSelectAllPage}
+                  disabled={bulkLoading || !!rowLoadingId || pageIds.length === 0}
+                  className="h-4 w-4 rounded border-slate-300 text-[#4C78F5] focus:ring-[#4C78F5]/30"
+                />
+                {allPageSelected ? "Clear page" : "Select page"}
+                {selectedIds.length > 0 ? (
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                    {selectedIds.length} selected
+                  </span>
+                ) : null}
+              </label>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedIds.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds([])}
+                    disabled={bulkLoading}
+                    className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                  >
+                    Clear
+                  </button>
+                ) : null}
+                {isDeletedView ? (
+                  <button
+                    type="button"
+                    onClick={handleBulkRestore}
+                    disabled={
+                      selectedIds.length === 0 ||
+                      bulkLoading ||
+                      !!rowLoadingId
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#4C78F5] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#3A5FD4] disabled:opacity-50"
+                  >
+                    {bulkLoading ? (
+                      <RefreshCcw size={13} className="animate-spin" />
+                    ) : (
+                      <RotateCcw size={13} />
+                    )}
+                    Restore selected
+                    {selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleBulkDelete}
+                    disabled={
+                      selectedIds.length === 0 ||
+                      bulkLoading ||
+                      !!rowLoadingId
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+                  >
+                    {bulkLoading ? (
+                      <RefreshCcw size={13} className="animate-spin" />
+                    ) : (
+                      <Trash2 size={13} />
+                    )}
+                    Delete selected
+                    {selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : null}
+
           <div className="overflow-hidden rounded-2xl border border-border bg-white dark:border-slate-800 dark:bg-slate-900">
             <table className="ds-table [&_th]:bg-brand-25! [&_thead]:bg-brand-25! [&_th]:text-brand-700!">
               <thead>
                 <tr>
+                  <th className="w-10">
+                    <input
+                      type="checkbox"
+                      checked={allPageSelected}
+                      ref={(el) => {
+                        if (el) el.indeterminate = somePageSelected;
+                      }}
+                      onChange={toggleSelectAllPage}
+                      disabled={bulkLoading || !!rowLoadingId || pageIds.length === 0}
+                      className="h-4 w-4 rounded border-slate-300 text-brand-500 focus:ring-brand-500/30"
+                      aria-label="Select page"
+                    />
+                  </th>
                   <th>Broker</th>
                   <th className="hidden md:table-cell">Contact</th>
                   <th>Status</th>
@@ -1009,7 +1264,9 @@ export default function BrokersPage() {
                 </tr>
               </thead>
               <tbody>
-                {brokers.map((l) => (
+                {brokers.map((l) => {
+                  const isSelected = selectedIds.includes(l.id);
+                  return (
                   <tr
                     key={l.id}
                     onClick={() => {
@@ -1017,8 +1274,24 @@ export default function BrokersPage() {
                       setActiveBrokerId(l.id);
                       navigate(BROKER_DETAIL_PATH);
                     }}
-                    className={isDeletedView ? "" : "cursor-pointer"}
+                    className={`${isDeletedView ? "" : "cursor-pointer"} ${
+                      isSelected ? "bg-brand-500/[0.05]" : ""
+                    }`}
                   >
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        disabled={
+                          bulkLoading ||
+                          !!rowLoadingId ||
+                          (isDeletedView && l.daysUntilRestoreEnds === 0)
+                        }
+                        onChange={() => toggleSelect(l.id)}
+                        className="h-4 w-4 rounded border-slate-300 text-brand-500 focus:ring-brand-500/30"
+                        aria-label={`Select ${l.name}`}
+                      />
+                    </td>
                     <td>
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-brand-100 bg-brand-50 dark:border-brand-500/20 dark:bg-brand-500/10">
@@ -1110,6 +1383,7 @@ export default function BrokersPage() {
                             type="button"
                             disabled={
                               rowLoadingId === l.id ||
+                              bulkLoading ||
                               l.daysUntilRestoreEnds === 0
                             }
                             onClick={() => handleRestoreBroker(l)}
@@ -1131,7 +1405,7 @@ export default function BrokersPage() {
                             </span>
                             <button
                               type="button"
-                              disabled={rowLoadingId === l.id}
+                              disabled={rowLoadingId === l.id || bulkLoading}
                               onClick={() => handleDeleteBroker(l)}
                               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                               title="Delete broker"
@@ -1148,10 +1422,12 @@ export default function BrokersPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {/* ================= PAGINATION ================= */}
