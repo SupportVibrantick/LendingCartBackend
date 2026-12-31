@@ -16,6 +16,7 @@ async function resolvePublicBrokerOrgId(prisma, query = {}) {
       where: {
         type: "BROKER",
         status: "ACTIVE",
+        isDeleted: { not: true },
         email: { equals: normalizedEmail, mode: "insensitive" },
       },
       select: { id: true },
@@ -32,6 +33,7 @@ async function resolvePublicBrokerOrgId(prisma, query = {}) {
         id: rawBroker,
         type: "BROKER",
         status: "ACTIVE",
+        isDeleted: { not: true },
       },
       select: { id: true },
     });

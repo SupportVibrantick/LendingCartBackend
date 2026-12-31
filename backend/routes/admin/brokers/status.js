@@ -10,9 +10,9 @@ async function statusRoutes(fastify) {
     const prisma = fastify.prisma;
     const org = await tx.organization.findUnique({
       where: { id: orgId },
-      select: { id: true, type: true, name: true, status: true },
+      select: { id: true, type: true, name: true, status: true, isDeleted: true },
     });
-    if (!org || org.type !== "BROKER") return null;
+    if (!org || org.type !== "BROKER" || org.isDeleted === true) return null;
 
     const newStatus = toActive ? "ACTIVE" : "INACTIVE";
 

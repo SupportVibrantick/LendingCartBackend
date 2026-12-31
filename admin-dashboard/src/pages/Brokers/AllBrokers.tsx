@@ -13,6 +13,11 @@ import {
   normalizeLoWebsiteUrl,
 } from "../../lib/brokerLoanOfficerForm";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { confirmBrokerDelete } from "../../lib/confirmBrokerDelete";
+import {
+  deleteBrokerOrganization,
+  restoreBrokerOrganization,
+} from "../../lib/brokerDetailApi";
 
 Swal.mixin({
   customClass: {
@@ -34,6 +39,8 @@ import {
   X,
   UserRound,
   BriefcaseBusiness,
+  Trash2,
+  RotateCcw,
 } from "lucide-react";
 
 type Broker = {
@@ -61,6 +68,10 @@ type Broker = {
   createdAt?: string;
   updatedAt?: string;
   profileImage?: string | null;
+  isDeleted?: boolean;
+  deletedAt?: string | null;
+  daysUntilRestoreEnds?: number | null;
+  retentionDays?: number | null;
 };
 
 type Admin = {
@@ -137,6 +148,9 @@ export default function BrokersPage() {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [stats, setStats] = useState({ all: 0, active: 0 });
+  const [listView, setListView] = useState<"brokers" | "archived">("brokers");
+  const [deletedCount, setDeletedCount] = useState(0);
+  const [rowLoadingId, setRowLoadingId] = useState<string | null>(null);
 
   // Admins modal & editing state
   const [showAdminsFor, setShowAdminsFor] = useState<Broker | null>(null);
@@ -155,7 +169,7 @@ export default function BrokersPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedQuery, pageSize]);
+  }, [debouncedQuery, pageSize, listView]);
 
   function getAuthHeaders(): Record<string, string> {
     try {
@@ -182,6 +196,7 @@ export default function BrokersPage() {
           limit: String(pageSize),
         });
         if (debouncedQuery) params.set("search", debouncedQuery);
+        if (listView === "archived") params.set("archived", "true");
 
         const res = await fetch(
           `${API_BASE}/admin/brokers/read?${params.toString()}`,
@@ -205,6 +220,14 @@ export default function BrokersPage() {
           status: o.status ?? "UNKNOWN",
           createdAt: o.createdAt ?? null,
           profileImage: o.profileImage || null,
+          isDeleted: o.isDeleted === true,
+          deletedAt: o.deletedAt || null,
+          daysUntilRestoreEnds:
+            typeof o.daysUntilRestoreEnds === "number"
+              ? o.daysUntilRestoreEnds
+              : null,
+          retentionDays:
+            typeof o.retentionDays === "number" ? o.retentionDays : null,
         }));
 
         setBrokers(normalized);
@@ -213,8 +236,14 @@ export default function BrokersPage() {
           Math.max(1, Number(json?.meta?.totalPages) || 1),
         );
         setStats({
-          all: Number(json?.meta?.totals?.all) || Number(json?.meta?.total) || 0,
-          active: Number(json?.meta?.totals?.active) || 0,
+          all:
+            json?.meta?.totals?.all != null
+              ? Number(json.meta.totals.all)
+              : Number(json?.meta?.total) || 0,
+          active:
+            json?.meta?.totals?.active != null
+              ? Number(json.meta.totals.active)
+              : 0,
         });
       } catch (err: any) {
         if (err?.name === "AbortError") return;
@@ -223,14 +252,36 @@ export default function BrokersPage() {
         if (!signal?.aborted) setLoading(false);
       }
     },
-    [API_BASE, currentPage, debouncedQuery, pageSize],
+    [API_BASE, currentPage, debouncedQuery, pageSize, listView],
+  );
+
+  const fetchDeletedCount = useCallback(
+    async (signal?: AbortSignal) => {
+      try {
+        const res = await fetch(
+          `${API_BASE}/admin/brokers/read?page=1&limit=1&archived=true`,
+          {
+            method: "GET",
+            headers: getAuthHeaders(),
+            signal,
+          },
+        );
+        if (!res.ok) return;
+        const json = await res.json().catch(() => ({}));
+        setDeletedCount(Number(json?.meta?.total) || 0);
+      } catch (err: any) {
+        if (err?.name === "AbortError") return;
+      }
+    },
+    [API_BASE],
   );
 
   useEffect(() => {
     const controller = new AbortController();
     fetchBrokers(controller.signal);
+    fetchDeletedCount(controller.signal);
     return () => controller.abort();
-  }, [fetchBrokers]);
+  }, [fetchBrokers, fetchDeletedCount]);
 
   const openAdd = () => {
     setForm({
@@ -590,9 +641,75 @@ export default function BrokersPage() {
   const activeBrokers = stats.active;
   const inactiveBrokers = Math.max(totalBrokers - activeBrokers, 0);
 
+  const isDeletedView = listView === "archived";
   const isSearchEmpty =
     debouncedQuery !== "" && brokers.length === 0 && !loading;
   const isTotalEmpty = debouncedQuery === "" && total === 0 && !loading;
+
+  const handleDeleteBroker = async (broker: Broker) => {
+    const confirmed = await confirmBrokerDelete(
+      broker.name,
+      broker.retentionDays || 90,
+    );
+    if (!confirmed) return;
+
+    setRowLoadingId(broker.id);
+    try {
+      await deleteBrokerOrganization(broker.id);
+      await Promise.all([fetchBrokers(), fetchDeletedCount()]);
+      await Swal.fire({
+        icon: "success",
+        title: "Broker deleted",
+        text: "Broker information is kept for 90 days. Restore from Deleted if they come back.",
+        confirmButtonColor: "#4C78F5",
+      });
+    } catch (err: any) {
+      await Swal.fire({
+        icon: "error",
+        title: "Could not delete",
+        text: err?.message || "Could not delete broker. Try again.",
+        confirmButtonColor: "#4C78F5",
+      });
+    } finally {
+      setRowLoadingId(null);
+    }
+  };
+
+  const handleRestoreBroker = async (broker: Broker) => {
+    const result = await Swal.fire({
+      title: "Restore this broker?",
+      text: `${broker.name} will return to All Brokers and logins will be re-enabled.`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonColor: "#4C78F5",
+      cancelButtonColor: "#94a3b8",
+      confirmButtonText: "Restore broker",
+      cancelButtonText: "Cancel",
+      customClass: { popup: "swal-high-z" },
+    });
+    if (!result.isConfirmed) return;
+
+    setRowLoadingId(broker.id);
+    try {
+      await restoreBrokerOrganization(broker.id);
+      await Promise.all([fetchBrokers(), fetchDeletedCount()]);
+      await Swal.fire({
+        icon: "success",
+        title: "Broker restored",
+        text: "The broker is back on the active list.",
+        confirmButtonColor: "#4C78F5",
+      });
+    } catch (err: any) {
+      await Swal.fire({
+        icon: "error",
+        title: "Could not restore",
+        text: err?.message || "Could not restore broker. Try again.",
+        confirmButtonColor: "#4C78F5",
+      });
+    } finally {
+      setRowLoadingId(null);
+    }
+  };
 
   const InfoTip = ({ text }: { text: string }) => (
     <div className="relative group cursor-pointer">
@@ -714,6 +831,50 @@ export default function BrokersPage() {
           </div>
         </div>
 
+        <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-border bg-white p-2 dark:border-slate-800 dark:bg-slate-900">
+          <div className="scrollbar-hide flex gap-1 overflow-x-auto">
+            {(
+              [
+                { key: "brokers" as const, label: "All Brokers", count: stats.all },
+                {
+                  key: "archived" as const,
+                  label: "Deleted",
+                  count: deletedCount,
+                },
+              ] as const
+            ).map((tab) => {
+              const active = listView === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => {
+                    setListView(tab.key);
+                    setQuery("");
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition ${
+                    active
+                      ? "bg-brand-500 text-white"
+                      : "text-text-secondary hover:bg-surface hover:text-text-primary dark:text-slate-300 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  {tab.key === "archived" ? <Trash2 size={13} /> : null}
+                  {tab.label}
+                  <span
+                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-slate-100 text-text-secondary dark:bg-slate-800"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Search + rows per page */}
         <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-border bg-white p-3 dark:border-slate-800 dark:bg-slate-900 sm:flex-row sm:items-center sm:justify-between">
           <div className="group relative w-full sm:w-80">
@@ -783,20 +944,23 @@ export default function BrokersPage() {
               <Building2 size={26} />
             </div>
             <h3 className="text-lg font-semibold text-text-primary dark:text-white">
-              No brokers yet
+              {isDeletedView ? "No deleted brokers" : "No brokers yet"}
             </h3>
             <p className="mt-1.5 max-w-sm text-sm text-text-secondary">
-              Get started by adding the first broker organization to the
-              platform.
+              {isDeletedView
+                ? "Deleted brokers appear here for 90 days so they can be restored if they come back."
+                : "Get started by adding the first broker organization to the platform."}
             </p>
-            <button
-              type="button"
-              onClick={openAdd}
-              className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
-            >
-              <TiPlus className="h-3.5 w-3.5" />
-              Add Broker
-            </button>
+            {!isDeletedView ? (
+              <button
+                type="button"
+                onClick={openAdd}
+                className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-semibold text-white transition hover:bg-brand-600"
+              >
+                <TiPlus className="h-3.5 w-3.5" />
+                Add Broker
+              </button>
+            ) : null}
           </div>
         ) : isSearchEmpty ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-white px-6 py-16 text-center dark:border-slate-800 dark:bg-slate-900">
@@ -807,7 +971,7 @@ export default function BrokersPage() {
               No results found
             </h3>
             <p className="mt-1.5 max-w-md text-sm text-text-secondary">
-              We couldn’t find any broker matching{" "}
+              We couldn’t find any {isDeletedView ? "deleted " : ""}broker matching{" "}
               <span className="font-semibold text-text-primary">
                 “{query}”
               </span>
@@ -822,10 +986,12 @@ export default function BrokersPage() {
                 <X size={14} />
                 Clear search
               </button>
-              <button type="button" onClick={openAdd} className="ds-btn-primary">
-                <TiPlus className="h-3.5 w-3.5" />
-                Add Broker
-              </button>
+              {!isDeletedView ? (
+                <button type="button" onClick={openAdd} className="ds-btn-primary">
+                  <TiPlus className="h-3.5 w-3.5" />
+                  Add Broker
+                </button>
+              ) : null}
             </div>
           </div>
         ) : (
@@ -836,7 +1002,9 @@ export default function BrokersPage() {
                   <th>Broker</th>
                   <th className="hidden md:table-cell">Contact</th>
                   <th>Status</th>
-                  <th className="hidden lg:table-cell">Created</th>
+                  <th className="hidden lg:table-cell">
+                    {isDeletedView ? "Deleted" : "Created"}
+                  </th>
                   <th className="text-right">Actions</th>
                 </tr>
               </thead>
@@ -845,10 +1013,11 @@ export default function BrokersPage() {
                   <tr
                     key={l.id}
                     onClick={() => {
+                      if (isDeletedView) return;
                       setActiveBrokerId(l.id);
                       navigate(BROKER_DETAIL_PATH);
                     }}
-                    className="cursor-pointer"
+                    className={isDeletedView ? "" : "cursor-pointer"}
                   >
                     <td>
                       <div className="flex items-center gap-3">
@@ -915,15 +1084,67 @@ export default function BrokersPage() {
                     </td>
                     <td className="hidden lg:table-cell">
                       <span className="text-sm text-text-secondary">
-                        {formatCardDate(l.createdAt)}
+                        {formatCardDate(isDeletedView ? l.deletedAt : l.createdAt)}
                       </span>
+                      {isDeletedView &&
+                      typeof l.daysUntilRestoreEnds === "number" ? (
+                        <p
+                          className={`mt-0.5 text-[11px] font-medium ${
+                            l.daysUntilRestoreEnds <= 7
+                              ? "text-amber-600"
+                              : "text-text-secondary"
+                          }`}
+                        >
+                          {l.daysUntilRestoreEnds <= 0
+                            ? "Restore window ended"
+                            : `${l.daysUntilRestoreEnds} day${
+                                l.daysUntilRestoreEnds === 1 ? "" : "s"
+                              } left to restore`}
+                        </p>
+                      ) : null}
                     </td>
-                    <td>
-                      <div className="flex items-center justify-end">
-                        <span className="inline-flex items-center gap-1 rounded-lg border border-brand-500/20 bg-brand-500/5 px-2.5 py-1.5 text-xs font-semibold text-brand-500 transition hover:bg-brand-500/10">
-                          View details
-                          <ChevronRight size={13} />
-                        </span>
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <div className="flex items-center justify-end gap-1.5">
+                        {isDeletedView ? (
+                          <button
+                            type="button"
+                            disabled={
+                              rowLoadingId === l.id ||
+                              l.daysUntilRestoreEnds === 0
+                            }
+                            onClick={() => handleRestoreBroker(l)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-brand-500/20 bg-brand-500/5 px-2.5 py-1.5 text-xs font-semibold text-brand-500 transition hover:bg-brand-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+                            title="Restore broker"
+                          >
+                            {rowLoadingId === l.id ? (
+                              <RefreshCcw size={13} className="animate-spin" />
+                            ) : (
+                              <RotateCcw size={13} />
+                            )}
+                            Restore
+                          </button>
+                        ) : (
+                          <>
+                            <span className="inline-flex items-center gap-1 rounded-lg border border-brand-500/20 bg-brand-500/5 px-2.5 py-1.5 text-xs font-semibold text-brand-500 transition hover:bg-brand-500/10">
+                              View details
+                              <ChevronRight size={13} />
+                            </span>
+                            <button
+                              type="button"
+                              disabled={rowLoadingId === l.id}
+                              onClick={() => handleDeleteBroker(l)}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-slate-400 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                              title="Delete broker"
+                              aria-label={`Delete ${l.name}`}
+                            >
+                              {rowLoadingId === l.id ? (
+                                <RefreshCcw size={14} className="animate-spin" />
+                              ) : (
+                                <Trash2 size={14} />
+                              )}
+                            </button>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -944,7 +1165,7 @@ export default function BrokersPage() {
               </span>{" "}
               of{" "}
               <span className="font-semibold text-text-primary">{total}</span>{" "}
-              broker{total === 1 ? "" : "s"}
+              {isDeletedView ? "deleted " : ""}broker{total === 1 ? "" : "s"}
             </p>
 
             {totalPages > 1 ? (

@@ -194,6 +194,7 @@ async function submitApplication(fastify) {
         where: {
           id: bodyBrokerOrgId,
           type: "BROKER",
+          isDeleted: { not: true },
         },
         select: { id: true },
       });

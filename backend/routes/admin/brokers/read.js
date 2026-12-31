@@ -1,6 +1,10 @@
 
 
 const { adminLogs } = require("../../../services/logger/contextLogger.js");
+const {
+  getRestoreUntil,
+  getDeletedBrokerRetentionDays,
+} = require("../../../services/brokers/deletedBrokerRetention");
 
 function formatBrokerAdmin(user) {
   const roles = user.roles.map((entry) => entry.role.name);
@@ -102,6 +106,12 @@ async function readBrokerRoutes(fastify) {
             email: { type: "string" },
             phone: { type: "string" },
             status: { type: "string" },
+            archived: {
+              type: "boolean",
+              default: false,
+              description:
+                "If true, list soft-deleted (archived) brokers only.",
+            },
             sortBy: {
               type: "string",
               enum: ["createdAt", "updatedAt", "name", "email"],
@@ -120,7 +130,17 @@ async function readBrokerRoutes(fastify) {
         const limit = Math.min(Math.max(parseInt(q.limit || "20", 10), 1), 100);
         const skip = (page - 1) * limit;
 
-        const where = { type: "BROKER" };
+        const archived =
+          q.archived === true ||
+          q.archived === "true" ||
+          q.archived === "1";
+
+        const where = {
+          type: "BROKER",
+          ...(archived
+            ? { isDeleted: true }
+            : { isDeleted: { not: true } }),
+        };
         const and = [];
 
         const searchTerm = String(q.search || "").trim();
@@ -187,7 +207,9 @@ async function readBrokerRoutes(fastify) {
             where,
             skip,
             take: limit,
-            orderBy: { [sortBy]: sortOrder },
+            orderBy: archived
+              ? { deletedAt: "desc" }
+              : { [sortBy]: sortOrder },
             select: {
               id: true,
               name: true,
@@ -196,6 +218,8 @@ async function readBrokerRoutes(fastify) {
               status: true,
               createdAt: true,
               updatedAt: true,
+              deletedAt: true,
+              isDeleted: true,
               _count: {
                 select: {
                   users: true,
@@ -205,24 +229,42 @@ async function readBrokerRoutes(fastify) {
               },
             },
           }),
-          prisma.organization.count({ where: { type: "BROKER" } }),
           prisma.organization.count({
-            where: { type: "BROKER", status: "ACTIVE" },
+            where: { type: "BROKER", isDeleted: { not: true } },
+          }),
+          prisma.organization.count({
+            where: {
+              type: "BROKER",
+              status: "ACTIVE",
+              isDeleted: { not: true },
+            },
           }),
         ]);
 
+        const retentionDays = getDeletedBrokerRetentionDays();
+        const now = new Date();
+
         // ---- Transform backend naming → frontend naming ----
-        const cleaned = brokers.map((b) => ({
-          id: b.id,
-          name: b.name,
-          organizationName: b.name,
-          email: b.email,
-          phone: b.phone,
-          status: b.status,
-          createdAt: b.createdAt,
-          updatedAt: b.updatedAt,
-          adminCount: b._count.users,
-        }));
+        const cleaned = brokers.map((b) => {
+          const restoreInfo =
+            archived && b.deletedAt ? getRestoreUntil(b.deletedAt, now) : null;
+          return {
+            id: b.id,
+            name: b.name,
+            organizationName: b.name,
+            email: b.email,
+            phone: b.phone,
+            status: b.status,
+            createdAt: b.createdAt,
+            updatedAt: b.updatedAt,
+            isDeleted: b.isDeleted === true,
+            deletedAt: b.deletedAt || null,
+            restoreUntil: restoreInfo?.restoreUntil?.toISOString?.() || null,
+            daysUntilRestoreEnds: restoreInfo?.daysUntilRestoreEnds ?? null,
+            retentionDays: archived ? retentionDays : null,
+            adminCount: b._count.users,
+          };
+        });
 
         const totalPages = Math.max(1, Math.ceil(total / limit) || 1);
 
@@ -239,6 +281,8 @@ async function readBrokerRoutes(fastify) {
               all: totalBrokers,
               active: activeBrokers,
             },
+            archived,
+            retentionDays: archived ? retentionDays : undefined,
           },
         });
       } catch (error) {
@@ -406,7 +450,7 @@ async function readBrokerRoutes(fastify) {
           },
         });
 
-        if (!broker) {
+        if (!broker || broker.type !== "BROKER" || broker.isDeleted === true) {
           return reply.status(404).send({
             success: false,
             message: "Broker organization not found",

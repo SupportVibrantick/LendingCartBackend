@@ -204,7 +204,7 @@ async function updateBrokerRoutes(fastify, options) {
 
         // Basic existence check for organization
         const existingOrg = await prisma.organization.findUnique({ where: { id: orgId } });
-        if (!existingOrg) return reply.status(404).send({ success: false, message: "Broker not found" });
+        if (!existingOrg || existingOrg.isDeleted === true) return reply.status(404).send({ success: false, message: "Broker not found" });
         if (existingOrg.type !== "BROKER")
           return reply.status(400).send({ success: false, message: "Organization is not a broker" });
 
