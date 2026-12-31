@@ -110,6 +110,38 @@ async function restoreBrokerOrg(prisma, brokerOrgId, actor = {}) {
   return { id: broker.id, name: broker.name };
 }
 
+/**
+ * Restore many soft-deleted brokers. Continues on per-id failures.
+ *
+ * @param {import("@prisma/client").PrismaClient} prisma
+ * @param {string[]} ids
+ * @param {{ userId?: string|null, orgId?: string|null }} [actor]
+ */
+async function restoreBrokersBulk(prisma, ids, actor = {}) {
+  const uniqueIds = [...new Set((ids || []).map(String).filter(Boolean))];
+  const restored = [];
+  const failed = [];
+
+  for (const id of uniqueIds) {
+    try {
+      const row = await restoreBrokerOrg(prisma, id, actor);
+      restored.push(row);
+    } catch (error) {
+      failed.push({
+        id,
+        message: error?.message || "Could not restore broker.",
+      });
+    }
+  }
+
+  return {
+    requested: uniqueIds.length,
+    restored,
+    failed,
+  };
+}
+
 module.exports = {
   restoreBrokerOrg,
+  restoreBrokersBulk,
 };
