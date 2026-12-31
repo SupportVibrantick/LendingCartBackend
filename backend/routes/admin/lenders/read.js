@@ -11,6 +11,38 @@ const {
   syncLenderProfilesFromProducts,
 } = require("../../../utils/lender/syncLenderProfileFromProducts");
 
+const PROFILE_STATUS_FILTERS = new Set(["DRAFT", "INCOMPLETE", "COMPLETED"]);
+
+const LENDER_LIST_SELECT = {
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  status: true,
+  createdAt: true,
+  deletedAt: true,
+  isDeleted: true,
+  brokerLenderAccessAsLender: {
+    where: { isActive: true },
+    select: {
+      brokerOrgId: true,
+      broker: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+    take: 1,
+  },
+  lenderProfile: {
+    select: {
+      profileStatus: true,
+    },
+  },
+};
+
 /**
  * @param {import("fastify").FastifyInstance} fastify
  */
@@ -36,6 +68,12 @@ async function listLendersRoutes(fastify) {
               description:
                 "If true, list soft-deleted (archived) lenders only.",
             },
+            profileStatus: {
+              type: "string",
+              enum: ["DRAFT", "INCOMPLETE", "COMPLETED"],
+              description:
+                "Filter lenders by profile status after product sync.",
+            },
           },
         },
       },
@@ -54,6 +92,19 @@ async function listLendersRoutes(fastify) {
           request.query.archived === true ||
           request.query.archived === "true" ||
           request.query.archived === "1";
+        const profileStatus = String(request.query.profileStatus || "")
+          .trim()
+          .toUpperCase();
+        const profileStatusFilter = PROFILE_STATUS_FILTERS.has(profileStatus)
+          ? profileStatus
+          : null;
+
+        if (profileStatus && !profileStatusFilter) {
+          return reply.status(400).send({
+            success: false,
+            message: "profileStatus must be DRAFT, INCOMPLETE, or COMPLETED.",
+          });
+        }
 
         // -----------------------------
         // UUID DETECTION
@@ -91,51 +142,56 @@ async function listLendersRoutes(fastify) {
         // FETCH DATA
         // -----------------------------
 
-        const [total, lenders] = await Promise.all([
-          prisma.organization.count({ where }),
+        const orderBy = archived
+          ? { deletedAt: "desc" }
+          : { createdAt: "desc" };
 
-          prisma.organization.findMany({
+        let total = 0;
+        let lenders = [];
+        let syncedProfiles = new Map();
+
+        if (profileStatusFilter) {
+          const candidates = await prisma.organization.findMany({
             where,
-            orderBy: archived
-              ? { deletedAt: "desc" }
-              : { createdAt: "desc" },
-            skip,
-            take: limit,
+            orderBy,
+            select: { id: true },
+          });
 
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              phone: true,
-              status: true,
-              createdAt: true,
-              deletedAt: true,
-              isDeleted: true,
+          syncedProfiles = await syncLenderProfilesFromProducts(
+            prisma,
+            candidates.map((org) => org.id),
+          );
 
-              // BROKER ACCESS
-              brokerLenderAccessAsLender: {
-                where: { isActive: true },
-                select: {
-                  brokerOrgId: true,
-                  broker: {
-                    select: {
-                      id: true,
-                      name: true,
-                      email: true,
-                    },
-                  },
-                },
-                take: 1,
-              },
+          const filteredIds = candidates
+            .filter((org) => {
+              const status =
+                syncedProfiles.get(org.id)?.profileStatus || "DRAFT";
+              return status === profileStatusFilter;
+            })
+            .map((org) => org.id);
 
-              lenderProfile: {
-                select: {
-                  profileStatus: true,
-                },
-              },
-            },
-          }),
-        ]);
+          total = filteredIds.length;
+          const pageIds = filteredIds.slice(skip, skip + limit);
+          const pageRows = pageIds.length
+            ? await prisma.organization.findMany({
+                where: { id: { in: pageIds } },
+                select: LENDER_LIST_SELECT,
+              })
+            : [];
+          const pageMap = new Map(pageRows.map((org) => [org.id, org]));
+          lenders = pageIds.map((id) => pageMap.get(id)).filter(Boolean);
+        } else {
+          [total, lenders] = await Promise.all([
+            prisma.organization.count({ where }),
+            prisma.organization.findMany({
+              where,
+              orderBy,
+              skip,
+              take: limit,
+              select: LENDER_LIST_SELECT,
+            }),
+          ]);
+        }
 
         // Bulk fetch admin users to avoid N+1 query
         const lenderOrgIds = lenders.map((org) => org.id);
@@ -169,10 +225,12 @@ async function listLendersRoutes(fastify) {
         const retentionDays = getDeletedLenderRetentionDays();
         const now = new Date();
 
-        const syncedProfiles = await syncLenderProfilesFromProducts(
-          prisma,
-          lenders.map((org) => org.id),
-        );
+        if (!profileStatusFilter) {
+          syncedProfiles = await syncLenderProfilesFromProducts(
+            prisma,
+            lenders.map((org) => org.id),
+          );
+        }
 
         const results = lenders.map((org) => {
             const adminUser = adminMap[org.id] || null;
