@@ -100,7 +100,8 @@ async function brokerLoginRoutes(fastify) {
         if (
           !user.organization ||
           user.organization.type !== "BROKER" ||
-          user.organization.status !== "ACTIVE"
+          user.organization.status !== "ACTIVE" ||
+          user.organization.isDeleted === true
         ) {
           await logAuthEvent({
             prisma,
