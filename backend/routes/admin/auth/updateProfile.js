@@ -30,6 +30,7 @@ module.exports = async function adminUpdateProfileRoute(fastify) {
           where: { id: userId },
           select: {
             id: true,
+            email: true,
             firstName: true,
             lastName: true,
             phone: true,
@@ -44,6 +45,7 @@ module.exports = async function adminUpdateProfileRoute(fastify) {
         const parts = req.parts();
         let firstName;
         let lastName;
+        let email;
         let phone;
         let profileImage;
         let removeProfileImage = false;
@@ -53,6 +55,7 @@ module.exports = async function adminUpdateProfileRoute(fastify) {
           if (part.type === "field") {
             if (part.fieldname === "firstName") firstName = part.value;
             if (part.fieldname === "lastName") lastName = part.value;
+            if (part.fieldname === "email") email = part.value;
             if (part.fieldname === "phone") phone = part.value;
             if (part.fieldname === "removeProfileImage") {
               const raw = String(part.value ?? "").trim().toLowerCase();
@@ -108,10 +111,59 @@ module.exports = async function adminUpdateProfileRoute(fastify) {
         if (
           firstName === undefined &&
           lastName === undefined &&
+          email === undefined &&
           phone === undefined &&
           !hasProfileImageUpdate
         ) {
           return reply.code(400).send({ ok: false, message: "Nothing to update" });
+        }
+
+        let nextEmail;
+        if (email !== undefined) {
+          nextEmail = String(email || "").trim().toLowerCase();
+          if (!nextEmail) {
+            return reply.code(400).send({
+              ok: false,
+              message: "Login email is required",
+            });
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) {
+            return reply.code(400).send({
+              ok: false,
+              message: "Enter a valid login email address",
+            });
+          }
+          if (nextEmail !== String(existingUser.email || "").trim().toLowerCase()) {
+            const emailTaken = await prisma.userAccount.findFirst({
+              where: {
+                email: { equals: nextEmail, mode: "insensitive" },
+                id: { not: userId },
+              },
+              select: { id: true },
+            });
+            if (emailTaken) {
+              return reply.code(409).send({
+                ok: false,
+                message: "This login email is already in use",
+              });
+            }
+          }
+        }
+
+        let nextPhone;
+        if (phone !== undefined) {
+          const digits = String(phone || "")
+            .replace(/\D/g, "")
+            .replace(/^1(?=\d{10})/, "");
+          if (digits && digits.length !== 10) {
+            return reply.code(400).send({
+              ok: false,
+              message: "Enter a complete US phone (222-222-2222)",
+            });
+          }
+          nextPhone = digits
+            ? `${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}`
+            : null;
         }
 
         const user = await prisma.userAccount.update({
@@ -119,7 +171,8 @@ module.exports = async function adminUpdateProfileRoute(fastify) {
           data: {
             ...(firstName !== undefined && { firstName: firstName || null }),
             ...(lastName !== undefined && { lastName: lastName || null }),
-            ...(phone !== undefined && { phone: phone || null }),
+            ...(nextEmail !== undefined && { email: nextEmail }),
+            ...(phone !== undefined && { phone: nextPhone }),
             ...(hasProfileImageUpdate && { profileImage }),
           },
           select: {

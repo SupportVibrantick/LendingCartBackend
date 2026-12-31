@@ -61,9 +61,13 @@ module.exports = async function adminLoginRoute(fastify, opts) {
         }
 
         const { email, password } = validationResult.data;
+        const normalizedEmail = String(email || "").trim().toLowerCase();
 
-        const user = await prisma.userAccount.findUnique({
-          where: { email },
+        const user = await prisma.userAccount.findFirst({
+          where: {
+            email: { equals: normalizedEmail, mode: "insensitive" },
+            isDeleted: { not: true },
+          },
           include: {
             roles: { include: { role: true } },
             organization: true,

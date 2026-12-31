@@ -123,6 +123,12 @@ async function listLendersRoutes(fastify) {
                 },
                 take: 1,
               },
+
+              lenderProfile: {
+                select: {
+                  profileStatus: true,
+                },
+              },
             },
           }),
         ]);
@@ -188,6 +194,7 @@ async function listLendersRoutes(fastify) {
 
               brokerOrgId: brokerAccess?.brokerOrgId || null,
               brokerName: brokerAccess?.broker?.name || null,
+              profileStatus: org.lenderProfile?.profileStatus || "DRAFT",
 
               createdAt: org.createdAt,
             };
