@@ -46,6 +46,7 @@ async function loginRoute(fastify, options) {
           },
 
           include: {
+            organization: true,
             roles: {
               include: {
                 role: true,
@@ -116,6 +117,49 @@ async function loginRoute(fastify, options) {
           return reply.code(401).send({
             success: false,
             message: "Invalid credentials",
+          });
+        }
+
+        if (user.status !== "ACTIVE") {
+          await logAuthEvent({
+            prisma,
+            req: request,
+            dashboard: "BROKER",
+            action: "LOGIN_FAILED",
+            status: "FAILED",
+            actorUserId: user.id,
+            actorOrgId: user.organizationId,
+            email,
+            roles: ["SUB_BROKER"],
+            reason: "inactive_user",
+          });
+          return reply.code(403).send({
+            success: false,
+            message: "Account is inactive",
+          });
+        }
+
+        if (
+          !user.organization ||
+          user.organization.type !== "BROKER" ||
+          user.organization.status !== "ACTIVE" ||
+          user.organization.isDeleted === true
+        ) {
+          await logAuthEvent({
+            prisma,
+            req: request,
+            dashboard: "BROKER",
+            action: "LOGIN_FAILED",
+            status: "FAILED",
+            actorUserId: user.id,
+            actorOrgId: user.organizationId,
+            email,
+            roles: ["SUB_BROKER"],
+            reason: "invalid_broker_org",
+          });
+          return reply.code(403).send({
+            success: false,
+            message: "Invalid broker organization",
           });
         }
 

@@ -105,6 +105,7 @@ import {
   updateBrokerSubBrokerStatus,
   updateBrokerOrganization,
   changeBrokerOrganizationStatus,
+  deleteBrokerOrganization,
   type BrokerApplicationRow,
   type BrokerClientRow,
   type BrokerContact,
@@ -114,6 +115,7 @@ import {
   type BrokerLenderAccessRow,
   type BrokerTeamMember,
 } from "../../lib/brokerDetailApi";
+import { confirmBrokerDelete } from "../../lib/confirmBrokerDelete";
 import {
   buildImpersonatePortalUrl,
   navigatePortalTab,
@@ -1798,6 +1800,26 @@ export default function BrokerDetailPage() {
       await loadCore();
     } catch (err: any) {
       toast.error(err.message || "Failed to update broker");
+    }
+  };
+
+  const handleDeleteBroker = async () => {
+    if (!brokerId || !broker) return;
+    const confirmed = await confirmBrokerDelete(
+      resolveBrokerOrganizationName(broker),
+      90,
+    );
+    if (!confirmed) return;
+
+    try {
+      setStatusUpdating(true);
+      await deleteBrokerOrganization(brokerId);
+      toast.success("Broker deleted. Data is kept for 90 days.");
+      navigate("/all-brokers-database");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete broker");
+    } finally {
+      setStatusUpdating(false);
     }
   };
 
@@ -4015,6 +4037,15 @@ export default function BrokerDetailPage() {
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 text-[13px] font-semibold text-white transition hover:bg-brand-600 disabled:opacity-60"
               >
                 {statusUpdating ? "Updating..." : "Change status"}
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteBroker}
+                disabled={statusUpdating}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 text-[13px] font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60 dark:border-red-500/30 dark:bg-slate-900"
+              >
+                <Trash2 size={14} />
+                Delete
               </button>
             </div>
           </div>

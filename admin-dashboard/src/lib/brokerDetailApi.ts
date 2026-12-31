@@ -301,6 +301,26 @@ export async function updateBrokerOrganization(orgId: string, payload: BrokerUpd
   );
 }
 
+export async function deleteBrokerOrganization(orgId: string) {
+  return adminFetch<{
+    success: boolean;
+    message?: string;
+    data?: { id: string; name: string; retentionDays: number };
+  }>(`/admin/brokers/delete/${orgId}`, {
+    method: "DELETE",
+  });
+}
+
+export async function restoreBrokerOrganization(orgId: string) {
+  return adminFetch<{ success: boolean; message?: string }>(
+    `/admin/brokers/restore/${orgId}`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    },
+  );
+}
+
 export async function changeBrokerOrganizationStatus(
   orgId: string,
   next: "ACTIVE" | "INACTIVE" | "SUSPENDED",
