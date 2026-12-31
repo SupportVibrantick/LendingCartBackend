@@ -4,7 +4,7 @@ const {
   resolveLenderProfileStatus,
 } = require("../utils/lender/syncLenderProfileFromProducts");
 
-test("configured program fields move a draft profile to incomplete until submit", () => {
+test("configured program fields mark a draft profile complete", () => {
   assert.equal(
     resolveLenderProfileStatus({
       loanTypes: ["FIX_AND_FLIP_LOAN_1_TO_4_UNITS"],
@@ -13,7 +13,7 @@ test("configured program fields move a draft profile to incomplete until submit"
       statesSupported: "CA, TX",
       existingStatus: "DRAFT",
     }),
-    "INCOMPLETE",
+    "COMPLETED",
   );
 });
 
@@ -43,16 +43,28 @@ test("completed profile stays completed when criteria remain filled", () => {
   );
 });
 
-test("submit on last step marks a complete criteria profile completed", () => {
+test("filled criteria mark an incomplete profile complete", () => {
   assert.equal(
     resolveLenderProfileStatus({
-      loanTypes: ["FIX_AND_FLIP_LOAN_1_TO_4_UNITS"],
+      loanTypes: ["BRIDGE_LOAN_1_TO_4_UNITS"],
       minFunding: 100000,
       maxFunding: 5000000,
-      statesSupported: "CA",
+      statesSupported: "AL, AZ, CA",
       existingStatus: "INCOMPLETE",
-      markProfileComplete: true,
     }),
     "COMPLETED",
+  );
+});
+
+test("program without states stays incomplete", () => {
+  assert.equal(
+    resolveLenderProfileStatus({
+      loanTypes: ["BRIDGE_LOAN_1_TO_4_UNITS"],
+      minFunding: 100000,
+      maxFunding: 5000000,
+      statesSupported: "",
+      existingStatus: "INCOMPLETE",
+    }),
+    "INCOMPLETE",
   );
 });

@@ -75,11 +75,5 @@ export function getProfileCompletionGaps(
     gaps.push("States served");
   }
 
-  if (gaps.length === 0 && profile.profileStatus !== "COMPLETED") {
-    gaps.push(
-      "Finish all steps in Edit Full Profile and submit on the last step",
-    );
-  }
-
   return gaps;
 }
