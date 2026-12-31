@@ -14,6 +14,9 @@ const {
 const {
   updateLenderProductSchema,
 } = require("../../../schemas/admin/lenderProducts/update.schema");
+const {
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
 
 async function updateLenderProductRoutes(fastify) {
   fastify.patch("/", async (request, reply) => {
@@ -183,6 +186,8 @@ async function updateLenderProductRoutes(fastify) {
           ),
         }),
       );
+
+      await syncLenderProfileFromProducts(prisma, lenderOrgId);
 
       return reply.send({
         success: true,

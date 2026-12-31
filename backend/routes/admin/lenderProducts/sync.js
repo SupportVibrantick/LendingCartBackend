@@ -2,6 +2,9 @@
 
 const { Prisma } = require("@prisma/client");
 const { adminLogs } = require("../../../services/logger/contextLogger");
+const {
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
 
 async function syncLenderProductsRoutes(fastify) {
   fastify.patch(
@@ -185,6 +188,7 @@ async function syncLenderProductsRoutes(fastify) {
         // Execute transaction
         // -----------------------------
         await prisma.$transaction(operations);
+        await syncLenderProfileFromProducts(prisma, lenderOrgId);
 
         // -----------------------------
         // Return updated list

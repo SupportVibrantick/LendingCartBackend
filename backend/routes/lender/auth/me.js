@@ -2,6 +2,9 @@
 const {
   mapExtendedFields,
 } = require("../../../services/lender/lenderProfileExtendedFields");
+const {
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
 
 function toNumberOrNull(value) {
   if (value === null || value === undefined || value === "") {
@@ -27,6 +30,7 @@ function formatProfileProductSummary(product) {
       maxLoanAmount && maxLoanAmount > 0 ? maxLoanAmount : null,
     minCreditScore: product.minCreditScore ?? null,
     minDscr,
+    statesSupported: product.statesSupported || null,
     interestRateRange:
       typeof product.interestRateRange === "string"
         ? product.interestRateRange.replace(/%/g, "")
@@ -117,6 +121,7 @@ async function lenderMeRoutes(fastify) {
                 minCreditScore: true,
                 minDscr: true,
                 interestRateRange: true,
+                statesSupported: true,
                 loanProductCode: true,
                 loanProduct: {
                   select: {
@@ -155,7 +160,12 @@ async function lenderMeRoutes(fastify) {
           });
         }
 
-        const lenderProfile = user.organization?.lenderProfile || null;
+        const syncedProfile = await syncLenderProfileFromProducts(
+          prisma,
+          organizationId,
+        );
+        const lenderProfile =
+          syncedProfile || user.organization?.lenderProfile || null;
         const extendedProfileFields = mapExtendedFields(lenderProfile || {});
 
         return reply.send({

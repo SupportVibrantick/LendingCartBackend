@@ -1,3 +1,7 @@
+const {
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
+
 async function toggleLenderLoanProductStatusRoutes(fastify) {
   fastify.patch(
     "/:id",
@@ -80,6 +84,8 @@ async function toggleLenderLoanProductStatusRoutes(fastify) {
             loanProductCode: true,
           },
         });
+
+        await syncLenderProfileFromProducts(prisma, lenderOrgId);
 
         return reply.send({
           success: true,

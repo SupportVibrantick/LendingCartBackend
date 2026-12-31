@@ -14,6 +14,10 @@ const { hasLenderPermission, LENDER_PERMISSION } = require("../../../utils/lende
 const {
   syncLenderCompanyAndBrandName,
 } = require("../../../services/lender/syncLenderDisplayName");
+const {
+  resolveLenderProfileStatus,
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
 
 async function readFieldValue(part) {
   if (part.value === undefined || part.value === null) {
@@ -51,26 +55,14 @@ function resolveProfileStatus(
   profile,
   { markProfileComplete = false, existingStatus = null } = {},
 ) {
-  const meetsCriteria =
-    Array.isArray(profile.loanTypes) &&
-    profile.loanTypes.length > 0 &&
-    profile.minFunding &&
-    profile.maxFunding &&
-    profile.statesSupported;
-
-  if (!meetsCriteria) {
-    return "INCOMPLETE";
-  }
-
-  if (markProfileComplete) {
-    return "COMPLETED";
-  }
-
-  if (existingStatus === "COMPLETED") {
-    return "COMPLETED";
-  }
-
-  return "INCOMPLETE";
+  return resolveLenderProfileStatus({
+    loanTypes: profile.loanTypes,
+    minFunding: profile.minFunding,
+    maxFunding: profile.maxFunding,
+    statesSupported: profile.statesSupported,
+    existingStatus,
+    markProfileComplete,
+  });
 }
 
 /**
@@ -504,6 +496,11 @@ async function lenderUpdateProfileRoutes(fastify) {
             lenderProfile,
           );
         }
+
+        lenderProfile =
+          (await syncLenderProfileFromProducts(prisma, organizationId, {
+            markProfileComplete,
+          })) || lenderProfile;
 
         const extendedFields = await readExtendedLenderProfileFields(
           organizationId,

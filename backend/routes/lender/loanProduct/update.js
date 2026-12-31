@@ -10,6 +10,9 @@ const {
   formatLenderProductListItem,
 } = require("../../../utils/lender/formatLenderProductListItem");
 const { stripNullValues } = require("../../../utils/common/stripNullValues");
+const {
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
 
 /**
  * @param {import("fastify").FastifyInstance} fastify
@@ -137,6 +140,7 @@ async function updateLenderLoanProductRoutes(fastify) {
         });
 
         const formatted = formatLenderProductListItem(updated);
+        await syncLenderProfileFromProducts(prisma, lenderOrgId);
 
         return reply.send({
           success: true,
