@@ -6,6 +6,31 @@ const {
   findLenderAdminUser,
   normalizeEmail,
 } = require("../../../utils/lender/findLenderAdminUser.js");
+const {
+  writeExtendedLenderProfileFields,
+} = require("../../../services/lender/lenderProfileExtendedFields");
+const {
+  syncLenderProfileFromProducts,
+} = require("../../../utils/lender/syncLenderProfileFromProducts");
+
+const US_STATE_CODES = new Set([
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
+  "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
+  "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ",
+  "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC",
+  "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+  "DC",
+]);
+
+function optionalText(value) {
+  if (value === undefined) return undefined;
+  const trimmed = String(value ?? "").trim();
+  return trimmed || null;
+}
+
+function isValidUSZip(value) {
+  return /^\d{5}(-\d{4})?$/.test(String(value || "").trim());
+}
 
 function normalizePhoneDigits(value) {
   const digits = String(value || "").replace(/\D/g, "");
@@ -75,6 +100,22 @@ async function updateLenderRoutes(fastify) {
             adminPassword: { type: "string" },
 
             brokerOrgId: { type: "string", format: "uuid", nullable: true },
+
+            lenderType: { type: "string", nullable: true },
+            website: { type: "string", nullable: true },
+            nmls: { type: "string", nullable: true },
+            address: { type: "string", nullable: true },
+            city: { type: "string", nullable: true },
+            state: { type: "string", nullable: true },
+            zip: { type: "string", nullable: true },
+            summary: { type: "string", nullable: true },
+            fundingSpeedDays: {
+              anyOf: [
+                { type: "integer", minimum: 1, maximum: 365 },
+                { type: "null" },
+                { type: "string" },
+              ],
+            },
           },
         },
       },
@@ -245,6 +286,44 @@ async function updateLenderRoutes(fastify) {
           }
         }
 
+        const state = optionalText(body.state);
+        if (state && !US_STATE_CODES.has(state.toUpperCase())) {
+          return reply.status(400).send({
+            success: false,
+            message: "Select a valid US state.",
+            field: "state",
+          });
+        }
+
+        const zip = optionalText(body.zip);
+        if (zip && !isValidUSZip(zip)) {
+          return reply.status(400).send({
+            success: false,
+            message: "Enter a valid US ZIP (12345 or 12345-6789).",
+            field: "zip",
+          });
+        }
+
+        let fundingSpeedDays;
+        if (body.fundingSpeedDays !== undefined) {
+          if (
+            body.fundingSpeedDays === null ||
+            body.fundingSpeedDays === ""
+          ) {
+            fundingSpeedDays = null;
+          } else {
+            const parsed = Number(body.fundingSpeedDays);
+            if (!Number.isInteger(parsed) || parsed < 1 || parsed > 365) {
+              return reply.status(400).send({
+                success: false,
+                message: "Funding speed must be between 1 and 365 days.",
+                field: "fundingSpeedDays",
+              });
+            }
+            fundingSpeedDays = parsed;
+          }
+        }
+
         // ===============================
         // TRANSACTION
         // ===============================
@@ -346,6 +425,37 @@ async function updateLenderRoutes(fastify) {
             brokerAccessUpdated,
           };
         });
+
+        const profileData = {};
+        if (body.summary !== undefined) {
+          profileData.summary = optionalText(body.summary);
+        }
+        if (fundingSpeedDays !== undefined) {
+          profileData.fundingSpeedDays = fundingSpeedDays;
+        }
+
+        if (Object.keys(profileData).length > 0) {
+          await prisma.lenderProfile.upsert({
+            where: { lenderOrgId },
+            create: {
+              lenderOrgId,
+              ...profileData,
+            },
+            update: profileData,
+          });
+        }
+
+        await writeExtendedLenderProfileFields(lenderOrgId, {
+          lenderType: optionalText(body.lenderType),
+          website: optionalText(body.website),
+          nmls: optionalText(body.nmls),
+          address: optionalText(body.address),
+          city: optionalText(body.city),
+          state: state ? state.toUpperCase() : state,
+          zip,
+        });
+
+        await syncLenderProfileFromProducts(prisma, lenderOrgId);
 
         adminLogs.info("Lender updated successfully", {
           lenderOrgId,

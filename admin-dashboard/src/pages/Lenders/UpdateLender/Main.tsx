@@ -27,6 +27,7 @@ import {
   mapToCanonicalCatalogId,
   resolveLenderOfferedProductCode,
 } from "../../../lib/canonicalLoanProducts";
+import { US_STATES } from "../../../lib/loanOfficer/loanOfficerShared";
 
 type FormType = {
   lenderId: string;
@@ -37,6 +38,15 @@ type FormType = {
   firstName: string;
   lastName: string;
   adminEmail: string;
+  lenderType: string;
+  website: string;
+  nmls: string;
+  address: string;
+  city: string;
+  state: string;
+  zip: string;
+  fundingSpeedDays: string;
+  summary: string;
   brokerId: string;
   propertyTypes: Record<string, string[]>;
   businessTypes: Record<string, string[]>;
@@ -104,6 +114,15 @@ export default function Main() {
     firstName: "",
     lastName: "",
     adminEmail: "",
+    lenderType: "",
+    website: "",
+    nmls: "",
+    address: "",
+    city: "",
+    state: "",
+    zip: "",
+    fundingSpeedDays: "",
+    summary: "",
     brokerId: "",
     propertyTypes: {},
     businessTypes: {},
@@ -138,21 +157,66 @@ export default function Main() {
 
   const cleanPhone = (value: string) => value.replace(/\D/g, "");
 
-  const validateStep0 = () => {
-    if (!form.organizationName?.trim()) return "Organization name is required";
-    if (!form.organizationEmail?.trim())
-      return "Organization email is required";
-    if (!isValidEmail(form.organizationEmail))
-      return "Please enter a valid organization email";
-    if (!form.organizationPhone?.trim()) return "Phone number is required";
-    if (cleanPhone(form.organizationPhone).length !== 10)
-      return "Phone must be 10 digits (USA format)";
-    if (!form.firstName?.trim()) return "First name is required";
-    if (!form.lastName?.trim()) return "Last name is required";
-    if (!form.adminEmail?.trim()) return "Admin email is required";
-    if (!isValidEmail(form.adminEmail))
-      return "Please enter a valid admin email";
-    return null;
+  const formatZip = (value: string) => {
+    const digits = value.replace(/\D/g, "").slice(0, 9);
+    if (digits.length <= 5) return digits;
+    return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+  };
+
+  const getStep0Errors = () => {
+    const nextErrors: Record<string, string> = {};
+
+    if (!form.organizationName?.trim()) {
+      nextErrors.organizationName = "Organization name is required";
+    }
+    if (!form.organizationEmail?.trim()) {
+      nextErrors.organizationEmail = "Organization email is required";
+    } else if (!isValidEmail(form.organizationEmail)) {
+      nextErrors.organizationEmail = "Please enter a valid organization email";
+    }
+    if (!form.organizationPhone?.trim()) {
+      nextErrors.organizationPhone = "Phone number is required";
+    } else if (cleanPhone(form.organizationPhone).length !== 10) {
+      nextErrors.organizationPhone = "Phone must be 10 digits (USA format)";
+    }
+    if (!form.firstName?.trim()) {
+      nextErrors.firstName = "First name is required";
+    }
+    if (!form.lastName?.trim()) {
+      nextErrors.lastName = "Last name is required";
+    }
+    if (!form.adminEmail?.trim()) {
+      nextErrors.adminEmail = "Admin email is required";
+    } else if (!isValidEmail(form.adminEmail)) {
+      nextErrors.adminEmail = "Please enter a valid admin email";
+    }
+    if (
+      form.state.trim() &&
+      !US_STATES.some((item) => item.code === form.state.trim().toUpperCase())
+    ) {
+      nextErrors.state = "Select a valid US state";
+    }
+    if (form.zip.trim() && !/^\d{5}(-\d{4})?$/.test(form.zip.trim())) {
+      nextErrors.zip = "Enter a valid US ZIP (12345 or 12345-6789)";
+    }
+    if (form.fundingSpeedDays.trim()) {
+      const days = Number(form.fundingSpeedDays);
+      if (!Number.isInteger(days) || days < 1 || days > 365) {
+        nextErrors.fundingSpeedDays =
+          "Funding speed must be between 1 and 365 days";
+      }
+    }
+
+    return nextErrors;
+  };
+
+  const clearFieldError = (field: string) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   };
 
   const validateStep5 = () =>
@@ -217,13 +281,24 @@ export default function Main() {
   };
 
   const updateLender = async (orgId: string) => {
-    const payload: Record<string, string> = {
+    const payload: Record<string, string | number | null> = {
       organizationName: form.organizationName.trim(),
       organizationEmail: form.organizationEmail.trim().toLowerCase(),
       organizationPhone: cleanPhone(form.organizationPhone),
       adminFirstName: form.firstName.trim(),
       adminLastName: form.lastName.trim(),
       adminEmail: form.adminEmail.trim().toLowerCase(),
+      lenderType: form.lenderType.trim() || null,
+      website: form.website.trim() || null,
+      nmls: form.nmls.trim() || null,
+      address: form.address.trim() || null,
+      city: form.city.trim() || null,
+      state: form.state.trim().toUpperCase() || null,
+      zip: form.zip.trim() || null,
+      summary: form.summary.trim() || null,
+      fundingSpeedDays: form.fundingSpeedDays.trim()
+        ? Number(form.fundingSpeedDays)
+        : null,
     };
 
     if (form.brokerId) {
@@ -338,9 +413,10 @@ export default function Main() {
 
   const handleNext = () => {
     if (step === 0) {
-      const error = validateStep0();
-      if (error) {
-        toast.error(error);
+      const nextErrors = getStep0Errors();
+      if (Object.keys(nextErrors).length > 0) {
+        setFieldErrors(nextErrors);
+        toast.error(Object.values(nextErrors)[0]);
         return;
       }
       setFieldErrors({});
@@ -362,33 +438,49 @@ export default function Main() {
   };
 
   const fetchLenderById = async (lenderId: string) => {
-    const res = await fetch(
-      `${API_BASE}/admin/lenders/read?search=${lenderId}`,
-      { headers: getAuthHeaders() },
-    );
+    const res = await fetch(`${API_BASE}/admin/lenders/read/${lenderId}`, {
+      headers: getAuthHeaders(),
+    });
     const json = await res.json();
 
-    if (!json?.success || !json?.data?.results?.length) {
+    if (!json?.success || !json?.data?.organization) {
       throw new Error("Lender not found");
     }
 
-    const lender = json.data.results[0];
+    const organization = json.data.organization;
+    const adminUser = json.data.adminUser || {};
+    const profile = json.data.profile || {};
+    const brokerAccess = Array.isArray(json.data.brokerAccess)
+      ? json.data.brokerAccess[0]
+      : null;
 
     setForm((prev) => ({
       ...prev,
-      lenderId: lender.id,
-      organizationName: lender.organizationName || "",
-      organizationEmail: lender.organizationEmail || "",
-      organizationPhone: lender.organizationPhone
-        ? formatPhone(lender.organizationPhone)
+      lenderId: organization.id,
+      organizationName: organization.name || "",
+      organizationEmail: organization.email || "",
+      organizationPhone: organization.phone
+        ? formatPhone(organization.phone)
         : "",
-      firstName: lender.adminFirstName || "",
-      lastName: lender.adminLastName || "",
-      adminEmail: lender.adminEmail || "",
-      brokerId: lender.brokerOrgId || "",
+      firstName: adminUser.firstName || "",
+      lastName: adminUser.lastName || "",
+      adminEmail: adminUser.email || "",
+      lenderType: profile.lenderType || "",
+      website: profile.website || "",
+      nmls: profile.nmls || "",
+      address: profile.address || "",
+      city: profile.city || "",
+      state: profile.state || "",
+      zip: profile.zip || "",
+      fundingSpeedDays:
+        profile.fundingSpeedDays != null
+          ? String(profile.fundingSpeedDays)
+          : "",
+      summary: profile.summary || "",
+      brokerId: brokerAccess?.brokerOrgId || "",
     }));
 
-    setLenderOrgId(lender.id);
+    setLenderOrgId(organization.id);
   };
 
   const fetchLenderProducts = async (orgId: string) => {
@@ -486,11 +578,11 @@ export default function Main() {
         <div className="space-y-5">
           <div>
             <h2 className="text-base font-semibold text-text-primary">
-              Lender details
+              Company Information
             </h2>
             <p className="mt-0.5 text-sm text-text-secondary">
-              Update organization and admin details, then configure one loan
-              program.
+              Same company details the lender sees in the portal, then configure
+              one loan program.
             </p>
           </div>
 
@@ -501,44 +593,51 @@ export default function Main() {
               </span>
               <div>
                 <h3 className="text-sm font-semibold text-text-primary">
-                  Organization details
+                  Company details
                 </h3>
                 <p className="text-xs text-text-secondary">
-                  Public business information for this lender.
+                  Public business information visible to brokers.
                 </p>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <InputField
-                label="Organization Name"
+                label="Company Name"
                 required
                 placeholder="e.g. Summit Capital Lending"
                 value={form.organizationName}
                 error={fieldErrors.organizationName}
                 onChange={(v) => {
-                  setFieldErrors((prev) => {
-                    if (!prev.organizationName) return prev;
-                    const next = { ...prev };
-                    delete next.organizationName;
-                    return next;
-                  });
+                  clearFieldError("organizationName");
                   setForm((p) => ({ ...p, organizationName: v }));
                 }}
               />
+              <SelectField
+                label="Lender Type"
+                value={form.lenderType}
+                error={fieldErrors.lenderType}
+                onChange={(v) => {
+                  clearFieldError("lenderType");
+                  setForm((p) => ({ ...p, lenderType: v }));
+                }}
+                options={[
+                  { value: "", label: "Select lender type" },
+                  { value: "bank", label: "Bank" },
+                  { value: "hard_money", label: "Hard Money" },
+                  { value: "private", label: "Private Lender" },
+                  { value: "credit_union", label: "Credit Union" },
+                  { value: "nbfc", label: "NBFC" },
+                ]}
+              />
               <InputField
-                label="Organization Email"
+                label="Contact Email"
                 required
                 type="email"
                 placeholder="contact@company.com"
                 value={form.organizationEmail}
                 error={fieldErrors.organizationEmail}
                 onChange={(v) => {
-                  setFieldErrors((prev) => {
-                    if (!prev.organizationEmail) return prev;
-                    const next = { ...prev };
-                    delete next.organizationEmail;
-                    return next;
-                  });
+                  clearFieldError("organizationEmail");
                   setForm((p) => ({ ...p, organizationEmail: v }));
                 }}
               />
@@ -551,18 +650,102 @@ export default function Main() {
                 value={form.organizationPhone}
                 error={fieldErrors.organizationPhone}
                 onChange={(v) => {
-                  setFieldErrors((prev) => {
-                    if (!prev.organizationPhone) return prev;
-                    const next = { ...prev };
-                    delete next.organizationPhone;
-                    return next;
-                  });
+                  clearFieldError("organizationPhone");
                   setForm((p) => ({
                     ...p,
                     organizationPhone: formatPhone(v),
                   }));
                 }}
               />
+              <InputField
+                label="Website"
+                placeholder="https://company.com"
+                value={form.website}
+                error={fieldErrors.website}
+                onChange={(v) => {
+                  clearFieldError("website");
+                  setForm((p) => ({ ...p, website: v }));
+                }}
+              />
+              <InputField
+                label="NMLS Number"
+                placeholder="NMLS #"
+                value={form.nmls}
+                error={fieldErrors.nmls}
+                onChange={(v) => {
+                  clearFieldError("nmls");
+                  setForm((p) => ({ ...p, nmls: v }));
+                }}
+              />
+              <InputField
+                label="Address"
+                placeholder="Street address"
+                value={form.address}
+                error={fieldErrors.address}
+                onChange={(v) => {
+                  clearFieldError("address");
+                  setForm((p) => ({ ...p, address: v }));
+                }}
+              />
+              <InputField
+                label="City"
+                value={form.city}
+                error={fieldErrors.city}
+                onChange={(v) => {
+                  clearFieldError("city");
+                  setForm((p) => ({ ...p, city: v }));
+                }}
+              />
+              <SelectField
+                label="State"
+                value={form.state}
+                error={fieldErrors.state}
+                onChange={(v) => {
+                  clearFieldError("state");
+                  setForm((p) => ({ ...p, state: v }));
+                }}
+                options={[
+                  { value: "", label: "Select state" },
+                  ...US_STATES.map((item) => ({
+                    value: item.code,
+                    label: item.code,
+                  })),
+                ]}
+              />
+              <InputField
+                label="ZIP"
+                placeholder="12345 or 12345-6789"
+                value={form.zip}
+                error={fieldErrors.zip}
+                onChange={(v) => {
+                  clearFieldError("zip");
+                  setForm((p) => ({ ...p, zip: formatZip(v) }));
+                }}
+              />
+              <InputField
+                label="Typical Funding Speed (days)"
+                type="number"
+                value={form.fundingSpeedDays}
+                error={fieldErrors.fundingSpeedDays}
+                onChange={(v) => {
+                  clearFieldError("fundingSpeedDays");
+                  setForm((p) => ({ ...p, fundingSpeedDays: v }));
+                }}
+              />
+              <div className="sm:col-span-2">
+                <label className="text-[13px] font-semibold text-text-primary">
+                  Notes / Business Summary
+                </label>
+                <textarea
+                  rows={4}
+                  placeholder="Describe the lending company, focus, and value proposition..."
+                  value={form.summary}
+                  onChange={(e) =>
+                    setForm((p) => ({ ...p, summary: e.target.value }))
+                  }
+                  className="mt-1.5 min-h-[96px] w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none transition placeholder:text-text-secondary/60 focus:border-brand-500/50 focus:ring-2 focus:ring-brand-500/15"
+                />
+              </div>
             </div>
           </section>
 
@@ -586,14 +769,22 @@ export default function Main() {
                 required
                 placeholder="First name"
                 value={form.firstName}
-                onChange={(v) => setForm((p) => ({ ...p, firstName: v }))}
+                error={fieldErrors.firstName}
+                onChange={(v) => {
+                  clearFieldError("firstName");
+                  setForm((p) => ({ ...p, firstName: v }));
+                }}
               />
               <InputField
                 label="Last Name"
                 required
                 placeholder="Last name"
                 value={form.lastName}
-                onChange={(v) => setForm((p) => ({ ...p, lastName: v }))}
+                error={fieldErrors.lastName}
+                onChange={(v) => {
+                  clearFieldError("lastName");
+                  setForm((p) => ({ ...p, lastName: v }));
+                }}
               />
               <InputField
                 label="Email Address"
@@ -603,12 +794,7 @@ export default function Main() {
                 value={form.adminEmail}
                 error={fieldErrors.adminEmail}
                 onChange={(v) => {
-                  setFieldErrors((prev) => {
-                    if (!prev.adminEmail) return prev;
-                    const next = { ...prev };
-                    delete next.adminEmail;
-                    return next;
-                  });
+                  clearFieldError("adminEmail");
                   setForm((p) => ({ ...p, adminEmail: v }));
                 }}
               />
@@ -671,7 +857,9 @@ export default function Main() {
     return null;
   };
 
-  const step0Invalid = Boolean(validateStep0());
+  const step0Errors = getStep0Errors();
+  const step0ValidationMessage =
+    step === 0 ? Object.values(step0Errors)[0] || null : null;
 
   const step5ValidationMessage =
     step === loanCriteriaStepIndex
@@ -685,7 +873,6 @@ export default function Main() {
   const nextDisabled =
     loading ||
     submitting ||
-    (step === 0 && step0Invalid) ||
     (step === 1 && form.loanPrograms.length === 0) ||
     (step === loanCriteriaStepIndex &&
       (hasStep5Errors || step5ValidationMessage !== null));
@@ -807,6 +994,11 @@ export default function Main() {
                 {configuredProgramIds.length} configured
               </span>
             ) : null}
+            {step === 0 && step0ValidationMessage && (
+              <p className="mt-1 max-w-xl text-sm text-rose-600">
+                {step0ValidationMessage}
+              </p>
+            )}
             {isLastStep && step5ValidationMessage && (
               <p className="mt-1 max-w-xl text-sm text-rose-600">
                 {step5ValidationMessage}
@@ -884,6 +1076,47 @@ const InputField = ({
       ) : hint ? (
         <p className="text-xs text-text-secondary">{hint}</p>
       ) : null}
+    </div>
+  );
+};
+
+const SelectField = ({
+  label,
+  value,
+  onChange,
+  options,
+  required = false,
+  error,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: Array<{ value: string; label: string }>;
+  required?: boolean;
+  error?: string;
+}) => {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label className="text-[13px] font-semibold text-text-primary">
+        {label}
+        {required && <span className="ml-0.5 text-rose-500">*</span>}
+      </label>
+      <select
+        value={value || ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={`h-10 w-full rounded-xl border bg-white px-3 text-sm text-text-primary outline-none transition focus:ring-2 ${
+          error
+            ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+            : "border-border focus:border-brand-500/50 focus:ring-brand-500/15"
+        }`}
+      >
+        {options.map((option) => (
+          <option key={option.value || "empty"} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      {error ? <p className="text-xs text-rose-600">{error}</p> : null}
     </div>
   );
 };
