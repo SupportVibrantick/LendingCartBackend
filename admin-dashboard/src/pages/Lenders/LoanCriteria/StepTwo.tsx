@@ -1,11 +1,59 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Globe2 } from "lucide-react";
 import toast from "react-hot-toast";
 import { filterLenderCatalogProducts } from "../../../lib/canonicalLoanProducts";
 import {
+  getLoanProductMarket,
   groupLoanProductsByCategory,
   sortLoanProductsByCategory,
+  type LoanMarket,
 } from "../../../lib/loanProductCategories";
+
+const USFlagIcon = ({ className = "h-3.5 w-5" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 16"
+    className={`shrink-0 rounded-[2px] shadow-sm ${className}`}
+    aria-hidden="true"
+  >
+    <rect width="24" height="16" fill="#B22234" />
+    <path
+      d="M0 1.23h24M0 3.69h24M0 6.15h24M0 8.61h24M0 11.07h24M0 13.53h24"
+      stroke="#FFFFFF"
+      strokeWidth="1.23"
+    />
+    <rect width="10" height="8.61" fill="#3C3B6E" />
+    <circle cx="2" cy="1.8" r="0.45" fill="#FFFFFF" />
+    <circle cx="4" cy="1.8" r="0.45" fill="#FFFFFF" />
+    <circle cx="6" cy="1.8" r="0.45" fill="#FFFFFF" />
+    <circle cx="8" cy="1.8" r="0.45" fill="#FFFFFF" />
+    <circle cx="3" cy="3.4" r="0.45" fill="#FFFFFF" />
+    <circle cx="5" cy="3.4" r="0.45" fill="#FFFFFF" />
+    <circle cx="7" cy="3.4" r="0.45" fill="#FFFFFF" />
+    <circle cx="2" cy="5.0" r="0.45" fill="#FFFFFF" />
+    <circle cx="4" cy="5.0" r="0.45" fill="#FFFFFF" />
+    <circle cx="6" cy="5.0" r="0.45" fill="#FFFFFF" />
+    <circle cx="8" cy="5.0" r="0.45" fill="#FFFFFF" />
+    <circle cx="3" cy="6.6" r="0.45" fill="#FFFFFF" />
+    <circle cx="5" cy="6.6" r="0.45" fill="#FFFFFF" />
+    <circle cx="7" cy="6.6" r="0.45" fill="#FFFFFF" />
+  </svg>
+);
+
+const CanadaFlagIcon = ({ className = "h-3.5 w-5" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 16"
+    className={`shrink-0 rounded-[2px] shadow-sm ${className}`}
+    aria-hidden="true"
+  >
+    <rect width="24" height="16" fill="#FFFFFF" />
+    <rect width="6" height="16" fill="#D52B1E" />
+    <rect x="18" width="6" height="16" fill="#D52B1E" />
+    <path
+      d="M12 2.8l.9 2.2 1.8-.6-.8 2.2 2 .7-1.1 1.5.8 1.2-2.2.2-.3 1.4-1-.4v2.1h-.2v-2.1l-1 .4-.3-1.4-2.2-.2.8-1.2-1.1-1.5 2-.7-.8-2.2 1.8.6z"
+      fill="#D52B1E"
+    />
+  </svg>
+);
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 const ITEMS_PER_PAGE = 24;
@@ -110,6 +158,7 @@ const StepTwo = ({
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [marketFilter, setMarketFilter] = useState<LoanMarket>("US");
   const [pagination, setPagination] = useState<PaginationMeta>({
     page: 1,
     limit: ITEMS_PER_PAGE,
@@ -333,70 +382,20 @@ const StepTwo = ({
           return;
         }
 
-        const params = new URLSearchParams({
-          page: String(pageNo),
-          limit: String(ITEMS_PER_PAGE),
-        });
-        if (searchQuery.trim()) {
-          params.set("search", searchQuery.trim());
-        }
-
-        const res = await fetch(
-          `${API_BASE}/admin/loan-products/list?${params.toString()}`,
-          {
-            method: "GET",
-            headers: getAuthHeaders("admin_token"),
-          },
-        );
-
-        if (!res.ok) {
-          console.error("Failed to load loan products:", res.status);
-          return;
-        }
-
-        const json = await res.json();
-        if (!json.success) {
-          console.error("Failed to load loan products:", json.message);
-          return;
-        }
-
-        const items = (json.data || []) as any[];
-        const mapped: LoanProduct[] = items.map((p) => ({
-          id: String(p.id),
-          code: p.code,
-          name: p.name ?? p.code ?? "",
-          description: p.description ?? "",
-          isActive: Boolean(p.isActive),
-          createdAt: p.createdAt ?? undefined,
-        }));
-
-        const finalProducts = sortLoanProductsByCategory(
-          filterLenderCatalogProducts(mapped),
-        );
+        const allAdminProducts = await fetchAllLoanProductsForAdmin(searchQuery);
+        const finalProducts = sortLoanProductsByCategory(allAdminProducts);
         setProducts(finalProducts);
         mergeKnownProducts(finalProducts);
 
-        const meta = json.pagination || {};
-        const total = Number(meta.total) || finalProducts.length;
-        const limit = Number(meta.limit) || ITEMS_PER_PAGE;
-        const page = Number(meta.page) || pageNo;
-        const totalPages = Math.max(
-          1,
-          Number(meta.totalPages) || Math.ceil(total / limit) || 1,
-        );
-
         setPagination({
-          page,
-          limit,
-          total,
-          totalPages,
-          hasNextPage: Boolean(meta.hasNextPage ?? page < totalPages),
-          hasPreviousPage: Boolean(meta.hasPreviousPage ?? page > 1),
+          page: 1,
+          limit: Math.max(finalProducts.length, ITEMS_PER_PAGE),
+          total: finalProducts.length,
+          totalPages: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
         });
-
-        if (page !== pageNo) {
-          setCurrentPage(page);
-        }
+        setCurrentPage(1);
       } catch (err) {
         console.error("Failed to load loan products", err);
         toast.error("Failed to load loan products");
@@ -457,9 +456,27 @@ const StepTwo = ({
   const allSelectableSelected =
     selectableTotal > 0 && selectedCount >= selectableTotal;
   const hideBulkActions = pickOneMode;
-  const categorizedProducts = useMemo(
-    () => groupLoanProductsByCategory(products),
+
+  const usProductCount = useMemo(
+    () => products.filter((p) => getLoanProductMarket(p.code) === "US").length,
     [products],
+  );
+  const caProductCount = useMemo(
+    () => products.filter((p) => getLoanProductMarket(p.code) === "CA").length,
+    [products],
+  );
+  const showMarketToggle = usProductCount > 0 && caProductCount > 0;
+
+  const visibleProducts = useMemo(() => {
+    if (!showMarketToggle) return products;
+    return products.filter(
+      (p) => getLoanProductMarket(p.code) === marketFilter,
+    );
+  }, [products, showMarketToggle, marketFilter]);
+
+  const categorizedProducts = useMemo(
+    () => groupLoanProductsByCategory(visibleProducts),
+    [visibleProducts],
   );
 
   return (
@@ -560,6 +577,57 @@ const StepTwo = ({
           />
         </div>
       </div>
+
+      {showMarketToggle && (
+        <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600">
+            <Globe2 className="h-4 w-4 text-blue-600" />
+            <span>Select Lending Market</span>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filter loan programs by market"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={marketFilter === "US"}
+              onClick={() => setMarketFilter("US")}
+              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                marketFilter === "US"
+                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-500/25"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <USFlagIcon />
+              <span>United States</span>
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                USD · {usProductCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={marketFilter === "CA"}
+              onClick={() => setMarketFilter("CA")}
+              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                marketFilter === "CA"
+                  ? "bg-rose-50 text-rose-700 ring-1 ring-rose-500/25"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <CanadaFlagIcon />
+              <span>Canada</span>
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                CAD · {caProductCount}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {loadingList ? (
         <div className="py-10 text-center text-sm text-gray-500">
