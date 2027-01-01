@@ -23,7 +23,43 @@ import {
   groupLoanProductDetailFields,
   resolveProductCode,
 } from "../../lib/loanProductListDisplay";
+import {
+  getLoanProductMarket,
+  type LoanMarket,
+} from "../../lib/loanProductCategories";
 import { canManageLoanProducts } from "../../lib/lenderPermissions";
+
+const USFlagIcon = ({ className = "h-3 w-4" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 16"
+    className={`shrink-0 rounded-[2px] shadow-sm ${className}`}
+    aria-hidden="true"
+  >
+    <rect width="24" height="16" fill="#B22234" />
+    <path
+      d="M0 1.23h24M0 3.69h24M0 6.15h24M0 8.61h24M0 11.07h24M0 13.53h24"
+      stroke="#FFFFFF"
+      strokeWidth="1.23"
+    />
+    <rect width="10" height="8.61" fill="#3C3B6E" />
+  </svg>
+);
+
+const CanadaFlagIcon = ({ className = "h-3 w-4" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 16"
+    className={`shrink-0 rounded-[2px] shadow-sm ${className}`}
+    aria-hidden="true"
+  >
+    <rect width="24" height="16" fill="#FFFFFF" />
+    <rect width="6" height="16" fill="#D52B1E" />
+    <rect x="18" width="6" height="16" fill="#D52B1E" />
+    <path
+      d="M12 2.8l.9 2.2 1.8-.6-.8 2.2 2 .7-1.1 1.5.8 1.2-2.2.2-.3 1.4-1-.4v2.1h-.2v-2.1l-1 .4-.3-1.4-2.2-.2.8-1.2-1.1-1.5 2-.7-.8-2.2 1.8.6z"
+      fill="#D52B1E"
+    />
+  </svg>
+);
 import { API_BASE, getLenderAuthHeaders } from "../../lib/lenderApi";
 
 // Coalesce identical list GETs across React Strict Mode remounts.
@@ -234,6 +270,7 @@ export default function AlloanProducts() {
     total: 0,
     totalPages: 1,
   });
+  const [marketFilter, setMarketFilter] = useState<"ALL" | LoanMarket>("ALL");
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -608,17 +645,56 @@ export default function AlloanProducts() {
       </div>
 
       <div className="ds-table-wrap dark:border-slate-700 dark:bg-slate-900">
-        <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
-          <div className="relative w-full sm:max-w-sm">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-text-secondary" />
-            <input
-              placeholder="Search programs..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="h-10 w-full rounded-xl border border-border bg-white py-2 pr-3.5 pl-10 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
-              aria-label="Search loan programs"
-            />
+        <div className="flex flex-col gap-3 border-b border-border px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between dark:border-slate-800">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 z-10 h-4 w-4 -translate-y-1/2 text-text-secondary" />
+              <input
+                placeholder="Search programs..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="h-10 w-full rounded-xl border border-border bg-white py-2 pr-3.5 pl-10 text-sm text-text-primary placeholder:text-text-secondary/70 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-gray-100"
+                aria-label="Search loan programs"
+              />
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Filter programs by lending market"
+              className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface p-1 dark:border-slate-700 dark:bg-slate-800/70"
+            >
+              {(["ALL", "US", "CA"] as const).map((option) => {
+                const active = marketFilter === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMarketFilter(option)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? option === "CA"
+                          ? "bg-white text-rose-600 shadow-sm ring-1 ring-rose-500/25 dark:bg-slate-900 dark:text-rose-300"
+                          : "bg-white text-[#4C78F5] shadow-sm ring-1 ring-[#4C78F5]/25 dark:bg-slate-900 dark:text-sky-300"
+                        : "text-text-secondary hover:bg-white/60 hover:text-text-primary dark:hover:bg-slate-900/50"
+                    }`}
+                  >
+                    {option === "US" && <USFlagIcon />}
+                    {option === "CA" && <CanadaFlagIcon />}
+                    <span>
+                      {option === "ALL"
+                        ? "All"
+                        : option === "US"
+                          ? "United States"
+                          : "Canada"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
+
           <select
             value={pageSize}
             onChange={(e) => setPageSize(Number(e.target.value))}
@@ -652,19 +728,57 @@ export default function AlloanProducts() {
                   </tr>
                 </thead>
                 <tbody>
-                  {lenders.map((item) => {
-                    const isLoading = rowLoadingId === item.id;
+                  {(() => {
+                    const filteredRows =
+                      marketFilter === "ALL"
+                        ? lenders
+                        : lenders.filter(
+                            (row) =>
+                              getLoanProductMarket(resolveProductCode(row)) ===
+                              marketFilter,
+                          );
 
-                    return (
-                      <tr
-                        key={item.id}
-                        className="transition hover:bg-surface/80 dark:hover:bg-slate-800/60"
-                      >
-                        <td className="whitespace-nowrap">
-                          <span className="ds-table-title">
-                            {formatLoanProductName(item)}
-                          </span>
-                        </td>
+                    if (filteredRows.length === 0) {
+                      return (
+                        <tr>
+                          <td
+                            colSpan={4}
+                            className="px-4 py-12 text-center text-sm text-text-secondary"
+                          >
+                            No {marketFilter === "CA" ? "Canadian" : "U.S."} loan
+                            programs found on this page.
+                          </td>
+                        </tr>
+                      );
+                    }
+
+                    return filteredRows.map((item) => {
+                      const isLoading = rowLoadingId === item.id;
+                      const rowMarket = getLoanProductMarket(
+                        resolveProductCode(item),
+                      );
+
+                      return (
+                        <tr
+                          key={item.id}
+                          className="transition hover:bg-surface/80 dark:hover:bg-slate-800/60"
+                        >
+                          <td className="whitespace-nowrap">
+                            <div className="inline-flex items-center gap-2">
+                              <span className="ds-table-title">
+                                {formatLoanProductName(item)}
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                  rowMarket === "CA"
+                                    ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:ring-rose-800/60"
+                                    : "bg-blue-50 text-blue-700 ring-1 ring-blue-200 dark:bg-sky-950/40 dark:text-sky-300 dark:ring-sky-800/60"
+                                }`}
+                              >
+                                {rowMarket === "CA" ? "CA · CAD" : "US · USD"}
+                              </span>
+                            </div>
+                          </td>
                         <td className="max-w-xl ds-table-muted">
                           {formatListKeyCriteria(item, formatAmount)}
                         </td>
@@ -728,7 +842,8 @@ export default function AlloanProducts() {
                         </td>
                       </tr>
                     );
-                  })}
+                    });
+                  })()}
                 </tbody>
               </table>
             </div>
