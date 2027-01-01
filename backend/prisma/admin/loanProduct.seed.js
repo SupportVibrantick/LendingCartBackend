@@ -50,6 +50,7 @@ async function seedLoanProducts() {
 
   const deactivated = await prisma.loanProduct.updateMany({
     where: {
+      market: "US",
       code: {
         notIn: ALLOWED_CODES,
       },

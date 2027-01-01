@@ -562,12 +562,17 @@ model LoanProduct {
   code                        LoanProductCode
   name                        String
   description                 String?
+  market                      String                       @default("US")
+  currency                    String                       @default("USD")
+  categoryCode                String?                      @map("category_code")
   isActive                    Boolean                      @default(true)
   createdAt                   DateTime                     @default(now()) @db.Timestamptz(6)
   updatedAt                   DateTime                     @updatedAt @db.Timestamptz(6)
   lenderProducts              LenderProduct[]
   productDocumentRequirements ProductDocumentRequirement[]
 
+  @@index([market, isActive])
+  @@index([categoryCode])
   @@map("loan_products")
 }
 
@@ -1231,6 +1236,8 @@ model LoanApplication {
   brokerUserId                 String?                          @db.Uuid
   clientId                     String?                          @db.Uuid
   loanProductCode              LoanProductCode
+  market                       String                           @default("US")
+  currency                     String                           @default("USD")
   status                       LoanApplicationStatus            @default(DRAFT)
   amountRequested              Decimal?                         @db.Decimal(20, 2)
   termMonthsRequested          Int?
@@ -2860,6 +2867,95 @@ enum LoanProductCode {
   SBA_504_REAL_ESTATE_EQUIPMENT
   AGENCY_LOAN
   MEZZ_FINANCE_PREF_EQUITY
+  /// *
+  ///    * ==========================================
+  ///    * CANADA — COMMERCIAL REAL ESTATE
+  ///    * ==========================================
+  CA_CRE_PURCHASE
+  CA_CRE_REFINANCE
+  CA_CRE_OWNER_OCCUPIED
+  CA_CRE_INVESTMENT
+  CA_CRE_MIXED_USE
+  CA_CRE_INDUSTRIAL
+  CA_CRE_RETAIL
+  CA_CRE_OFFICE
+  CA_CRE_HOTEL
+  CA_CRE_LAND_ACQUISITION
+  CA_CRE_BRIDGE
+  /// *
+  ///    * ==========================================
+  ///    * CANADA — BUSINESS FINANCING
+  ///    * ==========================================
+  CA_BUS_ACQUISITION
+  CA_BUS_EXPANSION
+  CA_BUS_WORKING_CAPITAL
+  CA_BUS_LINE_OF_CREDIT
+  CA_BUS_STARTUP
+  CA_BUS_FRANCHISE
+  CA_BUS_DEBT_CONSOLIDATION
+  CA_BUS_CSBFP
+  CA_BUS_BDC
+  CA_BUS_BDC_ACCELERATOR
+  CA_BUS_CONVENTIONAL
+  CA_BUS_CREDIT_UNION
+  /// *
+  ///    * ==========================================
+  ///    * CANADA — CONSTRUCTION & DEVELOPMENT
+  ///    * ==========================================
+  CA_CON_COMMERCIAL
+  CA_CON_RESIDENTIAL_DEV
+  CA_CON_MULTIFAMILY
+  CA_CON_LAND_DEV
+  CA_CON_LAND_SERVICING
+  CA_CON_CONDO_DEV
+  CA_CON_TO_PERM
+  CA_CON_COMPLETION
+  /// *
+  ///    * ==========================================
+  ///    * CANADA — MULTIFAMILY & CMHC
+  ///    * ==========================================
+  CA_CMHC_STANDARD_RENTAL
+  CA_CMHC_MLI_SELECT
+  CA_CMHC_MULTI_UNIT_INSURANCE
+  CA_CMHC_CONSTRUCTION
+  CA_MF_ACQUISITION
+  CA_MF_REFINANCE
+  CA_MF_AFFORDABLE
+  CA_MF_SUPPORTIVE
+  CA_MF_RETIREMENT
+  /// *
+  ///    * ==========================================
+  ///    * CANADA — ASSET-BASED LENDING
+  ///    * ==========================================
+  CA_ABL_ACCOUNTS_RECEIVABLE
+  CA_ABL_INVENTORY
+  CA_ABL_PURCHASE_ORDER
+  CA_ABL_EQUIPMENT_BACKED
+  CA_ABL_FACTORING
+  CA_ABL_SECURED_OPERATING_LINE
+  /// *
+  ///    * ==========================================
+  ///    * CANADA — EQUIPMENT FINANCING
+  ///    * ==========================================
+  CA_EQ_HEAVY_MACHINERY
+  CA_EQ_MANUFACTURING
+  CA_EQ_COMMERCIAL_VEHICLES
+  CA_EQ_AGRICULTURAL
+  CA_EQ_MEDICAL
+  CA_EQ_RESTAURANT
+  CA_EQ_TECHNOLOGY
+  CA_EQ_RENEWABLE_ENERGY
+  /// *
+  ///    * ==========================================
+  ///    * CANADA — ALTERNATIVE & PRIVATE LENDING
+  ///    * ==========================================
+  CA_ALT_PRIVATE_CRE_MORTGAGE
+  CA_ALT_PRIVATE_BUSINESS_LOAN
+  CA_ALT_EQUITY_BASED
+  CA_ALT_MEZZANINE
+  CA_ALT_SECOND_MORTGAGE
+  CA_ALT_DISTRESSED_CRE
+  CA_ALT_SHORT_TERM_BUSINESS
 }
 
 enum LoanApplicationStatus {
@@ -3355,4 +3451,54 @@ model PlatformConfig {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@map("platform_config")
+}
+
+/// Supported lending countries/markets (e.g. US, CA).
+model Country {
+  id             String               @id @default(uuid()) @db.Uuid
+  code           String               @unique
+  name           String
+  currencyCode   String               @map("currency_code")
+  currencySymbol String               @default("$") @map("currency_symbol")
+  isActive       Boolean              @default(true) @map("is_active")
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  provinces      ProvinceState[]
+  categories     LoanCategoryMaster[]
+
+  @@map("countries")
+}
+
+/// Provinces, territories, and states linked to a country.
+model ProvinceState {
+  id        String   @id @default(uuid()) @db.Uuid
+  countryId String   @map("country_id") @db.Uuid
+  code      String
+  name      String
+  type      String   @default("PROVINCE")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  country   Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@unique([countryId, code])
+  @@index([countryId, isActive])
+  @@map("provinces_states")
+}
+
+/// Database-driven loan category catalog per market (US / CA).
+model LoanCategoryMaster {
+  id          String   @id @default(uuid()) @db.Uuid
+  countryId   String   @map("country_id") @db.Uuid
+  code        String   @unique
+  name        String
+  description String?
+  sortOrder   Int      @default(0) @map("sort_order")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  country     Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+
+  @@index([countryId, isActive, sortOrder])
+  @@map("loan_categories_master")
 }

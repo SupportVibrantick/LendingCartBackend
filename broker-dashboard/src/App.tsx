@@ -51,7 +51,7 @@ import SubmitApplications from "./pages/submitedApplications/SubmitApplication";
 import LoanOfficer from "./pages/UserManagement/LoanOfficer";
 import LoanOfficerActivityPage from "./pages/UserManagement/LoanOfficerActivity";
 import ImpersonateLogin from "./pages/ImpersonateLogin";
-import LoanApplication from "./pages/LoanApplication/LoanApplication";
+import UnifiedLoanApplication from "./pages/UnifiedLoanApplication/UnifiedLoanApplication";
 import ContactPage from "./pages/Contacts/ContactPage";
 import BorrowersPage from "./pages/CRM/Borrowers";
 import ClientUpload from "./pages/ClientPortal/ClientUpload";
@@ -348,9 +348,14 @@ export default function App() {
               path="/loan-application"
               element={
                 <BrokerRequirePermission permission="CREATE_APPLICATION">
-                  <LoanApplication />
+                  <UnifiedLoanApplication />
                 </BrokerRequirePermission>
               }
+            />
+
+            <Route
+              path="/canadian-application"
+              element={<Navigate to="/loan-application?market=CA" replace />}
             />
 
             <Route path="/payments" element={<PaymentsLayout />}>

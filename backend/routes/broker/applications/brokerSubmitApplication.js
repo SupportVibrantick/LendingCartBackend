@@ -85,7 +85,21 @@ async function brokerSubmitApplication(fastify) {
           fields,
           requestedDocumentTypes,
           incompleteApplicationId,
+          market: requestedMarket,
+          currency: requestedCurrency,
         } = req.body;
+
+        const isCanadianApplication =
+          String(requestedMarket || "").trim().toUpperCase() === "CA" ||
+          String(loanProductCode || "").trim().toUpperCase().startsWith("CA_");
+        const resolvedMarket = isCanadianApplication ? "CA" : "US";
+        const resolvedCurrency = isCanadianApplication
+          ? String(requestedCurrency || "CAD").trim().toUpperCase() === "USD"
+            ? "USD"
+            : "CAD"
+          : String(requestedCurrency || "USD").trim().toUpperCase() === "CAD"
+            ? "CAD"
+            : "USD";
 
         if (!Array.isArray(fields)) {
           return reply.code(400).send({
@@ -238,6 +252,8 @@ async function brokerSubmitApplication(fastify) {
 
                 clientId: client.id,
                 loanProductCode: resolvedLoanProductCode,
+                market: resolvedMarket,
+                currency: resolvedCurrency,
                 status: "CLIENT_PENDING",
                 ...(sanitizedRequestedDocumentTypes
                   ? { requestedDocumentTypes: sanitizedRequestedDocumentTypes }

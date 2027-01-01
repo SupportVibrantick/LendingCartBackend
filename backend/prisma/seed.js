@@ -32,6 +32,7 @@ const { seedLenderOrg } = require("./lender/lenderOrg.seed");
 const { seedLenderUser } = require("./lender/lender.seed");
 const { seedLenderProfile } = require("./lender/lenderProfile.seed");
 const { seedLoanProducts } = require("./admin/loanProduct.seed");
+const { seedCanadianCatalog } = require("./admin/canadianCatalog.seed");
 // const { seedEligibleApplication } = require("./broker/application.seed");
 
 async function main() {
@@ -51,6 +52,7 @@ async function main() {
   await seedLoanOfficers();
   await seedSubBrokers();
   await seedLoanProducts();
+  await seedCanadianCatalog();
 
   // ================== Lender ==================
   await seedLenderOrg();

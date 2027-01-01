@@ -42,7 +42,20 @@ type ShareClientApplicationLinkProps = {
   portal?: ShareClientApplicationPortal;
   /** Full card (pipeline) or compact copy button (new application header). */
   variant?: "card" | "button";
+  /** Lending market for the share/preview link (defaults to US). */
+  market?: "US" | "CA";
 };
+
+function appendMarketParam(url: string, market?: "US" | "CA"): string {
+  if (!url || market !== "CA") return url;
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set("market", "CA");
+    return parsed.toString();
+  } catch {
+    return `${url}${url.includes("?") ? "&" : "?"}market=CA`;
+  }
+}
 
 function getBrokerAuthHeaders(): Record<string, string> {
   const token = sessionStorage.getItem("broker_token");
@@ -75,6 +88,7 @@ function resolveAuthHeaders(portal: ShareClientApplicationPortal): HeadersInit {
 export default function ShareClientApplicationLink({
   portal = "broker",
   variant = "card",
+  market = "US",
 }: ShareClientApplicationLinkProps) {
   const [loading, setLoading] = useState(true);
   const [copying, setCopying] = useState(false);
@@ -108,13 +122,14 @@ export default function ShareClientApplicationLink({
       }
 
       const payload = json.data;
-      const shareUrl =
+      const rawShareUrl =
         payload.shareUrl?.startsWith("http") ||
         payload.shareUrl?.startsWith("//")
           ? payload.shareUrl
           : payload.ref || payload.brokerOrgId
             ? buildFallbackShareUrl(payload.brokerOrgId, payload.ref)
             : "";
+      const shareUrl = appendMarketParam(rawShareUrl, market);
 
       const next: ShareLinkData = {
         brokerOrgId: payload.brokerOrgId,
@@ -135,7 +150,7 @@ export default function ShareClientApplicationLink({
     } finally {
       setLoading(false);
     }
-  }, [portal]);
+  }, [portal, market]);
 
   useEffect(() => {
     if (!canShare) {
@@ -153,8 +168,8 @@ export default function ShareClientApplicationLink({
 
   const shareMessage = useMemo(() => {
     if (!data?.shareUrl) return "";
-    return `Hi,\n\nPlease complete your loan application using this secure link:\n${data.shareUrl}\n\nThank you,\n${data.brokerName}`;
-  }, [data]);
+    return `Hi,\n\nPlease complete your ${market === "CA" ? "Canadian " : ""}loan application using this secure link:\n${data.shareUrl}\n\nThank you,\n${data.brokerName}`;
+  }, [data, market]);
 
   const copyLink = async (url?: string) => {
     const shareUrl = url || data?.shareUrl;
@@ -207,7 +222,7 @@ export default function ShareClientApplicationLink({
   const shareEmail = () => {
     if (!data?.shareUrl) return;
     const subject = encodeURIComponent(
-      `${data.brokerName} — Loan Application`,
+      `${data.brokerName} — ${market === "CA" ? "Canadian " : ""}Loan Application`,
     );
     const body = encodeURIComponent(shareMessage);
     window.location.href = `mailto:?subject=${subject}&body=${body}`;
