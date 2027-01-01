@@ -209,6 +209,12 @@ const CANADIAN_LOAN_PRODUCTS = [
     categoryCode: "CA_CRE",
     description: "Short-term transitional commercial real estate bridge financing.",
   },
+  {
+    code: "CA_CRE_MULTIFAMILY_5_PLUS",
+    name: "Multifamily Properties (5+ Units) (Canada)",
+    categoryCode: "CA_CRE",
+    description: "Commercial mortgage financing for 5+ unit multifamily residential properties.",
+  },
 
   // B. Business Financing
   {
@@ -252,6 +258,30 @@ const CANADIAN_LOAN_PRODUCTS = [
     name: "Business Debt Consolidation (Canada)",
     categoryCode: "CA_BUSINESS",
     description: "Refinance multiple business debts into a single structured facility.",
+  },
+  {
+    code: "CA_BUS_OPERATING_LOAN",
+    name: "Commercial Operating Loan (Canada)",
+    categoryCode: "CA_BUSINESS",
+    description: "Short-term commercial operating financing for day-to-day Canadian business cycles.",
+  },
+  {
+    code: "CA_BUS_REFINANCING",
+    name: "Business Refinancing (Canada)",
+    categoryCode: "CA_BUSINESS",
+    description: "Refinance existing Canadian business loans to improve terms or access capital.",
+  },
+  {
+    code: "CA_BUS_PARTNER_BUYOUT",
+    name: "Business Partner Buyout (Canada)",
+    categoryCode: "CA_BUSINESS",
+    description: "Financing to buy out an exiting shareholder or business partner.",
+  },
+  {
+    code: "CA_BUS_SUCCESSION",
+    name: "Business Purchase & Succession Financing (Canada)",
+    categoryCode: "CA_BUSINESS",
+    description: "Structured acquisition and succession financing for transitioning Canadian businesses.",
   },
   {
     code: "CA_BUS_CSBFP",
@@ -332,6 +362,12 @@ const CANADIAN_LOAN_PRODUCTS = [
     name: "Construction Completion Financing (Canada)",
     categoryCode: "CA_CONSTRUCTION",
     description: "Funding to complete in-progress Canadian construction projects.",
+  },
+  {
+    code: "CA_CON_INVENTORY_PROJECT",
+    name: "Inventory & Project Financing (Canada)",
+    categoryCode: "CA_CONSTRUCTION",
+    description: "Construction inventory, completed-unit, and project-based development financing.",
   },
 
   // D. Multifamily & CMHC
@@ -422,10 +458,22 @@ const CANADIAN_LOAN_PRODUCTS = [
     description: "Invoice factoring providing immediate liquidity on outstanding B2B invoices.",
   },
   {
+    code: "CA_ABL_BUSINESS_ASSET_BACKED",
+    name: "Business Asset-Backed Loan (Canada)",
+    categoryCode: "CA_ABL",
+    description: "Term or revolving facility secured by tangible business assets.",
+  },
+  {
     code: "CA_ABL_SECURED_OPERATING_LINE",
     name: "Secured Operating Line (Canada)",
     categoryCode: "CA_ABL",
     description: "Operating credit line secured by accounts receivable, inventory, and hard assets.",
+  },
+  {
+    code: "CA_ABL_RECEIVABLES_BACKED",
+    name: "Receivables-Backed Financing (Canada)",
+    categoryCode: "CA_ABL",
+    description: "Financing collateralized directly by recurring or commercial accounts receivable.",
   },
 
   // F. Equipment Financing
@@ -443,9 +491,15 @@ const CANADIAN_LOAN_PRODUCTS = [
   },
   {
     code: "CA_EQ_COMMERCIAL_VEHICLES",
-    name: "Commercial Vehicles & Fleet (Canada)",
+    name: "Commercial Vehicles (Canada)",
     categoryCode: "CA_EQUIPMENT",
-    description: "Trucks, trailers, vans, and commercial transportation fleet financing.",
+    description: "Trucks, vans, trailers, and commercial vehicle financing.",
+  },
+  {
+    code: "CA_EQ_TRANSPORTATION_FLEET",
+    name: "Transportation & Fleet Financing (Canada)",
+    categoryCode: "CA_EQUIPMENT",
+    description: "Multi-unit transportation, logistics, and commercial fleet financing.",
   },
   {
     code: "CA_EQ_AGRICULTURAL",
