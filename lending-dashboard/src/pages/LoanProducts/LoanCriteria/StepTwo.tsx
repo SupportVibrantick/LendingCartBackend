@@ -1,8 +1,58 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Globe2 } from "lucide-react";
 import toast from "react-hot-toast";
-import { groupLoanProductsByCategory } from "../../../lib/loanProductCategories";
+import {
+  getLoanProductMarket,
+  groupLoanProductsByCategory,
+  type LoanMarket,
+} from "../../../lib/loanProductCategories";
 import { filterLenderCatalogProducts } from "../../../lib/lenderLoanProducts";
+
+const USFlagIcon = ({ className = "h-3.5 w-5" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 16"
+    className={`shrink-0 rounded-[2px] shadow-sm ${className}`}
+    aria-hidden="true"
+  >
+    <rect width="24" height="16" fill="#B22234" />
+    <path
+      d="M0 1.23h24M0 3.69h24M0 6.15h24M0 8.61h24M0 11.07h24M0 13.53h24"
+      stroke="#FFFFFF"
+      strokeWidth="1.23"
+    />
+    <rect width="10" height="8.61" fill="#3C3B6E" />
+    <circle cx="2" cy="1.8" r="0.45" fill="#FFFFFF" />
+    <circle cx="4" cy="1.8" r="0.45" fill="#FFFFFF" />
+    <circle cx="6" cy="1.8" r="0.45" fill="#FFFFFF" />
+    <circle cx="8" cy="1.8" r="0.45" fill="#FFFFFF" />
+    <circle cx="3" cy="3.4" r="0.45" fill="#FFFFFF" />
+    <circle cx="5" cy="3.4" r="0.45" fill="#FFFFFF" />
+    <circle cx="7" cy="3.4" r="0.45" fill="#FFFFFF" />
+    <circle cx="2" cy="5.0" r="0.45" fill="#FFFFFF" />
+    <circle cx="4" cy="5.0" r="0.45" fill="#FFFFFF" />
+    <circle cx="6" cy="5.0" r="0.45" fill="#FFFFFF" />
+    <circle cx="8" cy="5.0" r="0.45" fill="#FFFFFF" />
+    <circle cx="3" cy="6.6" r="0.45" fill="#FFFFFF" />
+    <circle cx="5" cy="6.6" r="0.45" fill="#FFFFFF" />
+    <circle cx="7" cy="6.6" r="0.45" fill="#FFFFFF" />
+  </svg>
+);
+
+const CanadaFlagIcon = ({ className = "h-3.5 w-5" }: { className?: string }) => (
+  <svg
+    viewBox="0 0 24 16"
+    className={`shrink-0 rounded-[2px] shadow-sm ${className}`}
+    aria-hidden="true"
+  >
+    <rect width="24" height="16" fill="#FFFFFF" />
+    <rect width="6" height="16" fill="#D52B1E" />
+    <rect x="18" width="6" height="16" fill="#D52B1E" />
+    <path
+      d="M12 2.8l.9 2.2 1.8-.6-.8 2.2 2 .7-1.1 1.5.8 1.2-2.2.2-.3 1.4-1-.4v2.1h-.2v-2.1l-1 .4-.3-1.4-2.2-.2.8-1.2-1.1-1.5 2-.7-.8-2.2 1.8.6z"
+      fill="#D52B1E"
+    />
+  </svg>
+);
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:4000";
 
@@ -144,12 +194,35 @@ const StepTwo = ({
   const lockedSet = new Set(lockedIds);
   const alreadyAddedSet = new Set(alreadyAddedIds);
   const [products, setProducts] = useState<LoanProduct[]>([]);
+  const [marketFilter, setMarketFilter] = useState<LoanMarket>("US");
 
   const restrictSet = new Set(restrictToProductIds || []);
-  const visibleProducts =
-    restrictToProductIds?.length
-      ? products.filter((product) => restrictSet.has(product.id))
-      : products;
+  const scopedProducts = restrictToProductIds?.length
+    ? products.filter((product) => restrictSet.has(product.id))
+    : products;
+
+  const usProductCount = useMemo(
+    () =>
+      scopedProducts.filter((p) => getLoanProductMarket(p.code) === "US")
+        .length,
+    [scopedProducts],
+  );
+  const caProductCount = useMemo(
+    () =>
+      scopedProducts.filter((p) => getLoanProductMarket(p.code) === "CA")
+        .length,
+    [scopedProducts],
+  );
+
+  // Only show the market toggle when both US and Canadian programs exist.
+  const showMarketToggle = usProductCount > 0 && caProductCount > 0;
+
+  const visibleProducts = useMemo(() => {
+    if (!showMarketToggle) return scopedProducts;
+    return scopedProducts.filter(
+      (product) => getLoanProductMarket(product.code) === marketFilter,
+    );
+  }, [scopedProducts, showMarketToggle, marketFilter]);
 
   const selectableProducts = visibleProducts.filter(
     (product) =>
@@ -312,6 +385,57 @@ const StepTwo = ({
           </div>
         )}
       </div>
+
+      {showMarketToggle && (
+        <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/40">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <Globe2 className="h-4 w-4 text-blue-600 dark:text-sky-400" />
+            <span>Select Lending Market</span>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filter loan programs by market"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={marketFilter === "US"}
+              onClick={() => setMarketFilter("US")}
+              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                marketFilter === "US"
+                  ? "bg-blue-50 text-blue-700 ring-1 ring-blue-500/25 dark:bg-sky-500/15 dark:text-sky-300"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
+              }`}
+            >
+              <USFlagIcon />
+              <span>United States</span>
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                USD · {usProductCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected={marketFilter === "CA"}
+              onClick={() => setMarketFilter("CA")}
+              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                marketFilter === "CA"
+                  ? "bg-rose-50 text-rose-700 ring-1 ring-rose-500/25 dark:bg-rose-500/15 dark:text-rose-300"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800"
+              }`}
+            >
+              <CanadaFlagIcon />
+              <span>Canada</span>
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                CAD · {caProductCount}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="space-y-6">
         {categorizedProducts.map((category) => (
