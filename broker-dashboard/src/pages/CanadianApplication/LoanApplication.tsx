@@ -277,6 +277,7 @@ export type LoanCategory =
   | "CA_ABL"
   | "CA_EQUIPMENT"
   | "CA_ALTERNATIVE_PRIVATE"
+  | "CA_ADDITIONAL_PROGRAMS"
   | "";
 
 /* ================= HELPERS ================= */
@@ -4157,6 +4158,7 @@ const LoanApplication = ({
     CA_ABL: Settings,
     CA_EQUIPMENT: Settings,
     CA_ALTERNATIVE_PRIVATE: Landmark,
+    CA_ADDITIONAL_PROGRAMS: Landmark,
   };
 
   const CATEGORY_LABELS: Record<string, string> = {

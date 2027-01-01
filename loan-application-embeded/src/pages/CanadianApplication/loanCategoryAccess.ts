@@ -25,6 +25,7 @@ export const LOAN_CATEGORY_PLAN_TAG: Record<
   CA_ABL: null,
   CA_EQUIPMENT: null,
   CA_ALTERNATIVE_PRIVATE: null,
+  CA_ADDITIONAL_PROGRAMS: null,
 };
 
 export function getLoanCategoryPlanTag(

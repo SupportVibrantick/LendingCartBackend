@@ -139,6 +139,13 @@ const CANADIAN_LOAN_CATEGORIES = [
       "Private commercial mortgages, private business loans, equity-based, mezzanine, second mortgages, distressed CRE, and short-term financing.",
     sortOrder: 7,
   },
+  {
+    code: "CA_ADDITIONAL_PROGRAMS",
+    name: "Additional & Government Programs",
+    description:
+      "CALA, provincial business financing, Indigenous business financing, renewable energy, specialized government-backed programs, and C-PACE where available and applicable.",
+    sortOrder: 8,
+  },
 ];
 
 const CANADIAN_LOAN_PRODUCTS = [
@@ -574,6 +581,50 @@ const CANADIAN_LOAN_PRODUCTS = [
     name: "Short-Term Business Financing (Canada)",
     categoryCode: "CA_ALTERNATIVE_PRIVATE",
     description: "Rapid-close short-term bridge or gap funding for Canadian businesses.",
+  },
+
+  // H. Additional & Government Canadian Financing Programs
+  {
+    code: "CA_ADD_CALA",
+    name: "Canadian Agricultural Loans Act (CALA)",
+    categoryCode: "CA_ADDITIONAL_PROGRAMS",
+    description:
+      "Federal government-backed agricultural loan program. Confirm current effective dates and provincial/lender eligibility before submission.",
+  },
+  {
+    code: "CA_ADD_PROVINCIAL_BUSINESS",
+    name: "Provincial Business Financing Programs (Canada)",
+    categoryCode: "CA_ADDITIONAL_PROGRAMS",
+    description:
+      "Province- and territory-specific business financing programs. Availability varies by province/territory; confirm regional applicability.",
+  },
+  {
+    code: "CA_ADD_INDIGENOUS_BUSINESS",
+    name: "Indigenous Business Financing Programs (Canada)",
+    categoryCode: "CA_ADDITIONAL_PROGRAMS",
+    description:
+      "Dedicated financing programs supporting Indigenous entrepreneurs and businesses. Confirm program eligibility and regional applicability.",
+  },
+  {
+    code: "CA_ADD_RENEWABLE_ENERGY",
+    name: "Renewable Energy Financing (Canada)",
+    categoryCode: "CA_ADDITIONAL_PROGRAMS",
+    description:
+      "Clean and renewable energy project financing. Availability and incentives vary by province/territory and effective date.",
+  },
+  {
+    code: "CA_ADD_SPECIALIZED_GOV",
+    name: "Specialized Government-Backed Financing (Canada)",
+    categoryCode: "CA_ADDITIONAL_PROGRAMS",
+    description:
+      "Specialized federal and regional government-backed loan programs. Confirm active effective dates and geographic eligibility.",
+  },
+  {
+    code: "CA_ADD_CPACE",
+    name: "C-PACE (Where Available & Applicable)",
+    categoryCode: "CA_ADDITIONAL_PROGRAMS",
+    description:
+      "Commercial Property Assessed Clean Energy financing where enabled by local province/municipality. Not available in all provinces or territories.",
   },
 ];
 

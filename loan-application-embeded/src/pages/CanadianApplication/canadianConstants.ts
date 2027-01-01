@@ -38,6 +38,7 @@ export const CANADIAN_CATEGORY_CODES = [
   "CA_ABL",
   "CA_EQUIPMENT",
   "CA_ALTERNATIVE_PRIVATE",
+  "CA_ADDITIONAL_PROGRAMS",
 ] as const;
 
 export type CanadianCategoryCode = (typeof CANADIAN_CATEGORY_CODES)[number];
@@ -50,6 +51,7 @@ export const CANADIAN_CATEGORY_LABELS: Record<CanadianCategoryCode, string> = {
   CA_ABL: "Asset-Based Lending",
   CA_EQUIPMENT: "Equipment Financing",
   CA_ALTERNATIVE_PRIVATE: "Alternative & Private Lending",
+  CA_ADDITIONAL_PROGRAMS: "Additional & Government Programs",
 };
 
 export const CANADIAN_CATEGORY_LOAN_TYPES: Record<
@@ -144,6 +146,14 @@ export const CANADIAN_CATEGORY_LOAN_TYPES: Record<
     "CA_ALT_DISTRESSED_CRE",
     "CA_ALT_SHORT_TERM_BUSINESS",
   ],
+  CA_ADDITIONAL_PROGRAMS: [
+    "CA_ADD_CALA",
+    "CA_ADD_PROVINCIAL_BUSINESS",
+    "CA_ADD_INDIGENOUS_BUSINESS",
+    "CA_ADD_RENEWABLE_ENERGY",
+    "CA_ADD_SPECIALIZED_GOV",
+    "CA_ADD_CPACE",
+  ],
 };
 
 export const CANADIAN_PRODUCT_LABELS: Record<string, string> = {
@@ -230,6 +240,14 @@ export const CANADIAN_PRODUCT_LABELS: Record<string, string> = {
   CA_ALT_SECOND_MORTGAGE: "Second Mortgage",
   CA_ALT_DISTRESSED_CRE: "Distressed Commercial Property",
   CA_ALT_SHORT_TERM_BUSINESS: "Short-Term Business Financing",
+
+  // Additional & Government Programs (verify province/territory applicability)
+  CA_ADD_CALA: "Canadian Agricultural Loans Act (CALA)",
+  CA_ADD_PROVINCIAL_BUSINESS: "Provincial Business Financing Programs",
+  CA_ADD_INDIGENOUS_BUSINESS: "Indigenous Business Financing Programs",
+  CA_ADD_RENEWABLE_ENERGY: "Renewable Energy Financing",
+  CA_ADD_SPECIALIZED_GOV: "Specialized Government-Backed Financing",
+  CA_ADD_CPACE: "C-PACE (Where Available & Applicable)",
 };
 
 export const CANADIAN_LOAN_PURPOSES = [

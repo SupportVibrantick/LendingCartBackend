@@ -124,6 +124,7 @@ export type LoanCategory =
   | "CA_ABL"
   | "CA_EQUIPMENT"
   | "CA_ALTERNATIVE_PRIVATE"
+  | "CA_ADDITIONAL_PROGRAMS"
   | "";
 
 export type LoanApplicationMode = "create" | "update";

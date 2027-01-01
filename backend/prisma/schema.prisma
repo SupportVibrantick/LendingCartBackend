@@ -2965,6 +2965,16 @@ enum LoanProductCode {
   CA_ALT_SECOND_MORTGAGE
   CA_ALT_DISTRESSED_CRE
   CA_ALT_SHORT_TERM_BUSINESS
+  /// *
+  ///    * ==========================================
+  ///    * CANADA — ADDITIONAL & GOVERNMENT PROGRAMS
+  ///    * ==========================================
+  CA_ADD_CALA
+  CA_ADD_PROVINCIAL_BUSINESS
+  CA_ADD_INDIGENOUS_BUSINESS
+  CA_ADD_RENEWABLE_ENERGY
+  CA_ADD_SPECIALIZED_GOV
+  CA_ADD_CPACE
 }
 
 enum LoanApplicationStatus {
